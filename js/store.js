@@ -171,7 +171,15 @@ function getCartDetails(){
   for(const item of STATE.cart){const p=STATE.products.find(x=>x.id===item.id);if(!p)continue;const unitPrice=getEffectivePrice(p),subtotal=unitPrice*item.qty,key=item.key||buildCartItemKey(item.id,item.variant),vText=formatSelectedVariant(item.variant);totalCount+=item.qty;totalPrice+=subtotal;lines.push({...item,key,variantText:vText,unitPrice,subtotal,cat:p.cat});}
   return {totalCount,totalPrice,lines};
 }
-function updateCartBar(){const{totalCount,totalPrice}=getCartDetails();document.getElementById('cartCount').textContent=totalCount;document.getElementById('cartTotal').textContent=fmt(totalPrice)}
+function updateCartBar(){
+  const{totalCount,totalPrice}=getCartDetails();
+  const cEl=document.getElementById('cartCount');
+  const tEl=document.getElementById('cartTotal');
+  if(cEl)cEl.textContent=totalCount;
+  if(tEl)tEl.textContent=fmt(totalPrice);
+  const bar=document.getElementById('openCartBtn')?.closest('[class*="bar"],footer,.bottom-bar')||document.querySelector('.bottom-bar');
+  if(bar){bar.style.display=totalCount>0?'':'none';}
+}
 function renderCart(){
   const{lines,totalPrice}=getCartDetails(),box=document.getElementById('cartItems');
   if(!lines.length){box.innerHTML='<div class="empty" style="padding:24px">السلة فارغة حالياً.</div>';document.getElementById('goCheckout').style.display='none';return;}
