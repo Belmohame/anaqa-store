@@ -126,3 +126,15 @@ main{padding:12px 10px;max-width:1240px;margin:0 auto;min-height:55vh}
 .low-stock{color:var(--danger);font-weight:800}
 header{position:relative !important;top:auto !important;z-index:10 !important}
 main{padding-bottom:90px !important}
+
+/* Anaqa fashion product card refinements */
+.dz-card-meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;text-align:right}
+.dz-card-title{font-weight:700;font-size:0.95rem;line-height:1.35;color:inherit}
+.dz-card-cat{font-size:0.78rem;opacity:0.72}
+.dz-price-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dz-price-main{font-weight:800;font-size:0.98rem}
+.dz-price-old{font-size:0.8rem;text-decoration:line-through;opacity:0.6}
+.dz-disc-badge{font-size:0.72rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#8b1e3f;color:#fff}
+.dz-sizes-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.dz-size-chip{font-size:0.72rem;padding:2px 7px;border-radius:6px;border:1px solid rgba(128,128,128,0.35);line-height:1.2}
+.dz-stock-out{font-size:0.75rem;color:#c0392b;font-weight:700}

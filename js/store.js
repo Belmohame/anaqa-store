@@ -42,6 +42,13 @@ function renderProducts(){
     const hasDiscount=disc>0&&disc<base,pct=hasDiscount?Math.round(((base-disc)/base)*100):0,qty=Number(p.qty??0);
     const hasVariants=parseOptionsList(p.colors).length||parseOptionsList(p.types).length||parseOptionsList(p.sizes).length;
     const btnAction=hasVariants?`openProductDetail('${esc(p.id)}')`:`addToCart('${esc(p.id)}')`;
+    const sizesList=parseOptionsList(p.sizes);
+    const finalPrice=hasDiscount?disc:base;
+    const stockBadge=qty<=0?'<span class="dz-stock-out">نفدت الكمية</span>':'';
+    const sizesHtml=sizesList.length?`<div class="dz-sizes-row">${sizesList.slice(0,5).map(sz=>`<span class="dz-size-chip">${esc(sz)}</span>`).join('')}</div>`:'';
+    const priceHtml=hasDiscount
+      ?`<div class="dz-price-row"><span class="dz-price-main">${finalPrice.toLocaleString('fr-DZ')} دج</span><span class="dz-price-old">${base.toLocaleString('fr-DZ')} دج</span><span class="dz-disc-badge">-${pct}%</span></div>`
+      :`<div class="dz-price-row"><span class="dz-price-main">${base.toLocaleString('fr-DZ')} دج</span></div>`;
     const btnLabel=qty<=0?'غير متوفر':(hasVariants?'اختر المواصفات':'أضف للسلة');
     return `<div class="card" onclick="openProductDetail('${esc(p.id)}')">${hasDiscount?`<span class="badge discount-badge">-${pct}%</span>`:''}${p.featured?`<span class="badge featured-badge">🔥 مميز</span>`:''}${mainImg?`<img class="card-img" src="${esc(mainImg)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="card-img" style="display:flex;align-items:center;justify-content:center;font-size:1.8rem">✨</div>`}<div class="card-body"><div class="card-cat">${esc(p.cat||'عام')}</div><div class="card-name">${esc(p.name)}</div><div class="price-box">${hasDiscount?`<span class="new-price">${fmt(disc)}</span><span class="old-price">${fmt(base)}</span>`:`<span class="card-price">${fmt(base)}</span>`}</div><div class="card-qty">${qty>0?`متوفر (${qty})`:'نفدت الكمية'}</div><button class="add-btn" ${qty<=0?'disabled':''} onclick="event.stopPropagation();${btnAction}">${btnLabel}</button></div></div>`;
   }).join('');
