@@ -5,7 +5,7 @@ const DEFAULT_BANNER = {
 
 function getBannerState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('beauty_banner') || 'null');
+    const saved = JSON.parse(localStorage.getItem('anaqa_banner') || localStorage.getItem('beauty_banner') || 'null');
     if (saved && typeof saved === 'object') {
       return {
         enabled: Boolean(saved.enabled),
@@ -21,7 +21,7 @@ function saveBannerState(state) {
     enabled: Boolean(state.enabled),
     text: String(state.text || '').trim()
   };
-  localStorage.setItem('beauty_banner', JSON.stringify(clean));
+  localStorage.setItem('anaqa_banner', JSON.stringify(clean)); localStorage.removeItem('anaqa_banner'); localStorage.removeItem('beauty_banner');
   renderPromoBanner();
   if (typeof fbPut === 'function' && typeof CONFIG !== 'undefined' && CONFIG.fb) {
     fbPut('/shipping/promoBanner', clean).catch(() => {});
@@ -29,7 +29,7 @@ function saveBannerState(state) {
 }
 
 function deletePromoBanner() {
-  localStorage.removeItem('beauty_banner');
+  localStorage.removeItem('anaqa_banner'); localStorage.removeItem('beauty_banner');
   const empty = { enabled: false, text: '' };
   if (typeof fbPut === 'function' && typeof CONFIG !== 'undefined' && CONFIG.fb) {
     fbPut('/shipping/promoBanner', empty).catch(() => {});
@@ -156,8 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (typeof fbGet === 'function' && typeof CONFIG !== 'undefined' && CONFIG.fb) {
     fbGet('/shipping/promoBanner').then(remote => {
-      if (remote && typeof remote === 'object' && !localStorage.getItem('beauty_banner')) {
-        localStorage.setItem('beauty_banner', JSON.stringify({
+      if (remote && typeof remote === 'object' && !(localStorage.getItem('anaqa_banner') || localStorage.getItem('beauty_banner'))) {
+        localStorage.setItem('anaqa_banner', JSON.stringify({
           enabled: Boolean(remote.enabled),
           text: String(remote.text || '')
         }));

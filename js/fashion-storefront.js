@@ -371,10 +371,7 @@
 
       document.querySelectorAll('button, a, .cat-btn, .category-btn, .chip').forEach((el) => {
         const t = (el.textContent || '').trim();
-        if (/مكياج/i.test(t)) el.textContent = 'نسائي';
-        else if (/عناية\s*بالبشرة/i.test(t)) el.textContent = 'رجالي';
-        else if (/عطور/i.test(t)) el.textContent = 'أطفال';
-        else if (/إكسسوارات/i.test(t)) el.textContent = 'فساتين وعبايات';
+        if (t === 'إكسسوارات') el.textContent = 'أحذية وإكسسوارات';
       });
 
       if (!document.getElementById('dzFashionHero') && document.body) {
