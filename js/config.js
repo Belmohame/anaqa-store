@@ -29,11 +29,12 @@ function openModal(id){document.getElementById(id).classList.add('show')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 function toWhatsappPhone(raw){let d=String(raw||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0')&&d.length===10)d='213'+d.slice(1);return d}
 
-async function fbGet(path){const r=await fetch(`${CONFIG.fb}${path}.json`);if(!r.ok)throw new Error('فشل الاتصال بقاعدة البيانات');return r.json()}
-async function fbPost(path,data){const r=await fetch(`${CONFIG.fb}${path}.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
-async function fbPatch(path,data){const r=await fetch(`${CONFIG.fb}${path}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل تحديث البيانات');return r.json()}
-async function fbPut(path,data){const r=await fetch(`${CONFIG.fb}${path}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
-async function fbDelete(path){const r=await fetch(`${CONFIG.fb}${path}.json`,{method:'DELETE'});if(!r.ok)throw new Error('فشل الحذف')}
+function fbUrl(path){const clean=String(path||'').startsWith('/')?path:'/'+path;return `${CONFIG.fb}/anaqa${clean}.json`}
+async function fbGet(path){const r=await fetch(fbUrl(path));if(!r.ok)throw new Error('فشل الاتصال بقاعدة البيانات');return r.json()}
+async function fbPost(path,data){const r=await fetch(fbUrl(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
+async function fbPatch(path,data){const r=await fetch(fbUrl(path),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل تحديث البيانات');return r.json()}
+async function fbPut(path,data){const r=await fetch(fbUrl(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
+async function fbDelete(path){const r=await fetch(fbUrl(path),{method:'DELETE'});if(!r.ok)throw new Error('فشل الحذف')}
 
 async function syncTelegramConfig(){
   try{
