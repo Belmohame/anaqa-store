@@ -1053,14 +1053,20 @@
       const p = STATE.selectedProduct;
       if (!p) return;
       const eff = getEffectivePrice(p);
+      const storeUrl = `${window.location.origin}/anaqa-store/`;
+      const baseNum = Number(p.price || 0);
+      const discText = (baseNum > eff && eff > 0) ? ` (بدلاً من ${fmt(baseNum)})` : "";
+      const sizesArr = Array.isArray(p.sizes) ? p.sizes : (typeof parseOptionsList === "function" ? parseOptionsList(p.sizes) : []);
+      const colorsArr = Array.isArray(p.colors) ? p.colors : (typeof parseOptionsList === "function" ? parseOptionsList(p.colors) : []);
       const text = [
-        `👗 ${p.name}`,
-        `🏷️ القسم: ${p.cat}`,
+        `✨ *أناقة للألبسة* — ${p.name}`,
+        p.cat ? `🏷️ التصنيف: ${p.cat}` : "",
         p.desc ? `\n${p.desc}\n` : "",
-        `💰 السعر: ${fmt(eff)}`,
-        p.sizes?.length ? `📏 المقاسات: ${p.sizes.join(" • ")}` : "",
-        p.colors?.length ? `🎨 الألوان: ${p.colors.join("، ")}` : "",
-        `🛍️ للطلب من أناقة للألبسة: ${window.location.origin}`
+        `💰 السعر: ${fmt(eff)}${discText}`,
+        sizesArr.length ? `📏 المقاسات المتوفرة: ${sizesArr.join(" • ")}` : "",
+        colorsArr.length ? `🎨 الألوان: ${colorsArr.join("، ")}` : "",
+        `🚚 توصيل إلى 58 ولاية والدفع عند الاستلام`,
+        `🛍️ اطلب الآن من المتجر: ${storeUrl}`
       ].filter(Boolean).join("\n");
 
       try { await navigator.clipboard.writeText(text); } catch (_) {}
