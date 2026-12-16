@@ -61,7 +61,7 @@ function bindAppEvents(){
   });
   document.getElementById('saveShipBtn').addEventListener('click',async()=>{
     document.querySelectorAll('[data-ship-code]').forEach(inp=>{const code=inp.dataset.shipCode,type=inp.dataset.shipType;if(!STATE.shipping[code])STATE.shipping[code]={home:0,office:0};STATE.shipping[code][type]=Math.max(0,Number(inp.value||0));});
-    try{await fbPut('/shipping',STATE.shipping);localStorage.setItem('beauty_shipping',JSON.stringify(STATE.shipping));updateCheckoutSummary();toast('تم حفظ أسعار التوصيل بنجاح','ok');}catch(err){toast(err.message,'err')}
+    try{await fbPut('/shipping',STATE.shipping);localStorage.setItem('anaqa_shipping',JSON.stringify(STATE.shipping));localStorage.removeItem('beauty_shipping');updateCheckoutSummary();toast('تم حفظ أسعار التوصيل بنجاح','ok');}catch(err){toast(err.message,'err')}
   });
   document.getElementById('pImg').addEventListener('change',async e=>{
     const files=Array.from(e.target.files||[]);if(!files.length)return;

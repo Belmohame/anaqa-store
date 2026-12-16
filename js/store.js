@@ -130,7 +130,7 @@ function openProductDetail(id){
   addBtn.disabled=qty<=0;addBtn.textContent=qty>0?'أضف إلى السلة':'نفدت الكمية';openModal('prodDetailModal');
 }
 function switchDetailImg(el,src){document.getElementById('pdImg').src=src;document.querySelectorAll('.gallery-thumb').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
-function saveCart(){localStorage.setItem('beauty_cart',JSON.stringify(STATE.cart));updateCartBar()}
+function saveCart(){localStorage.setItem('anaqa_cart',JSON.stringify(STATE.cart));localStorage.removeItem('beauty_cart');updateCartBar()}
 function addToCart(id,variantSel=null){
   const p=STATE.products.find(x=>x.id===id);if(!p)return;
   const maxQty=Number(p.qty??0);if(maxQty<=0)return toast('هذا المنتج غير متوفر حالياً','err');

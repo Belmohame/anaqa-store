@@ -21,7 +21,7 @@ async function loadShipping(){
   const defaults=buildDefaultShipping();
   try{const remote=await fbGet('/shipping');STATE.shipping={...defaults,...(remote&&typeof remote==='object'?remote:{})}}
   catch(_){STATE.shipping={...defaults,...STATE.shipping}}
-  localStorage.setItem('beauty_shipping',JSON.stringify(STATE.shipping));
+  localStorage.setItem('anaqa_shipping',JSON.stringify(STATE.shipping));localStorage.removeItem('beauty_shipping');
 }
 function initLocations(){
   const wSel=document.getElementById('cWilaya');
