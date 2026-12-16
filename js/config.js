@@ -11,8 +11,8 @@ let CONFIG = {
 };
 let STATE = {
   products:[],orders:[],
-  shipping:JSON.parse(localStorage.getItem('beauty_shipping')||'{}'),
-  cart:JSON.parse(localStorage.getItem('beauty_cart')||'[]'),
+  shipping:JSON.parse(localStorage.getItem('anaqa_shipping')||localStorage.getItem('beauty_shipping')||'{}'),
+  cart:JSON.parse(localStorage.getItem('anaqa_cart')||localStorage.getItem('beauty_cart')||'[]'),
   cat:'all',search:'',qfilter:'all',selectedProductId:null,editingId:null,uploadedImages:[]
 };
 
