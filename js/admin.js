@@ -13,7 +13,7 @@ function startEditProduct(id){
   document.getElementById('saveProdBtn').textContent='حفظ التعديلات';
   document.getElementById('cancelEditBtn').style.display='';
   document.getElementById('pName').value=p.name||'';
-  document.getElementById('pCat').value=p.cat||'مكياج';
+  document.getElementById('pCat').value=p.cat||'نسائي';
   document.getElementById('pPrice').value=p.price??'';
   document.getElementById('pQty').value=p.qty??0;
   document.getElementById('pDiscount').value=p.discount??'';
