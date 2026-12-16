@@ -367,7 +367,7 @@
           <div class="dz-inv-header">
             <div>
               <div class="dz-inv-brand">${esc(storeTitle)}</div>
-              <div class="dz-inv-tagline">مستلزمات التجميل والعناية الشخصية</div>
+              <div class="dz-inv-tagline">أناقة للألبسة والموضة</div>
             </div>
             <div class="dz-inv-doc-meta">
               <div class="dz-inv-doc-title">فاتورة طلب</div>

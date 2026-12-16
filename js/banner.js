@@ -21,7 +21,7 @@ function saveBannerState(state) {
     enabled: Boolean(state.enabled),
     text: String(state.text || '').trim()
   };
-  localStorage.setItem('anaqa_banner', JSON.stringify(clean)); localStorage.removeItem('anaqa_banner'); localStorage.removeItem('beauty_banner');
+  localStorage.setItem('anaqa_banner', JSON.stringify(clean)); localStorage.removeItem('beauty_banner');
   renderPromoBanner();
   if (typeof fbPut === 'function' && typeof CONFIG !== 'undefined' && CONFIG.fb) {
     fbPut('/shipping/promoBanner', clean).catch(() => {});
