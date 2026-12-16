@@ -198,12 +198,16 @@ async function handleCheckoutSubmit(e){
   const dairaVal=document.getElementById('cDaira').value,daira=(dairaVal&&dairaVal!=='__manual__')?dairaVal:document.getElementById('cDairaManual').value.trim();
   const baladiyaVal=document.getElementById('cBaladiya').value,baladiya=(baladiyaVal&&baladiyaVal!=='__manual__')?baladiyaVal:document.getElementById('cBaladiyaManual').value.trim();
   const wilaya=document.getElementById('cWilaya').value,delivery=document.getElementById('cDelivery').value,shippingFee=getShippingFee(wilaya,delivery);
-  const order={name:document.getElementById('cName').value.trim(),phone:document.getElementById('cPhone').value.trim(),wilaya,daira,baladiya,address:document.getElementById('cAddress').value.trim(),delivery,shippingFee,subtotal,items:lines.map(i=>({id:i.id,name:i.name,variantText:i.variantText||'',variant:i.variant||{},qty:i.qty,unitPrice:i.unitPrice,subtotal:i.subtotal})),total:subtotal+shippingFee,status:'قيد التأكيد',trackingNote:'',createdAt:new Date().toISOString()};
+  const order={store:'anaqa',name:document.getElementById('cName').value.trim(),phone:document.getElementById('cPhone').value.trim(),wilaya,daira,baladiya,address:document.getElementById('cAddress').value.trim(),delivery,shippingFee,subtotal,items:lines.map(i=>({id:i.id,name:i.name,variantText:i.variantText||'',variant:i.variant||{},qty:i.qty,unitPrice:i.unitPrice,subtotal:i.subtotal})),total:subtotal+shippingFee,status:'قيد التأكيد',trackingNote:'',createdAt:new Date().toISOString()};
   const btn=document.getElementById('submitOrderBtn');btn.disabled=true;btn.textContent='جاري إرسال الطلب...';
   try{
-    await fbPost('/orders',order);
+    const savedOrder=await fbPost('/orders',order);
     for(const item of lines){const prod=STATE.products.find(p=>p.id===item.id);if(prod)await fbPatch(`/products/${prod.id}`,{qty:Math.max(0,Number(prod.qty||0)-item.qty)});}
-    await notifyOwnerTelegram(order);STATE.cart=[];saveCart();e.target.reset();updateDairas('');closeModal('checkoutModal');toast('تم استلام طلبك بنجاح! سنتصل بك قريباً.','ok');await loadProducts();
+    try{if(typeof notifyOwnerTelegram==='function')await notifyOwnerTelegram(order);}catch(_){}
+    STATE.cart=[];saveCart();e.target.reset();updateDairas('');closeModal('checkoutModal');
+    const oid=savedOrder&&savedOrder.name?` (#${String(savedOrder.name).slice(-6)})`:'';
+    toast(`تم استلام طلبك${oid} بنجاح • المجموع: ${fmt(order.total)}`,'ok');
+    await loadProducts();
   }catch(err){toast(err.message||'حدث خطأ أثناء إرسال الطلب','err')}
   finally{btn.disabled=false;btn.textContent='تأكيد الطلب الآن'}
 }
