@@ -29,9 +29,25 @@ function openModal(id){document.getElementById(id).classList.add('show')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 function toWhatsappPhone(raw){let d=String(raw||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0')&&d.length===10)d='213'+d.slice(1);return d}
 
-function fbUrl(path){const clean=String(path||'').startsWith('/')?path:'/'+path;return `${CONFIG.fb}/anaqa${clean}.json`}
-async function fbGet(path){const r=await fetch(fbUrl(path));if(!r.ok)throw new Error('فشل الاتصال بقاعدة البيانات');return r.json()}
-async function fbPost(path,data){const r=await fetch(fbUrl(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
+function fbUrl(path){const clean=String(path||'').startsWith('/')?path:'/'+path;return `${CONFIG.fb}${clean}.json`}
+function tagAnaqa(path,data){
+  if((path==='/products'||path==='/orders')&&data&&typeof data==='object'&&!Array.isArray(data)){
+    return {...data,store:'anaqa'};
+  }
+  return data;
+}
+function filterAnaqa(path,raw){
+  if((path==='/products'||path==='/orders')&&raw&&typeof raw==='object'&&!Array.isArray(raw)){
+    const out={};
+    for(const [k,v] of Object.entries(raw)){
+      if(v&&typeof v==='object'&&v.store==='anaqa')out[k]=v;
+    }
+    return Object.keys(out).length?out:null;
+  }
+  return raw;
+}
+async function fbGet(path){const r=await fetch(fbUrl(path));if(!r.ok)throw new Error('فشل الاتصال بقاعدة البيانات');const raw=await r.json();return filterAnaqa(path,raw)}
+async function fbPost(path,data){const r=await fetch(fbUrl(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tagAnaqa(path,data))});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
 async function fbPatch(path,data){const r=await fetch(fbUrl(path),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل تحديث البيانات');return r.json()}
 async function fbPut(path,data){const r=await fetch(fbUrl(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('فشل حفظ البيانات');return r.json()}
 async function fbDelete(path){const r=await fetch(fbUrl(path),{method:'DELETE'});if(!r.ok)throw new Error('فشل الحذف')}
