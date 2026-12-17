@@ -3066,66 +3066,79 @@
     </script>
 
 
-    <script id="anaqa-both-manual-empty">
+    <script id="anaqa-final-manual-only">
       (function () {
-        function ensureBothManualEmpty() {
+        function purgeAutoDropdownsAndKeepManual() {
+          const dairaSel = document.getElementById("custDairaSelect");
+          const baladiaSel = document.getElementById("custBaladiaSelect");
+          if (dairaSel) dairaSel.remove();
+          if (baladiaSel) baladiaSel.remove();
+
+          document.querySelectorAll("select").forEach((sel) => {
+            if (sel.id !== "custWilaya") {
+              const txt = sel.textContent || "";
+              if (txt.includes("دائرة ") || txt.includes("بلدية ")) {
+                sel.remove();
+              }
+            }
+          });
+
           const wilayaSel = document.getElementById("custWilaya");
           const commInput = document.getElementById("custCommune");
           if (!commInput) return null;
 
-          // إزالة أي قائمة منسدلة للدائرة أو البلدية إن وُجدت
-          const dairaSelect = document.getElementById("custDairaSelect");
-          const baladiaSelect = document.getElementById("custBaladiaSelect");
-          if (dairaSelect) dairaSelect.remove();
-          if (baladiaSelect) baladiaSelect.remove();
-
-          const inputClass = commInput.className || "input";
+          const cls = commInput.className || "input";
           const anchor = wilayaSel || commInput;
 
-          let dairaInput = document.getElementById("custDairaInput");
-          if (!dairaInput) {
-            dairaInput = document.createElement("input");
-            dairaInput.type = "text";
-            dairaInput.id = "custDairaInput";
-            dairaInput.className = inputClass;
-            dairaInput.placeholder = "الدائرة";
-            dairaInput.value = "";
-            anchor.insertAdjacentElement("afterend", dairaInput);
+          let dairaInp = document.getElementById("custDairaInput");
+          if (!dairaInp) {
+            dairaInp = document.createElement("input");
+            dairaInp.type = "text";
+            dairaInp.id = "custDairaInput";
+            dairaInp.className = cls;
+            dairaInp.placeholder = "الدائرة";
+            dairaInp.value = "";
+            anchor.insertAdjacentElement("afterend", dairaInp);
           } else {
-            dairaInput.placeholder = "الدائرة";
+            dairaInp.placeholder = "الدائرة";
           }
 
-          let baladiaInput = document.getElementById("custBaladiaInput");
-          if (!baladiaInput) {
-            baladiaInput = document.createElement("input");
-            baladiaInput.type = "text";
-            baladiaInput.id = "custBaladiaInput";
-            baladiaInput.className = inputClass;
-            baladiaInput.placeholder = "البلدية";
-            baladiaInput.value = "";
-            dairaInput.insertAdjacentElement("afterend", baladiaInput);
+          let baladiaInp = document.getElementById("custBaladiaInput");
+          if (!baladiaInp) {
+            baladiaInp = document.createElement("input");
+            baladiaInp.type = "text";
+            baladiaInp.id = "custBaladiaInput";
+            baladiaInp.className = cls;
+            baladiaInp.placeholder = "البلدية";
+            baladiaInp.value = "";
+            dairaInp.insertAdjacentElement("afterend", baladiaInp);
           } else {
-            baladiaInput.placeholder = "البلدية";
+            baladiaInp.placeholder = "البلدية";
           }
 
           commInput.style.display = "none";
-          return { dairaInput, baladiaInput, commInput };
+          return { dairaInp, baladiaInp, commInput };
         }
 
-        function syncBothToCommune() {
-          const refs = ensureBothManualEmpty();
+        function syncManualValue() {
+          const refs = purgeAutoDropdownsAndKeepManual();
           if (!refs) return;
-          const { dairaInput, baladiaInput, commInput } = refs;
-          const dVal = (dairaInput.value || "").trim();
-          const bVal = (baladiaInput.value || "").trim();
-          commInput.value = [dVal, bVal].filter(Boolean).join(" - ");
-          commInput.dispatchEvent(new Event("input", { bubbles: true }));
-          commInput.dispatchEvent(new Event("change", { bubbles: true }));
+          const d = (refs.dairaInp.value || "").trim();
+          const b = (refs.baladiaInp.value || "").trim();
+          refs.commInput.value = [d, b].filter(Boolean).join(" - ");
+          refs.commInput.dispatchEvent(new Event("input", { bubbles: true }));
+          refs.commInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
 
         document.addEventListener("input", (e) => {
           if (e.target && (e.target.id === "custDairaInput" || e.target.id === "custBaladiaInput")) {
-            syncBothToCommune();
+            syncManualValue();
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "custWilaya") {
+            setTimeout(purgeAutoDropdownsAndKeepManual, 20);
           }
         }, true);
 
@@ -3135,20 +3148,20 @@
           const txt = (btn.textContent || "").trim();
           if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
             setTimeout(() => {
-              const refs = ensureBothManualEmpty();
+              const refs = purgeAutoDropdownsAndKeepManual();
               if (refs) {
-                refs.dairaInput.value = "";
-                refs.baladiaInput.value = "";
-                syncBothToCommune();
+                refs.dairaInp.value = "";
+                refs.baladiaInp.value = "";
+                syncManualValue();
               }
             }, 90);
           }
         }, true);
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", () => setTimeout(ensureBothManualEmpty, 120));
+          document.addEventListener("DOMContentLoaded", () => setTimeout(purgeAutoDropdownsAndKeepManual, 120));
         } else {
-          setTimeout(ensureBothManualEmpty, 120);
+          setTimeout(purgeAutoDropdownsAndKeepManual, 120);
         }
       })();
     </script>
