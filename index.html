@@ -3066,155 +3066,66 @@
     </script>
 
 
-    <script id="anaqa-remove-red-circled-fields">
+    <script id="anaqa-both-manual-empty">
       (function () {
-        const DAIRAS_BY_WILAYA = {
-          "01": ["دائرة أدرار", "دائرة أوقروت", "دائرة رقان", "دائرة تسابيت", "دائرة أولف", "دائرة زاوية كنتة"],
-          "02": ["دائرة الشلف", "دائرة تنس", "دائرة أبو الحسن", "دائرة الزبوجة", "دائرة عين مران", "دائرة أولاد فارس", "دائرة بوقادير", "دائرة الكريمية", "دائرة تاوقريت", "دائرة بني بوعتاب"],
-          "03": ["دائرة الأغواط", "دائرة أفلو", "دائرة عين ماضي", "دائرة قصر الحيران", "دائرة حاسي الرمل", "دائرة بريدة"],
-          "04": ["دائرة أم البواقي", "دائرة عين البيضاء", "دائرة عين مليلة", "دائرة مسكيانة", "دائرة قصر الصباحي", "دائرة سوق نعمان", "دائرة سيقوس"],
-          "05": ["دائرة باتنة", "دائرة أريس", "دائرة عين التوتة", "دائرة بريكة", "دائرة مروانة", "دائرة نقاوس", "دائرة رأس العيون", "دائرة سريانة", "دائرة تيمقاد", "دائرة المعذر"],
-          "06": ["دائرة بجاية", "دائرة أقبو", "دائرة أميزور", "دائرة خراطة", "دائرة القصر", "دائرة سيدي عيش", "دائرة سوق الاثنين", "دائرة تاوريرت إغيل", "دائرة تيشي", "دائرة أدكار"],
-          "07": ["دائرة بسكرة", "دائرة طولقة", "دائرة سيدي عقبة", "دائرة زريبة الوادي", "دائرة القنطرة", "دائرة مشونش"],
-          "08": ["دائرة بشار", "دائرة العبادلة", "دائرة بني ونيف", "دائرة كرزاز", "دائرة لحمر", "دائرة تاغيت"],
-          "09": ["دائرة البليدة", "دائرة بوفاريك", "دائرة بوينان", "دائرة العفرون", "دائرة مفتاح", "دائرة موزاية", "دائرة وادي العلايق"],
-          "10": ["دائرة البويرة", "دائرة الأخضرية", "دائرة عين بسام", "دائرة بشلول", "دائرة برج أوخريص", "دائرة الهاشمية", "دائرة مشدالة", "دائرة سور الغزلان"],
-          "11": ["دائرة تمنراست", "دائرة عين صالح", "دائرة تينزواتين"],
-          "12": ["دائرة تبسة", "دائرة بئر العاتر", "دائرة الشريعة", "دائرة الونزة", "دائرة مرسط", "دائرة أم علي"],
-          "13": ["دائرة تلمسان", "دائرة باب العسة", "دائرة بني سنوس", "دائرة شتوان", "دائرة الغزوات", "دائرة الحناية", "دائرة مغنية", "دائرة ندرومة", "دائرة أولاد ميمون", "دائرة الرمشي", "دائرة صبرة"],
-          "14": ["دائرة تيارت", "دائرة عين كرمس", "دائرة فرندة", "دائرة حمادية", "دائرة قصر الشلالة", "دائرة مهدية", "دائرة مشرع الصفا", "دائرة وادي ليلي", "دائرة السوقر"],
-          "15": ["دائرة تيزي وزو", "دائرة عين الحمام", "دائرة عزازقة", "دائرة بوغني", "دائرة ذراع الميزان", "دائرة واقنون", "دائرة واسيف", "دائرة الأربعاء ناث إيراثن", "دائرة مقلع"],
-          "16": ["دائرة سيدي امحمد", "دائرة باب الوادي", "دائرة حسين داي", "دائرة الحراش", "دائرة الدار البيضاء", "دائرة الرويبة", "دائرة بئر مراد رايس", "دائرة الشراقة", "دائرة زرالدة", "دائرة درارية"],
-          "17": ["دائرة الجلفة", "دائرة عين وسارة", "دائرة مسعد", "دائرة دار الشيوخ", "دائرة حد الصحاري", "دائرة الإدريسية"],
-          "18": ["دائرة جيجل", "دائرة الطاهير", "دائرة الميلية", "دائرة زيامة منصورية", "دائرة سيدي معروف"],
-          "19": ["دائرة سطيف", "دائرة العلمة", "دائرة عين الكبيرة", "دائرة عين ولمان", "دائرة بوقاعة", "دائرة بني ورتيلان", "دائرة صالح باي", "دائرة جميلة"],
-          "20": ["دائرة سعيدة", "دائرة عين السخونة", "دائرة الحساسنة", "دائرة يوب"],
-          "21": ["دائرة سكيكدة", "دائرة عزابة", "دائرة القل", "دائرة الحروش", "دائرة تمالوس", "دائرة رمضان جمال"],
-          "22": ["دائرة سيدي بلعباس", "دائرة عين البرد", "دائرة بن باديس", "دائرة مرحوم", "دائرة مصطفى بن إبراهيم", "دائرة سيدي علي بوسيدي", "دائرة تلاغ"],
-          "23": ["دائرة عنابة", "دائرة الحجار", "دائرة برحال", "دائرة شطايبي"],
-          "24": ["دائرة قالمة", "دائرة بوشقوف", "دائرة عين مخلوف", "دائرة قلعة بوصبع", "دائرة حمام دباغ", "دائرة هيليوبوليس", "دائرة وادي الزناتي"],
-          "25": ["دائرة قسنطينة", "دائرة الخروب", "دائرة زيغود يوسف", "دائرة حامة بوزيان"],
-          "26": ["دائرة المدية", "دائرة بني سليمان", "دائرة البرواقية", "دائرة شلالة العذاورة", "دائرة قصر البخاري", "دائرة تابلاط", "دائرة سي المحجوب"],
-          "27": ["دائرة مستغانم", "دائرة عين تادلس", "دائرة بوقيراط", "دائرة عشعاشة", "دائرة حاسي ماماش", "دائرة سيدي علي"],
-          "28": ["دائرة المسيلة", "دائرة بوسعادة", "دائرة سيدي عيسى", "دائرة مقرة", "دائرة حمام الضلعة", "دائرة شلال", "دائرة عين الملح"],
-          "29": ["دائرة معسكر", "دائرة المحمدية", "دائرة سيق", "دائرة تيغنيف", "دائرة غريس", "دائرة وادي التاغية"],
-          "30": ["دائرة ورقلة", "دائرة حاسي مسعود", "دائرة سيدي خويلد", "دائرة تقرت"],
-          "31": ["دائرة وهران", "دائرة أرزيو", "دائرة عين الترك", "دائرة بوتليليس", "دائرة وادي تليلات"],
-          "32": ["دائرة البيض", "دائرة بوعلام", "دائرة بريزينة", "دائرة شلالة"],
-          "33": ["دائرة إليزي", "دائرة إن أمناس", "دائرة جانت"],
-          "34": ["دائرة برج بوعريريج", "دائرة عين تاغروت", "دائرة رأس الوادي", "دائرة مجانة", "دائرة منصورة", "دائرة بئر قصدعلي"],
-          "35": ["دائرة بومرداس", "دائرة برج منايل", "دائرة بودواو", "دائرة دلس", "دائرة خميس الخشنة", "دائرة الناصرية", "دائرة يسر"],
-          "36": ["دائرة الطارف", "دائرة القالة", "دائرة بن مهيدي", "دائرة الذرعان", "دائرة بو حجار"],
-          "37": ["دائرة تندوف"],
-          "38": ["دائرة تيسمسيلت", "دائرة برج بونعامة", "دائرة برج الأمير عبد القادر", "دائرة ثنية الحد", "دائرة خميستي", "دائرة العيون"],
-          "39": ["دائرة الوادي", "دائرة المغير", "دائرة جامعة", "دائرة الرقيبة", "دائرة الدبيلة"],
-          "40": ["دائرة خنشلة", "دائرة قايس", "دائرة أولاد رشاش", "دائرة العوينات"],
-          "41": ["دائرة سوق أهراس", "دائرة مداوروش", "دائرة سدراتة", "دائرة تاورة", "دائرة أم العظائم"],
-          "42": ["دائرة تيبازة", "دائرة شرشال", "دائرة القليعة", "دائرة حجوط", "دائرة الداموس", "دائرة فوكة"],
-          "43": ["دائرة ميلة", "دائرة فرجيوة", "دائرة شلغوم العيد", "دائرة التلاغمة", "دائرة وادي النجاء", "دائرة ترعي باينان"],
-          "44": ["دائرة عين الدفلى", "دائرة خميس مليانة", "دائرة العبادية", "دائرة مليانة", "دائرة بومدفع", "دائرة جندل", "دائرة العطاف", "دائرة برج الأمير خالد", "دائرة حمام ريغة", "دائرة عين الأشياخ", "دائرة عين السلطان", "دائرة زدين", "دائرة طارق بن زياد"],
-          "45": ["دائرة النعامة", "دائرة عين الصفراء", "دائرة المشرية"],
-          "46": ["دائرة عين تموشنت", "دائرة بني صاف", "دائرة حمام بوحجر", "دائرة المالح"],
-          "47": ["دائرة غرداية", "دائرة المنيعة", "دائرة متليلي", "دائرة القرارة"],
-          "48": ["دائرة غليزان", "دائرة وادي رهيو", "دائرة مازونة", "دائرة يلل", "دائرة زمورة"],
-          "49": ["دائرة تيميمون", "دائرة أوقروت", "دائرة تينركوك"],
-          "50": ["دائرة برج باجي مختار"],
-          "51": ["دائرة أولاد جلال", "دائرة سيدي خالد"],
-          "52": ["دائرة بني عباس"],
-          "53": ["دائرة عين صالح"],
-          "54": ["دائرة عين قزام"],
-          "55": ["دائرة تقرت"],
-          "56": ["دائرة جانت"],
-          "57": ["دائرة المغير"],
-          "58": ["دائرة المنيعة"],
-          "59": ["دائرة أفلو"],
-          "60": ["دائرة بريكة"],
-          "61": ["دائرة قصر الشلالة"],
-          "62": ["دائرة مسعد"],
-          "63": ["دائرة عين وسارة"],
-          "64": ["دائرة بوسعادة"],
-          "65": ["دائرة الأبيض سيدي الشيخ"],
-          "66": ["دائرة القنطرة"],
-          "67": ["دائرة بئر العاتر"],
-          "68": ["دائرة العريشة"],
-          "69": ["دائرة قصر البخاري"]
-        };
-
-        function setupFields() {
+        function ensureBothManualEmpty() {
           const wilayaSel = document.getElementById("custWilaya");
           const commInput = document.getElementById("custCommune");
-          if (!wilayaSel || !commInput) return null;
+          if (!commInput) return null;
 
-          // حذف الخانتين المحدّدتين باللون الأحمر إن كانتا موجودتين
-          const oldBaladiaSel = document.getElementById("custBaladiaSelect");
-          const oldDairaInp = document.getElementById("custDairaInput");
-          if (oldBaladiaSel) oldBaladiaSel.remove();
-          if (oldDairaInp) oldDairaInp.remove();
+          // إزالة أي قائمة منسدلة للدائرة أو البلدية إن وُجدت
+          const dairaSelect = document.getElementById("custDairaSelect");
+          const baladiaSelect = document.getElementById("custBaladiaSelect");
+          if (dairaSelect) dairaSelect.remove();
+          if (baladiaSelect) baladiaSelect.remove();
 
-          let dairaSel = document.getElementById("custDairaSelect");
-          if (!dairaSel) {
-            dairaSel = document.createElement("select");
-            dairaSel.id = "custDairaSelect";
-            dairaSel.className = wilayaSel.className || "select";
-            dairaSel.setAttribute("aria-label", "اختر الدائرة");
-            wilayaSel.insertAdjacentElement("afterend", dairaSel);
+          const inputClass = commInput.className || "input";
+          const anchor = wilayaSel || commInput;
+
+          let dairaInput = document.getElementById("custDairaInput");
+          if (!dairaInput) {
+            dairaInput = document.createElement("input");
+            dairaInput.type = "text";
+            dairaInput.id = "custDairaInput";
+            dairaInput.className = inputClass;
+            dairaInput.placeholder = "الدائرة";
+            dairaInput.value = "";
+            anchor.insertAdjacentElement("afterend", dairaInput);
+          } else {
+            dairaInput.placeholder = "الدائرة";
           }
 
-          let baladiaInp = document.getElementById("custBaladiaInput");
-          if (!baladiaInp) {
-            baladiaInp = document.createElement("input");
-            baladiaInp.type = "text";
-            baladiaInp.id = "custBaladiaInput";
-            baladiaInp.className = commInput.className || "input";
-            baladiaInp.placeholder = "البلدية";
-            baladiaInp.value = "";
-            dairaSel.insertAdjacentElement("afterend", baladiaInp);
+          let baladiaInput = document.getElementById("custBaladiaInput");
+          if (!baladiaInput) {
+            baladiaInput = document.createElement("input");
+            baladiaInput.type = "text";
+            baladiaInput.id = "custBaladiaInput";
+            baladiaInput.className = inputClass;
+            baladiaInput.placeholder = "البلدية";
+            baladiaInput.value = "";
+            dairaInput.insertAdjacentElement("afterend", baladiaInput);
           } else {
-            baladiaInp.placeholder = "البلدية";
+            baladiaInput.placeholder = "البلدية";
           }
 
           commInput.style.display = "none";
-
-          const row = Array.isArray(WILAYAS) ? WILAYAS[Number(wilayaSel.value)] : null;
-          const label = row && row[0] ? String(row[0]) : "";
-          const m = label.trim().match(/^(\d{2})\s*(.*)$/);
-          const code = m ? m[1] : String(Number(wilayaSel.value) + 1).padStart(2, "0");
-          const fallbackName = (m && m[2]) ? m[2].trim() : "الولاية";
-          const dairas = DAIRAS_BY_WILAYA[code] || ["دائرة " + fallbackName];
-
-          const prevDaira = dairaSel.value;
-          dairaSel.innerHTML = dairas
-            .map((d) => `<option value="${String(d).replace(/"/g, "&quot;")}">${d}</option>`)
-            .join("");
-          if (prevDaira && dairas.includes(prevDaira)) {
-            dairaSel.value = prevDaira;
-          } else {
-            dairaSel.selectedIndex = 0;
-          }
-
-          return { dairaSel, baladiaInp, commInput };
+          return { dairaInput, baladiaInput, commInput };
         }
 
-        function syncCommune() {
-          const refs = setupFields();
+        function syncBothToCommune() {
+          const refs = ensureBothManualEmpty();
           if (!refs) return;
-          const { dairaSel, baladiaInp, commInput } = refs;
-          const dVal = (dairaSel.value || "").trim();
-          const bVal = (baladiaInp.value || "").trim();
+          const { dairaInput, baladiaInput, commInput } = refs;
+          const dVal = (dairaInput.value || "").trim();
+          const bVal = (baladiaInput.value || "").trim();
           commInput.value = [dVal, bVal].filter(Boolean).join(" - ");
           commInput.dispatchEvent(new Event("input", { bubbles: true }));
           commInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
 
-        document.addEventListener("change", (e) => {
-          if (e.target && (e.target.id === "custWilaya" || e.target.id === "custDairaSelect")) {
-            syncCommune();
-          }
-        }, true);
-
         document.addEventListener("input", (e) => {
-          if (e.target && e.target.id === "custBaladiaInput") {
-            syncCommune();
+          if (e.target && (e.target.id === "custDairaInput" || e.target.id === "custBaladiaInput")) {
+            syncBothToCommune();
           }
         }, true);
 
@@ -3224,19 +3135,20 @@
           const txt = (btn.textContent || "").trim();
           if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
             setTimeout(() => {
-              const refs = setupFields();
+              const refs = ensureBothManualEmpty();
               if (refs) {
-                refs.baladiaInp.value = "";
-                syncCommune();
+                refs.dairaInput.value = "";
+                refs.baladiaInput.value = "";
+                syncBothToCommune();
               }
             }, 90);
           }
         }, true);
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", () => setTimeout(syncCommune, 120));
+          document.addEventListener("DOMContentLoaded", () => setTimeout(ensureBothManualEmpty, 120));
         } else {
-          setTimeout(syncCommune, 120);
+          setTimeout(ensureBothManualEmpty, 120);
         }
       })();
     </script>
