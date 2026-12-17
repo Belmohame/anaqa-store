@@ -1436,5 +1436,106 @@
       })();
     </script>
 
+
+    <script>
+      (function () {
+        function getCustPhone() {
+          return document.getElementById("custPhone");
+        }
+
+        function evalCustPhone(raw) {
+          const digits = String(raw || "").replace(/\D+/g, "");
+          if (!digits) {
+            return { ok: false, empty: true, msg: "⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
+          }
+          if (!/^(05|06|07)/.test(digits)) {
+            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
+          }
+          if (digits.length !== 10) {
+            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يتكون من 10 أرقام (الحالي: " + digits.length + ")" };
+          }
+          return { ok: true, empty: false, msg: "" };
+        }
+
+        function ensureCustPhoneWarn(inp) {
+          if (!inp) return null;
+          let box = document.getElementById("custPhoneWarning");
+          if (!box) {
+            box = document.createElement("div");
+            box.id = "custPhoneWarning";
+            box.setAttribute("role", "alert");
+            box.style.cssText = "color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px;font-weight:700;display:none;";
+            inp.insertAdjacentElement("afterend", box);
+          }
+          return box;
+        }
+
+        function validateCustPhone(forceShow) {
+          const inp = getCustPhone();
+          if (!inp) return true;
+          const box = ensureCustPhoneWarn(inp);
+          const res = evalCustPhone(inp.value);
+
+          if (res.ok) {
+            inp.style.borderColor = "#16a34a";
+            inp.style.backgroundColor = "#f0fdf4";
+            if (box) {
+              box.textContent = "";
+              box.style.display = "none";
+            }
+            return true;
+          }
+
+          if (!res.empty || forceShow) {
+            inp.style.borderColor = "#dc2626";
+            inp.style.backgroundColor = "#fef2f2";
+            if (box) {
+              box.textContent = res.msg;
+              box.style.display = "block";
+            }
+          } else {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (box) box.style.display = "none";
+          }
+          return false;
+        }
+
+        document.addEventListener("input", (e) => {
+          const inp = getCustPhone();
+          if (inp && e.target === inp) {
+            validateCustPhone(false);
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          const inp = getCustPhone();
+          if (inp && e.target === inp) {
+            validateCustPhone(true);
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("#submitOrderBtn, button");
+          if (!btn) return;
+          const isOrderBtn =
+            btn.id === "submitOrderBtn" ||
+            (btn.textContent || "").includes("تأكيد الطلب");
+          if (!isOrderBtn) return;
+
+          if (!validateCustPhone(true)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+            const inp = getCustPhone();
+            if (inp) inp.focus();
+            if (typeof toast === "function") {
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+            }
+          }
+        }, true);
+      })();
+    </script>
+
 </body>
 </html>
