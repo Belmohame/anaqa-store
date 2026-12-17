@@ -1328,5 +1328,113 @@
       }
     </script>
 
+
+    <script>
+      (function () {
+        function findPhoneInput() {
+          const inputs = Array.from(document.querySelectorAll("input"));
+          return inputs.find((el) => {
+            const id = (el.id || "").toLowerCase();
+            const name = (el.name || "").toLowerCase();
+            const type = (el.type || "").toLowerCase();
+            const ph = (el.placeholder || "").toLowerCase();
+            return (
+              type === "tel" ||
+              id.includes("phone") || id.includes("tel") || id.includes("mobile") ||
+              name.includes("phone") || name.includes("tel") || name.includes("mobile") ||
+              ph.includes("هاتف") || ph.includes("رقم") || ph.includes("05") || ph.includes("06") || ph.includes("07")
+            );
+          }) || null;
+        }
+
+        function isValidDzMobile(raw) {
+          const digits = String(raw || "").replace(/\D+/g, "");
+          if (!digits) return { valid: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
+          if (!/^(05|06|07)/.test(digits)) {
+            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
+          }
+          if (digits.length !== 10) {
+            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف غير مكتمل: يجب أن يتكون من 10 أرقام" };
+          }
+          return { valid: true, empty: false, msg: "" };
+        }
+
+        function ensureWarningEl(inputEl) {
+          if (!inputEl) return null;
+          let warn = inputEl.parentElement && inputEl.parentElement.querySelector("[data-dz-phone-warn]");
+          if (!warn) {
+            warn = document.createElement("div");
+            warn.setAttribute("data-dz-phone-warn", "1");
+            warn.style.cssText = "color:#dc2626;font-size:12px;font-weight:700;margin-top:5px;display:none;";
+            inputEl.insertAdjacentElement("afterend", warn);
+          }
+          return warn;
+        }
+
+        function checkPhoneInput(showEmptyWarn) {
+          const inp = findPhoneInput();
+          if (!inp) return true;
+          const warn = ensureWarningEl(inp);
+          const res = isValidDzMobile(inp.value);
+          if (res.valid) {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (warn) {
+              warn.textContent = "";
+              warn.style.display = "none";
+            }
+            return true;
+          }
+          if (!res.empty || showEmptyWarn) {
+            inp.style.borderColor = "#dc2626";
+            inp.style.backgroundColor = "#fef2f2";
+            if (warn) {
+              warn.textContent = res.msg;
+              warn.style.display = "block";
+            }
+          } else {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (warn) warn.style.display = "none";
+          }
+          return false;
+        }
+
+        document.addEventListener("input", (e) => {
+          const inp = findPhoneInput();
+          if (inp && e.target === inp) {
+            checkPhoneInput(false);
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button, [role='button'], input[type='submit']");
+          if (!btn) return;
+          const txt = (btn.textContent || btn.value || "").trim();
+          const id = (btn.id || "").toLowerCase();
+          const isSubmitAction =
+            txt.includes("تأكيد الطلب") ||
+            txt.includes("إرسال الطلب") ||
+            txt.includes("اطلب الآن") ||
+            id.includes("confirmorder") ||
+            id.includes("submitorder") ||
+            id.includes("placeorder");
+          if (!isSubmitAction) return;
+
+          const inp = findPhoneInput();
+          if (!inp) return;
+          if (!checkPhoneInput(true)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+            inp.focus();
+            if (typeof toast === "function") {
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+            }
+          }
+        }, true);
+      })();
+    </script>
+
 </body>
 </html>
