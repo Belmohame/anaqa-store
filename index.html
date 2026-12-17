@@ -4152,199 +4152,188 @@
 
     <script id="anaqa-top-ticker-manager">
       (function () {
-        var STORAGE_TEXT_KEY = "anaqa_top_ticker_text_v1";
-        var STORAGE_HIDE_KEY = "anaqa_top_ticker_hidden_v1";
-        var DEFAULT_TEXT = "✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨";
+        var KEY_TEXT = "anaqa_top_ticker_text_v1";
+        var KEY_HIDE = "anaqa_top_ticker_hidden_v1";
+        var DEF_TEXT = "✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨";
 
-        function findTopTickerElement() {
-          var candidates = document.querySelectorAll("div, p, section, header, marquee");
-          for (var i = 0; i < candidates.length; i++) {
-            var el = candidates[i];
-            if (!el || el.id === "anaqaTickerAdminBox") continue;
-            if (el.closest && el.closest("#adminModal")) continue;
-            var txt = (el.textContent || "").trim();
-            if (!txt) continue;
-            var isTopPhrase =
-              txt.indexOf("أهلاً بكم في متجر أناقة") !== -1 ||
-              txt.indexOf("توصيل إلى 58 ولاية") !== -1 ||
-              el.dataset.anaqaTicker === "1";
-            if (isTopPhrase && txt.length < 260) {
-              var hasNestedMatch = false;
-              var kids = el.children || [];
-              for (var k = 0; k < kids.length; k++) {
-                var kTxt = (kids[k].textContent || "").trim();
-                if (kTxt.indexOf("58 ولاية") !== -1 || kTxt.indexOf("أهلاً بكم") !== -1) {
-                  hasNestedMatch = true;
-                  break;
-                }
-              }
-              if (!hasNestedMatch) return el;
-            }
-          }
-          return null;
-        }
-
-        function ensureMarqueeStyle() {
-          if (document.getElementById("anaqaTickerAnimStyle")) return;
+        function ensureStyle() {
+          if (document.getElementById("anaqaTickerStyleV2")) return;
           var st = document.createElement("style");
-          st.id = "anaqaTickerAnimStyle";
+          st.id = "anaqaTickerStyleV2";
           st.textContent = [
-            "@keyframes anaqaMoveLeftToRight {",
-            "  0% { transform: translateX(-100%); }",
-            "  100% { transform: translateX(100%); }",
+            "@keyframes anaqaLtrSlide {",
+            "  0% { transform: translateX(-110%); }",
+            "  100% { transform: translateX(110%); }",
             "}",
-            ".anaqa-ticker-track-wrap {",
+            ".anaqa-ltr-box {",
             "  overflow: hidden;",
             "  white-space: nowrap;",
             "  width: 100%;",
             "  direction: ltr;",
             "}",
-            ".anaqa-ticker-moving-text {",
+            ".anaqa-ltr-run {",
             "  display: inline-block;",
             "  direction: rtl;",
-            "  animation: anaqaMoveLeftToRight 14s linear infinite;",
-            "  will-change: transform;",
+            "  animation: anaqaLtrSlide 13s linear infinite;",
             "}"
           ].join("\n");
           document.head.appendChild(st);
         }
 
-        function applyTickerState() {
-          ensureMarqueeStyle();
-          var tickerEl = findTopTickerElement();
-          if (!tickerEl) return;
-          tickerEl.dataset.anaqaTicker = "1";
+        function locateBanner() {
+          var all = document.querySelectorAll("div, p, header, section, span");
+          for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            if (!el || el.id === "anaqaTickerAdminBox") continue;
+            if (el.closest && (el.closest("#adminModal") || el.closest(".anaqa-ltr-box"))) continue;
+            var t = (el.textContent || "").trim();
+            if (!t) continue;
+            if ((t.indexOf("أهلاً بكم في متجر أناقة") !== -1 || t.indexOf("توصيل إلى 58 ولاية") !== -1) && t.length < 240) {
+              var hasChildMatch = false;
+              for (var c = 0; c < el.children.length; c++) {
+                var ct = (el.children[c].textContent || "").trim();
+                if (ct.indexOf("أهلاً بكم") !== -1 || ct.indexOf("58 ولاية") !== -1) {
+                  hasChildMatch = true;
+                  break;
+                }
+              }
+              if (!hasChildMatch) return el;
+            }
+          }
+          return null;
+        }
 
-          var savedText = localStorage.getItem(STORAGE_TEXT_KEY);
-          var finalText = (savedText !== null && savedText.trim() !== "") ? savedText.trim() : DEFAULT_TEXT;
-          var isHidden = localStorage.getItem(STORAGE_HIDE_KEY) === "1";
+        function applyBanner() {
+          ensureStyle();
+          var banner = locateBanner();
+          if (!banner) return;
 
-          if (isHidden) {
-            tickerEl.style.display = "none";
+          var hidden = localStorage.getItem(KEY_HIDE) === "1";
+          if (hidden) {
+            banner.style.display = "none";
             return;
           }
 
-          tickerEl.style.display = "";
-          tickerEl.style.overflow = "hidden";
+          banner.style.display = "";
+          banner.style.overflow = "hidden";
 
-          var trackWrap = tickerEl.querySelector(".anaqa-ticker-track-wrap");
-          var moveSpan = tickerEl.querySelector(".anaqa-ticker-moving-text");
-          if (!trackWrap || !moveSpan) {
-            tickerEl.innerHTML = "";
-            trackWrap = document.createElement("div");
-            trackWrap.className = "anaqa-ticker-track-wrap";
-            moveSpan = document.createElement("span");
-            moveSpan.className = "anaqa-ticker-moving-text";
-            trackWrap.appendChild(moveSpan);
-            tickerEl.appendChild(trackWrap);
+          var saved = localStorage.getItem(KEY_TEXT);
+          var msg = (saved !== null && saved.trim() !== "") ? saved.trim() : DEF_TEXT;
+
+          var box = banner.querySelector(".anaqa-ltr-box");
+          var runner = banner.querySelector(".anaqa-ltr-run");
+          if (!box || !runner) {
+            banner.innerHTML = "";
+            box = document.createElement("div");
+            box.className = "anaqa-ltr-box";
+            runner = document.createElement("span");
+            runner.className = "anaqa-ltr-run";
+            box.appendChild(runner);
+            banner.appendChild(box);
           }
-          moveSpan.textContent = finalText;
+          runner.textContent = msg;
         }
 
-        function injectAdminTickerBox() {
-          var adminModal = document.getElementById("adminModal");
-          if (!adminModal) return;
+        function mountAdminPanelBox() {
+          var modal = document.getElementById("adminModal");
+          if (!modal) return;
           if (document.getElementById("anaqaTickerAdminBox")) return;
-
-          var targetContainer =
-            adminModal.querySelector(".modal-body, .admin-body, form") ||
-            adminModal.firstElementChild ||
-            adminModal;
 
           var box = document.createElement("div");
           box.id = "anaqaTickerAdminBox";
           box.style.cssText = [
-            "margin:12px 0;padding:12px;border-radius:12px;",
-            "border:1px solid #e4e4e7;background:#fafafa;",
-            "display:flex;flex-direction:column;gap:8px;"
+            "margin:10px 14px;padding:10px 12px;border-radius:12px;",
+            "border:1px solid #d4d4d8;background:#f4f4f5;",
+            "display:flex;flex-direction:column;gap:8px;z-index:5;"
           ].join("");
 
-          var title = document.createElement("div");
-          title.textContent = "📢 إعدادات الشريط العلوي المتحرك";
-          title.style.cssText = "font-weight:700;font-size:13px;color:#18181b;";
+          var lbl = document.createElement("div");
+          lbl.textContent = "📢 الشريط العلوي (تعديل الكلمات • حركة يسار ← يمين • إخفاء)";
+          lbl.style.cssText = "font-size:12px;font-weight:700;color:#18181b;";
 
-          var input = document.createElement("input");
-          input.type = "text";
-          input.id = "anaqaTickerTextInput";
-          input.placeholder = "اكتب كلمات الشريط العلوي هنا...";
-          var currentSaved = localStorage.getItem(STORAGE_TEXT_KEY);
-          input.value = (currentSaved !== null && currentSaved.trim() !== "") ? currentSaved : DEFAULT_TEXT;
-          input.style.cssText = [
-            "width:100%;padding:9px 11px;border-radius:9px;",
-            "border:1px solid #d4d4d8;background:#fff;color:#111827;font-size:13px;box-sizing:border-box;"
+          var inp = document.createElement("input");
+          inp.type = "text";
+          inp.id = "anaqaTickerInputField";
+          var curVal = localStorage.getItem(KEY_TEXT);
+          inp.value = (curVal !== null && curVal.trim() !== "") ? curVal : DEF_TEXT;
+          inp.placeholder = "اكتب كلمات الشريط هنا...";
+          inp.style.cssText = [
+            "width:100%;padding:8px 10px;border-radius:8px;",
+            "border:1px solid #cbd5e1;background:#fff;color:#111827;font-size:13px;box-sizing:border-box;"
           ].join("");
 
-          var controlsRow = document.createElement("div");
-          controlsRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
 
-          var hideLabel = document.createElement("label");
-          hideLabel.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#3f3f46;cursor:pointer;margin:0;";
+          var chkWrap = document.createElement("label");
+          chkWrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#27272a;cursor:pointer;margin:0;";
 
-          var hideChk = document.createElement("input");
-          hideChk.type = "checkbox";
-          hideChk.id = "anaqaTickerHideCheckbox";
-          hideChk.checked = localStorage.getItem(STORAGE_HIDE_KEY) === "1";
+          var chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.id = "anaqaTickerHideCheck";
+          chk.checked = localStorage.getItem(KEY_HIDE) === "1";
 
-          var hideSpan = document.createElement("span");
-          hideSpan.textContent = "إخفاء الشريط العلوي";
+          var chkTxt = document.createElement("span");
+          chkTxt.textContent = "إخفاء الشريط";
 
-          hideLabel.appendChild(hideChk);
-          hideLabel.appendChild(hideSpan);
+          chkWrap.appendChild(chk);
+          chkWrap.appendChild(chkTxt);
 
-          var saveBtn = document.createElement("button");
-          saveBtn.type = "button";
-          saveBtn.textContent = "💾 حفظ الشريط";
-          saveBtn.style.cssText = [
-            "padding:8px 14px;border-radius:9px;border:none;",
-            "background:#9f1239;color:#fff;font-weight:700;font-size:12px;cursor:pointer;"
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "حفظ الشريط";
+          btn.style.cssText = [
+            "padding:7px 14px;border-radius:8px;border:none;",
+            "background:#9f1239;color:#fff;font-size:12px;font-weight:700;cursor:pointer;"
           ].join("");
 
-          saveBtn.addEventListener("click", function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            var val = (input.value || "").trim();
-            if (val) {
-              localStorage.setItem(STORAGE_TEXT_KEY, val);
-            } else {
-              localStorage.removeItem(STORAGE_TEXT_KEY);
-            }
-            localStorage.setItem(STORAGE_HIDE_KEY, hideChk.checked ? "1" : "0");
-            applyTickerState();
-            if (typeof toast === "function") {
-              toast("تم حفظ إعدادات الشريط العلوي ✅");
-            }
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var v = (inp.value || "").trim();
+            if (v) localStorage.setItem(KEY_TEXT, v);
+            else localStorage.removeItem(KEY_TEXT);
+            localStorage.setItem(KEY_HIDE, chk.checked ? "1" : "0");
+            applyBanner();
+            if (typeof toast === "function") toast("تم حفظ الشريط العلوي ✅");
           });
 
-          hideChk.addEventListener("change", function () {
-            localStorage.setItem(STORAGE_HIDE_KEY, hideChk.checked ? "1" : "0");
-            applyTickerState();
+          chk.addEventListener("change", function () {
+            localStorage.setItem(KEY_HIDE, chk.checked ? "1" : "0");
+            applyBanner();
           });
 
-          controlsRow.appendChild(hideLabel);
-          controlsRow.appendChild(saveBtn);
+          row.appendChild(chkWrap);
+          row.appendChild(btn);
 
-          box.appendChild(title);
-          box.appendChild(input);
-          box.appendChild(controlsRow);
+          box.appendChild(lbl);
+          box.appendChild(inp);
+          box.appendChild(row);
 
-          targetContainer.insertBefore(box, targetContainer.firstChild);
+          var tabsRow = Array.from(modal.querySelectorAll("button")).find(function (b) {
+            var t = (b.textContent || "").trim();
+            return t.indexOf("التوصيل") !== -1 || t.indexOf("تليغرام") !== -1;
+          });
+          if (tabsRow && tabsRow.parentElement && tabsRow.parentElement.parentElement) {
+            tabsRow.parentElement.insertAdjacentElement("afterend", box);
+          } else {
+            modal.insertBefore(box, modal.firstChild);
+          }
         }
 
-        function initTicker() {
-          applyTickerState();
-          injectAdminTickerBox();
+        function boot() {
+          applyBanner();
+          mountAdminPanelBox();
         }
 
         document.addEventListener("click", function () {
-          setTimeout(injectAdminTickerBox, 120);
+          setTimeout(mountAdminPanelBox, 100);
         }, true);
 
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(initTicker, 100);
-          });
+          document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 100); });
         } else {
-          setTimeout(initTicker, 100);
+          setTimeout(boot, 100);
         }
       })();
     </script>
