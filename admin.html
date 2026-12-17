@@ -4150,6 +4150,206 @@
     </script>
 
 
+    <script id="anaqa-top-ticker-manager">
+      (function () {
+        var STORAGE_TEXT_KEY = "anaqa_top_ticker_text_v1";
+        var STORAGE_HIDE_KEY = "anaqa_top_ticker_hidden_v1";
+        var DEFAULT_TEXT = "✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨";
+
+        function findTopTickerElement() {
+          var candidates = document.querySelectorAll("div, p, section, header, marquee");
+          for (var i = 0; i < candidates.length; i++) {
+            var el = candidates[i];
+            if (!el || el.id === "anaqaTickerAdminBox") continue;
+            if (el.closest && el.closest("#adminModal")) continue;
+            var txt = (el.textContent || "").trim();
+            if (!txt) continue;
+            var isTopPhrase =
+              txt.indexOf("أهلاً بكم في متجر أناقة") !== -1 ||
+              txt.indexOf("توصيل إلى 58 ولاية") !== -1 ||
+              el.dataset.anaqaTicker === "1";
+            if (isTopPhrase && txt.length < 260) {
+              var hasNestedMatch = false;
+              var kids = el.children || [];
+              for (var k = 0; k < kids.length; k++) {
+                var kTxt = (kids[k].textContent || "").trim();
+                if (kTxt.indexOf("58 ولاية") !== -1 || kTxt.indexOf("أهلاً بكم") !== -1) {
+                  hasNestedMatch = true;
+                  break;
+                }
+              }
+              if (!hasNestedMatch) return el;
+            }
+          }
+          return null;
+        }
+
+        function ensureMarqueeStyle() {
+          if (document.getElementById("anaqaTickerAnimStyle")) return;
+          var st = document.createElement("style");
+          st.id = "anaqaTickerAnimStyle";
+          st.textContent = [
+            "@keyframes anaqaMoveLeftToRight {",
+            "  0% { transform: translateX(-100%); }",
+            "  100% { transform: translateX(100%); }",
+            "}",
+            ".anaqa-ticker-track-wrap {",
+            "  overflow: hidden;",
+            "  white-space: nowrap;",
+            "  width: 100%;",
+            "  direction: ltr;",
+            "}",
+            ".anaqa-ticker-moving-text {",
+            "  display: inline-block;",
+            "  direction: rtl;",
+            "  animation: anaqaMoveLeftToRight 14s linear infinite;",
+            "  will-change: transform;",
+            "}"
+          ].join("\n");
+          document.head.appendChild(st);
+        }
+
+        function applyTickerState() {
+          ensureMarqueeStyle();
+          var tickerEl = findTopTickerElement();
+          if (!tickerEl) return;
+          tickerEl.dataset.anaqaTicker = "1";
+
+          var savedText = localStorage.getItem(STORAGE_TEXT_KEY);
+          var finalText = (savedText !== null && savedText.trim() !== "") ? savedText.trim() : DEFAULT_TEXT;
+          var isHidden = localStorage.getItem(STORAGE_HIDE_KEY) === "1";
+
+          if (isHidden) {
+            tickerEl.style.display = "none";
+            return;
+          }
+
+          tickerEl.style.display = "";
+          tickerEl.style.overflow = "hidden";
+
+          var trackWrap = tickerEl.querySelector(".anaqa-ticker-track-wrap");
+          var moveSpan = tickerEl.querySelector(".anaqa-ticker-moving-text");
+          if (!trackWrap || !moveSpan) {
+            tickerEl.innerHTML = "";
+            trackWrap = document.createElement("div");
+            trackWrap.className = "anaqa-ticker-track-wrap";
+            moveSpan = document.createElement("span");
+            moveSpan.className = "anaqa-ticker-moving-text";
+            trackWrap.appendChild(moveSpan);
+            tickerEl.appendChild(trackWrap);
+          }
+          moveSpan.textContent = finalText;
+        }
+
+        function injectAdminTickerBox() {
+          var adminModal = document.getElementById("adminModal");
+          if (!adminModal) return;
+          if (document.getElementById("anaqaTickerAdminBox")) return;
+
+          var targetContainer =
+            adminModal.querySelector(".modal-body, .admin-body, form") ||
+            adminModal.firstElementChild ||
+            adminModal;
+
+          var box = document.createElement("div");
+          box.id = "anaqaTickerAdminBox";
+          box.style.cssText = [
+            "margin:12px 0;padding:12px;border-radius:12px;",
+            "border:1px solid #e4e4e7;background:#fafafa;",
+            "display:flex;flex-direction:column;gap:8px;"
+          ].join("");
+
+          var title = document.createElement("div");
+          title.textContent = "📢 إعدادات الشريط العلوي المتحرك";
+          title.style.cssText = "font-weight:700;font-size:13px;color:#18181b;";
+
+          var input = document.createElement("input");
+          input.type = "text";
+          input.id = "anaqaTickerTextInput";
+          input.placeholder = "اكتب كلمات الشريط العلوي هنا...";
+          var currentSaved = localStorage.getItem(STORAGE_TEXT_KEY);
+          input.value = (currentSaved !== null && currentSaved.trim() !== "") ? currentSaved : DEFAULT_TEXT;
+          input.style.cssText = [
+            "width:100%;padding:9px 11px;border-radius:9px;",
+            "border:1px solid #d4d4d8;background:#fff;color:#111827;font-size:13px;box-sizing:border-box;"
+          ].join("");
+
+          var controlsRow = document.createElement("div");
+          controlsRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
+
+          var hideLabel = document.createElement("label");
+          hideLabel.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#3f3f46;cursor:pointer;margin:0;";
+
+          var hideChk = document.createElement("input");
+          hideChk.type = "checkbox";
+          hideChk.id = "anaqaTickerHideCheckbox";
+          hideChk.checked = localStorage.getItem(STORAGE_HIDE_KEY) === "1";
+
+          var hideSpan = document.createElement("span");
+          hideSpan.textContent = "إخفاء الشريط العلوي";
+
+          hideLabel.appendChild(hideChk);
+          hideLabel.appendChild(hideSpan);
+
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.textContent = "💾 حفظ الشريط";
+          saveBtn.style.cssText = [
+            "padding:8px 14px;border-radius:9px;border:none;",
+            "background:#9f1239;color:#fff;font-weight:700;font-size:12px;cursor:pointer;"
+          ].join("");
+
+          saveBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var val = (input.value || "").trim();
+            if (val) {
+              localStorage.setItem(STORAGE_TEXT_KEY, val);
+            } else {
+              localStorage.removeItem(STORAGE_TEXT_KEY);
+            }
+            localStorage.setItem(STORAGE_HIDE_KEY, hideChk.checked ? "1" : "0");
+            applyTickerState();
+            if (typeof toast === "function") {
+              toast("تم حفظ إعدادات الشريط العلوي ✅");
+            }
+          });
+
+          hideChk.addEventListener("change", function () {
+            localStorage.setItem(STORAGE_HIDE_KEY, hideChk.checked ? "1" : "0");
+            applyTickerState();
+          });
+
+          controlsRow.appendChild(hideLabel);
+          controlsRow.appendChild(saveBtn);
+
+          box.appendChild(title);
+          box.appendChild(input);
+          box.appendChild(controlsRow);
+
+          targetContainer.insertBefore(box, targetContainer.firstChild);
+        }
+
+        function initTicker() {
+          applyTickerState();
+          injectAdminTickerBox();
+        }
+
+        document.addEventListener("click", function () {
+          setTimeout(injectAdminTickerBox, 120);
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(initTicker, 100);
+          });
+        } else {
+          setTimeout(initTicker, 100);
+        }
+      })();
+    </script>
+
+
     <script id="anaqa-admin-page-boot">
       (function () {
         window.__ANAQA_ADMIN_PAGE__ = true;
