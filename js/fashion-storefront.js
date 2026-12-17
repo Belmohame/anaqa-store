@@ -355,15 +355,15 @@
       });
 
       document.querySelectorAll('input[type="search"], input[placeholder*="ابحث" i], input[placeholder*="بحث" i]').forEach((inp) => {
-        inp.placeholder = 'ابحث عن فستان، معطف، قميص، بنطال أو طقم...';
+        inp.placeholder = 'ابحث عن فستان، عباية، طقم نسائي أو لبسة بنات...';
       });
 
       const fashionCategories = [
         'الكل',
-        'رجالي',
         'نسائي',
-        'أطفال',
+        'بنات صغار',
         'فساتين وعبايات',
+        'أطقم نسائية وبناتي',
         'أطقم وقمصان',
         'بناطيل ومعاطف',
         'إكسسوارات أزياء'

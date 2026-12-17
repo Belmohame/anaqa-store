@@ -461,7 +461,7 @@
     <div class="header-top">
       <div class="brand">
         <h1>أناقة للألبسة</h1>
-        <span>أزياء رجالية • نسائية • أطفال • توصيل 58 ولاية</span>
+        <span>أزياء نسائية • بنات صغار • توصيل 58 ولاية</span>
       </div>
       <button type="button" class="admin-open-btn" id="openAdminBtn">⚙️ الإدارة</button>
     </div>
@@ -480,7 +480,7 @@
       </div>
     </section>
 
-    <input type="search" class="search-box" id="searchInput" placeholder="ابحث عن فستان، طقم، معطف، قميص أو بنطال..." />
+    <input type="search" class="search-box" id="searchInput" placeholder="ابحث عن فستان، عباية، طقم نسائي أو لبسة بنات..." />
 
     <div class="cats-row" id="catsRow"></div>
 
@@ -583,10 +583,9 @@
             <input type="text" class="input" id="newName" placeholder="اسم القطعة (مثال: فستان سهرة كلاسيكي)" />
             <select class="select" id="newCat">
               <option value="نسائي">نسائي</option>
-              <option value="رجالي">رجالي</option>
-              <option value="أطفال">أطفال</option>
+              <option value="بنات صغار">بنات صغار</option>
               <option value="فساتين وعبايات">فساتين وعبايات</option>
-              <option value="أطقم ومعاطف">أطقم ومعاطف</option>
+              <option value="أطقم نسائية وبناتي">أطقم نسائية وبناتي</option>
             </select>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <input type="number" class="input" id="newPrice" placeholder="السعر (دج)" />
@@ -629,15 +628,15 @@
     const DEFAULT_CLOTHES = [
       {
         id: "fsh-1",
-        name: "طقم كاجوال رجالي قطن فاخر",
-        cat: "رجالي",
+        name: "طقم نسائي أنيق بخامة ناعمة",
+        cat: "نسائي",
         price: 4800,
         discount: 3900,
         sizes: ["M", "L", "XL", "XXL"],
         colors: ["أسود", "رمادي", "بيج"],
         badge: "الأكثر طلباً",
         img: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=700&q=80",
-        desc: "طقم رجالي أنيق بخامة قطنية مريحة مناسبة للارتداء اليومي والمواسم المعتدلة."
+        desc: "طقم نسائي بقصة مريحة وخامة ناعمة مناسبة للإطلالات اليومية والمناسبات."
       },
       {
         id: "fsh-2",
@@ -653,7 +652,7 @@
       },
       {
         id: "fsh-3",
-        name: "معطف ترنش نسائي كلاسيكي",
+        name: "عباية نسائية مطرزة بقصة انسيابية",
         cat: "نسائي",
         price: 6900,
         discount: 5800,
@@ -661,12 +660,12 @@
         colors: ["بيج رملي", "أسود", "زيتي"],
         badge: "تخفيض",
         img: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80",
-        desc: "معطف بقصة كلاسيكية وحزام خصر قابل للتعديل يناسب الإطلالات الرسمية واليومية."
+        desc: "عباية نسائية أنيقة بقصة واسعة ومريحة تناسب الخرجات اليومية والمناسبات."
       },
       {
         id: "fsh-4",
-        name: "قميص أوكسفورد رجالي بقصة مريحة",
-        cat: "رجالي",
+        name: "فستان بنات صغار أنيق للخروج",
+        cat: "نسائي",
         price: 3400,
         discount: 2800,
         sizes: ["M", "L", "XL", "XXL"],
@@ -677,15 +676,15 @@
       },
       {
         id: "fsh-5",
-        name: "طقم أطفال قطني مريح للخروج",
-        cat: "أطفال",
+        name: "طقم بنات صغار قطني ناعم",
+        cat: "بنات صغار",
         price: 3200,
         discount: 2600,
         sizes: ["4 سنوات", "6 سنوات", "8 سنوات", "10 سنوات"],
         colors: ["أزرق", "بيج", "أخضر"],
         badge: "مريح",
         img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=80",
-        desc: "طقم أطفال ناعم ولطيف على البشرة مصمم للحركة اليومية بكل راحة."
+        desc: "طقم للبنات الصغار بخامة قطنية ناعمة ومريحة لحركة يومية سهلة وأنيقة."
       },
       {
         id: "fsh-6",
@@ -744,7 +743,7 @@
     }
 
     function renderCategories() {
-      const cats = ["الكل", "نسائي", "رجالي", "أطفال", "فساتين وعبايات", "أطقم ومعاطف"];
+      const cats = ["الكل", "نسائي", "بنات صغار", "فساتين وعبايات", "أطقم نسائية وبناتي"];
       const row = document.getElementById("catsRow");
       row.innerHTML = cats.map(c => `
         <button type="button" class="cat-chip ${STATE.category === c ? "active" : ""}" data-cat="${c}">${c}</button>
