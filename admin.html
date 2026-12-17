@@ -1340,7 +1340,7 @@
             reader.onload = () => {
               const img = new Image();
               img.onload = () => {
-                const maxSide = 720;
+                const maxSide = 560;
                 let w = img.width, h = img.height;
                 if (w > h && w > maxSide) {
                   h = Math.round((h * maxSide) / w);
@@ -1354,7 +1354,7 @@
                 canvas.height = h;
                 const ctx = canvas.getContext("2d");
                 ctx.drawImage(img, 0, 0, w, h);
-                resolve(canvas.toDataURL("image/jpeg", 0.72));
+                resolve(canvas.toDataURL("image/jpeg", 0.62));
               };
               img.onerror = () => resolve("");
               img.src = reader.result;
@@ -4558,6 +4558,109 @@
           else if (e.key === "ArrowLeft") stepGallery(1);
           else if (e.key === "ArrowRight") stepGallery(-1);
         });
+      })();
+    </script>
+
+
+    <script id="anaqa-fix-broken-images-and-storage">
+      (function () {
+        const FALLBACK_IMG = "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80";
+
+        function isValidSrc(val) {
+          if (!val || typeof val !== "string") return false;
+          const s = val.trim();
+          if (!s || s.startsWith("صورة من الهاتف") || s.startsWith("صور من الهاتف")) return false;
+          return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("./") || s.startsWith("/");
+        }
+
+        function getAllProdImgs(prod) {
+          if (!prod) return [];
+          const list = [];
+          if (Array.isArray(prod.images)) list.push(...prod.images);
+          if (Array.isArray(prod.gallery)) list.push(...prod.gallery);
+          [prod.img, prod.image, prod.photo].forEach((x) => { if (x) list.push(x); });
+          const valid = Array.from(new Set(list.filter(isValidSrc)));
+          return valid.length ? valid : [FALLBACK_IMG];
+        }
+
+        function repairProductImagesInStore() {
+          if (typeof STATE === "undefined" || !Array.isArray(STATE.products)) return;
+          let changed = false;
+          STATE.products.forEach((prod) => {
+            if (!prod) return;
+            const validImgs = getAllProdImgs(prod);
+            const main = validImgs[0] || FALLBACK_IMG;
+            if (prod.img !== main) {
+              prod.img = main;
+              changed = true;
+            }
+            if (!Array.isArray(prod.images) || JSON.stringify(prod.images) !== JSON.stringify(validImgs)) {
+              prod.images = validImgs;
+              changed = true;
+            }
+          });
+          if (changed) {
+            try {
+              if (typeof STORAGE_KEYS !== "undefined" && STORAGE_KEYS.products) {
+                localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(STATE.products));
+              }
+            } catch (_) {}
+          }
+        }
+
+        // حماية localStorage.setItem من امتلاء المساحة عند حفظ عدة صور
+        const origSetItem = localStorage.setItem.bind(localStorage);
+        localStorage.setItem = function (key, value) {
+          try {
+            return origSetItem(key, value);
+          } catch (err) {
+            if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) {
+              // تقليص الصور الإضافية غير الرئيسية في المنتجات القديمة لتفادي تجاوز حد localStorage
+              STATE.products.forEach((pItem, idx) => {
+                if (idx > 0 && pItem && Array.isArray(pItem.images) && pItem.images.length > 1) {
+                  pItem.images = [pItem.images[0]];
+                }
+              });
+              try {
+                return origSetItem(key, JSON.stringify(STATE.products));
+              } catch (_) {}
+            }
+            if (typeof toast === "function") {
+              toast("⚠️ مساحة التخزين ممتلئة؛ قلل عدد الصور أو حجمها");
+            }
+          }
+        };
+
+        // إصلاح أي صورة تفشل في التحميل داخل الصفحة
+        document.addEventListener("error", (e) => {
+          const el = e.target;
+          if (!el || el.tagName !== "IMG") return;
+          if (el.dataset.anaqaFallbackApplied === "1") return;
+          el.dataset.anaqaFallbackApplied = "1";
+
+          const card = el.closest("[data-prod-index], [data-index], .product-card, .prod-card, .card, article");
+          const list = (typeof STATE !== "undefined" && Array.isArray(STATE.products)) ? STATE.products : [];
+          let matchedProd = null;
+          if (card) {
+            const titleTxt = (card.querySelector("h2, h3, h4, .prod-title, .title")?.textContent || "").trim();
+            if (titleTxt) {
+              matchedProd = list.find((item) => item && item.name && titleTxt.includes(item.name));
+            }
+          }
+          const candidates = matchedProd ? getAllProdImgs(matchedProd) : [FALLBACK_IMG];
+          const nextSrc = candidates.find((c) => c && c !== el.src) || FALLBACK_IMG;
+          el.src = nextSrc;
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            repairProductImagesInStore();
+            if (typeof renderProducts === "function") renderProducts();
+          });
+        } else {
+          repairProductImagesInStore();
+          if (typeof renderProducts === "function") renderProducts();
+        }
       })();
     </script>
 
