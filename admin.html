@@ -4339,6 +4339,337 @@
     </script>
 
 
+    <script id="anaqa-real-order-workflow">
+      (function () {
+        var ORDERS_SYNC_KEY = "anaqa_orders_status_map_v1";
+
+        function getOrdersStore() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) return STATE.orders;
+          if (typeof orders !== "undefined" && Array.isArray(orders)) return orders;
+          return [];
+        }
+
+        function persistOrders() {
+          try {
+            if (typeof saveAll === "function") saveAll();
+          } catch (_) {}
+          var list = getOrdersStore();
+          try {
+            var map = {};
+            for (var i = 0; i < list.length; i++) {
+              var o = list[i];
+              if (o && o.id) map[String(o.id)] = o;
+            }
+            localStorage.setItem(ORDERS_SYNC_KEY, JSON.stringify(map));
+          } catch (_) {}
+        }
+
+        function normalizeOrderStatus(o) {
+          var s = String((o && (o.status || o.state)) || "new").toLowerCase().trim();
+          if (s === "confirmed" || s === "confirm" || s === "قيد التأكيد" || s === "مؤكد") return "confirmed";
+          if (s === "shipped" || s === "ship" || s === "تم الشحن" || s === "مشحون") return "shipped";
+          if (s === "cancelled" || s === "canceled" || s === "cancel" || s === "ملغى" || s === "ملغي") return "cancelled";
+          return "new";
+        }
+
+        function statusLabelAr(st) {
+          if (st === "confirmed") return "قيد التأكيد";
+          if (st === "shipped") return "تم الشحن";
+          if (st === "cancelled") return "ملغى";
+          return "جديد";
+        }
+
+        function sendTelegramAlert(msg) {
+          try {
+            if (typeof sendTelegramMessage === "function") {
+              sendTelegramMessage(msg);
+              return;
+            }
+            var token = localStorage.getItem("anaqa_tg_token") || localStorage.getItem("tgToken") || "";
+            var chatId = localStorage.getItem("anaqa_tg_chat") || localStorage.getItem("tgChatId") || "";
+            if (token && chatId && typeof fetch === "function") {
+              fetch("https://api.telegram.org/bot" + encodeURIComponent(token) + "/sendMessage", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: chatId, text: msg })
+              }).catch(function () {});
+            }
+          } catch (_) {}
+        }
+
+        function buildCustomerMessage(order, newStatus) {
+          var name = (order && (order.customerName || order.name)) || "الزبون";
+          var phone = (order && (order.phone || order.customerPhone)) || "";
+          var oid = (order && order.id) || "";
+          if (newStatus === "confirmed") {
+            return "مرحباً " + name + "، تم تأكيد طلبك رقم (" + oid + ") في متجر أناقة للألبسة وجارٍ تجهيزه.";
+          }
+          if (newStatus === "shipped") {
+            return "مرحباً " + name + "، تم شحن طلبك رقم (" + oid + ") من متجر أناقة للألبسة وسيتواصل معك موزع التوصيل قريباً.";
+          }
+          if (newStatus === "cancelled") {
+            return "تنبيه: قام الزبون " + name + " (" + phone + ") بإلغاء الطلب رقم (" + oid + ").";
+          }
+          return "تحديث الطلب رقم (" + oid + "): " + statusLabelAr(newStatus);
+        }
+
+        function openCustomerWhatsApp(order, newStatus) {
+          var rawPhone = String((order && (order.phone || order.customerPhone)) || "").replace(/[^0-9]/g, "");
+          if (!rawPhone) return;
+          var intlPhone = rawPhone.indexOf("213") === 0 ? rawPhone : ("213" + rawPhone.replace(/^0+/, ""));
+          var txt = encodeURIComponent(buildCustomerMessage(order, newStatus));
+          window.open("https://wa.me/" + intlPhone + "?text=" + txt, "_blank");
+        }
+
+        function updateOrderStatus(orderIdx, nextStatus, actor) {
+          var list = getOrdersStore();
+          if (!list[orderIdx]) return;
+          var target = list[orderIdx];
+          target.status = nextStatus;
+          target.updatedAt = new Date().toISOString();
+          persistOrders();
+
+          if (nextStatus === "cancelled" && actor === "customer") {
+            sendTelegramAlert(buildCustomerMessage(target, "cancelled"));
+          }
+
+          if (typeof renderAdmin === "function") {
+            try { renderAdmin(); } catch (_) {}
+          }
+          setTimeout(enhanceOrdersUI, 60);
+        }
+
+        function updateCountersAndFilter(activeFilter) {
+          var list = getOrdersStore();
+          var counts = { new: 0, confirmed: 0, shipped: 0, cancelled: 0 };
+          for (var i = 0; i < list.length; i++) {
+            var st = normalizeOrderStatus(list[i]);
+            counts[st] = (counts[st] || 0) + 1;
+          }
+
+          var modal = document.getElementById("adminModal");
+          if (!modal) return;
+
+          var btns = modal.querySelectorAll("button");
+          for (var b = 0; b < btns.length; b++) {
+            var btn = btns[b];
+            var t = (btn.textContent || "").trim();
+            if (t.indexOf("جديد:") === 0) {
+              btn.textContent = "جديد: " + counts.new;
+              btn.dataset.statusFilter = "new";
+            } else if (t.indexOf("قيد التأكيد:") === 0) {
+              btn.textContent = "قيد التأكيد: " + counts.confirmed;
+              btn.dataset.statusFilter = "confirmed";
+            } else if (t.indexOf("تم الشحن:") === 0) {
+              btn.textContent = "تم الشحن: " + counts.shipped;
+              btn.dataset.statusFilter = "shipped";
+            } else if (t.indexOf("ملغى:") === 0) {
+              btn.textContent = "ملغى: " + counts.cancelled;
+              btn.dataset.statusFilter = "cancelled";
+            }
+          }
+        }
+
+        function enhanceOrdersUI() {
+          var modal = document.getElementById("adminModal");
+          if (!modal) return;
+          var list = getOrdersStore();
+          if (!list.length) {
+            updateCountersAndFilter("all");
+            return;
+          }
+
+          updateCountersAndFilter("all");
+
+          var printBtns = modal.querySelectorAll("button");
+          var orderCards = [];
+          for (var i = 0; i < printBtns.length; i++) {
+            if ((printBtns[i].textContent || "").indexOf("طباعة الفاتورة") !== -1) {
+              var card = printBtns[i].closest("div[style*='border'], .order-card, .card, li, div");
+              if (card && orderCards.indexOf(card) === -1) {
+                orderCards.push(card);
+              }
+            }
+          }
+
+          for (var idx = 0; idx < orderCards.length; idx++) {
+            var oCard = orderCards[idx];
+            var ord = list[idx];
+            if (!ord) continue;
+            if (oCard.querySelector(".anaqa-order-actions-bar")) continue;
+
+            var curSt = normalizeOrderStatus(ord);
+            var badge = document.createElement("div");
+            badge.className = "anaqa-order-status-tag";
+            badge.textContent = "الحالة الحالية: " + statusLabelAr(curSt);
+            badge.style.cssText = "font-size:12px;font-weight:700;margin:6px 0;color:#9f1239;";
+
+            var bar = document.createElement("div");
+            bar.className = "anaqa-order-actions-bar";
+            bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;";
+
+            var actions = [
+              { st: "confirmed", label: "✔ تأكيد الطلب" },
+              { st: "shipped", label: "🚚 تم الشحن" },
+              { st: "cancelled", label: "✖ إلغاء" }
+            ];
+
+            for (var a = 0; a < actions.length; a++) {
+              (function (act) {
+                var ab = document.createElement("button");
+                ab.type = "button";
+                ab.textContent = act.label;
+                ab.style.cssText = "padding:6px 10px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font-size:11px;font-weight:700;cursor:pointer;";
+                ab.addEventListener("click", function (ev) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  updateOrderStatus(idx, act.st, "admin");
+                });
+                bar.appendChild(ab);
+              })(actions[a]);
+            }
+
+            var waBtn = document.createElement("button");
+            waBtn.type = "button";
+            waBtn.textContent = "💬 إشعار واتساب";
+            waBtn.style.cssText = "padding:6px 10px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:11px;font-weight:700;cursor:pointer;";
+            waBtn.addEventListener("click", function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              openCustomerWhatsApp(ord, normalizeOrderStatus(ord));
+            });
+            bar.appendChild(waBtn);
+
+            oCard.appendChild(badge);
+            oCard.appendChild(bar);
+          }
+        }
+
+        function injectCustomerOrderTracker() {
+          var isAdmin = true || (window.location.pathname || "").toLowerCase().indexOf("admin.html") !== -1;
+          if (isAdmin) return;
+          if (document.getElementById("anaqaCustomerTrackerBox")) return;
+
+          var searchInp = document.querySelector("input[placeholder*='ابحث']");
+          var anchor = (searchInp && searchInp.parentElement) || document.body.firstElementChild;
+          if (!anchor) return;
+
+          var box = document.createElement("div");
+          box.id = "anaqaCustomerTrackerBox";
+          box.style.cssText = "margin:10px 14px;padding:10px 12px;border-radius:12px;border:1px solid #e4e4e7;background:#fafafa;display:flex;flex-direction:column;gap:8px;";
+
+          var title = document.createElement("div");
+          title.textContent = "📦 تتبع طلبي أو إلغاؤه برقم الهاتف";
+          title.style.cssText = "font-size:12px;font-weight:700;color:#18181b;";
+
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;gap:6px;";
+
+          var phoneInp = document.createElement("input");
+          phoneInp.type = "tel";
+          phoneInp.placeholder = "أدخل رقم هاتفك (مثال: 0549...)";
+          phoneInp.style.cssText = "flex:1;padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;";
+
+          var checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.textContent = "تتبع";
+          checkBtn.style.cssText = "padding:7px 12px;border-radius:8px;border:none;background:#18181b;color:#fff;font-size:12px;font-weight:700;cursor:pointer;";
+
+          var resultBox = document.createElement("div");
+          resultBox.style.cssText = "font-size:12px;color:#3f3f46;display:none;";
+
+          checkBtn.addEventListener("click", function () {
+            var q = (phoneInp.value || "").replace(/[^0-9]/g, "");
+            var list = getOrdersStore();
+            resultBox.style.display = "block";
+            if (!q) {
+              resultBox.textContent = "أدخل رقم الهاتف لعرض حالة طلبك.";
+              return;
+            }
+            var foundIdx = -1;
+            for (var i = 0; i < list.length; i++) {
+              var pNum = String((list[i] && (list[i].phone || list[i].customerPhone)) || "").replace(/[^0-9]/g, "");
+              if (pNum && pNum.indexOf(q) !== -1) {
+                foundIdx = i;
+                break;
+              }
+            }
+            if (foundIdx === -1) {
+              resultBox.textContent = "لم يتم العثور على طلب بهذا الرقم على هذا الجهاز.";
+              return;
+            }
+            var foundOrd = list[foundIdx];
+            var stCode = normalizeOrderStatus(foundOrd);
+            resultBox.innerHTML = "";
+            var info = document.createElement("div");
+            info.textContent = "حالة الطلب (" + (foundOrd.id || "") + "): " + statusLabelAr(stCode);
+            info.style.fontWeight = "700";
+            resultBox.appendChild(info);
+
+            if (stCode !== "shipped" && stCode !== "cancelled") {
+              var cancelCustBtn = document.createElement("button");
+              cancelCustBtn.type = "button";
+              cancelCustBtn.textContent = "إلغاء الطلب";
+              cancelCustBtn.style.cssText = "margin-top:6px;padding:6px 12px;border-radius:8px;border:none;background:#be123c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;";
+              cancelCustBtn.addEventListener("click", function () {
+                updateOrderStatus(foundIdx, "cancelled", "customer");
+                info.textContent = "تم إلغاء الطلب (" + (foundOrd.id || "") + ") وإرسال إشعار للإدارة.";
+                cancelCustBtn.remove();
+              });
+              resultBox.appendChild(cancelCustBtn);
+            }
+          });
+
+          row.appendChild(phoneInp);
+          row.appendChild(checkBtn);
+          box.appendChild(title);
+          box.appendChild(row);
+          box.appendChild(resultBox);
+
+          anchor.insertAdjacentElement("afterend", box);
+        }
+
+        document.addEventListener("click", function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (btn && btn.dataset && btn.dataset.statusFilter) {
+            var filterVal = btn.dataset.statusFilter;
+            var list = getOrdersStore();
+            var modal = document.getElementById("adminModal");
+            if (!modal) return;
+            var pBtns = modal.querySelectorAll("button");
+            var cards = [];
+            for (var i = 0; i < pBtns.length; i++) {
+              if ((pBtns[i].textContent || "").indexOf("طباعة الفاتورة") !== -1) {
+                var c = pBtns[i].closest("div[style*='border'], .order-card, .card, li, div");
+                if (c && cards.indexOf(c) === -1) cards.push(c);
+              }
+            }
+            for (var j = 0; j < cards.length; j++) {
+              var st = list[j] ? normalizeOrderStatus(list[j]) : "new";
+              cards[j].style.display = (st === filterVal) ? "" : "none";
+            }
+            return;
+          }
+          setTimeout(enhanceOrdersUI, 100);
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(function () {
+              enhanceOrdersUI();
+              injectCustomerOrderTracker();
+            }, 140);
+          });
+        } else {
+          setTimeout(function () {
+            enhanceOrdersUI();
+            injectCustomerOrderTracker();
+          }, 140);
+        }
+      })();
+    </script>
+
+
     <script id="anaqa-admin-page-boot">
       (function () {
         window.__ANAQA_ADMIN_PAGE__ = true;
