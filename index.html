@@ -3974,34 +3974,6 @@
     </script>
 
 
-    <script id="anaqa-admin-btn-visibility">
-      (function () {
-        function hideAdminInCustomerView() {
-          const isAdminPage = (window.location.pathname || "").toLowerCase().includes("admin.html") || window.__ANAQA_ADMIN_PAGE__ === true;
-          const btn = document.getElementById("openAdminBtn");
-          const modal = document.getElementById("adminModal");
-
-          if (!isAdminPage) {
-            if (btn) btn.style.display = "none";
-            if (modal) modal.classList.remove("open");
-          } else {
-            if (btn) btn.style.display = "";
-          }
-        }
-
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", () => {
-            hideAdminInCustomerView();
-            setTimeout(hideAdminInCustomerView, 200);
-          });
-        } else {
-          hideAdminInCustomerView();
-          setTimeout(hideAdminInCustomerView, 200);
-        }
-      })();
-    </script>
-
-
     <script id="anaqa-full-product-edit">
       (function () {
         let editingIndex = null;
@@ -4665,134 +4637,23 @@
     </script>
 
 
-    <script id="anaqa-card-thumbnails-and-fullview">
+    <script id="anaqa-admin-btn-visibility">
       (function () {
-        function getStoreProducts() {
-          if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
-          if (typeof STATE !== "undefined" && Array.isArray(STATE.items)) return STATE.items;
-          if (typeof products !== "undefined" && Array.isArray(products)) return products;
-          return [];
-        }
-
-        function getProdImages(prod) {
-          if (!prod || typeof prod !== "object") return [];
-          const list = [];
-          if (Array.isArray(prod.images)) list.push(...prod.images);
-          if (Array.isArray(prod.gallery)) list.push(...prod.gallery);
-          [prod.img, prod.image, prod.photo].forEach((u) => {
-            if (u && typeof u === "string") {
-              const s = u.trim();
-              if (s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("./") || s.startsWith("/")) {
-                list.push(s);
-              }
-            }
-          });
-          return Array.from(new Set(list.filter(Boolean)));
-        }
-
-        function matchProductForCard(card) {
-          const list = getStoreProducts();
-          if (!list.length || !card) return null;
-
-          const titleEl = card.querySelector("h2, h3, h4, .prod-title, .title");
-          const titleTxt = titleEl ? (titleEl.textContent || "").trim() : "";
-          if (titleTxt) {
-            const byTitle = list.find((item) => {
-              const n = String(item?.name || item?.title || "").trim();
-              return n && (titleTxt === n || titleTxt.includes(n));
-            });
-            if (byTitle) return byTitle;
+        function applyViewMode() {
+          const isAdmin = window.__ANAQA_ADMIN_PAGE__ === true || (window.location.pathname || "").toLowerCase().includes("admin.html");
+          const btn = document.getElementById("openAdminBtn");
+          const modal = document.getElementById("adminModal");
+          if (!isAdmin) {
+            if (btn) btn.style.display = "none";
+            if (modal) modal.classList.remove("open");
+          } else if (btn) {
+            btn.style.display = "";
           }
-
-          const cardImg = card.querySelector("img");
-          if (cardImg && cardImg.src) {
-            const byImg = list.find((item) => getProdImages(item).includes(cardImg.src));
-            if (byImg) return byImg;
-          }
-          return null;
         }
-
-        function injectCardThumbnails() {
-          const adminModal = document.getElementById("adminModal");
-          const cards = Array.from(document.querySelectorAll(".product-card, .prod-card, .card, article, [data-prod-index], [data-index]"));
-
-          cards.forEach((card) => {
-            if (adminModal && adminModal.contains(card)) return;
-            const mainImg = card.querySelector("img");
-            if (!mainImg) return;
-
-            const prod = matchProductForCard(card);
-            const imgs = prod ? getProdImages(prod) : [];
-            if (imgs.length <= 1) return;
-
-            let strip = card.querySelector(".anaqa-front-mini-thumbs");
-            if (!strip) {
-              strip = document.createElement("div");
-              strip.className = "anaqa-front-mini-thumbs";
-              strip.style.cssText = [
-                "display:flex;align-items:center;gap:6px;padding:6px 8px 2px;",
-                "overflow-x:auto;-webkit-overflow-scrolling:touch;"
-              ].join("");
-              mainImg.insertAdjacentElement("afterend", strip);
-            }
-
-            strip.innerHTML = "";
-            imgs.forEach((src, idx) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.title = `صورة ${idx + 1}`;
-              const active = mainImg.src === src;
-              btn.style.cssText = [
-                "width:38px;height:38px;padding:0;border-radius:7px;overflow:hidden;flex-shrink:0;cursor:pointer;background:#fff;",
-                active ? "border:2px solid #9f1239;opacity:1;" : "border:1px solid #d4d4d8;opacity:0.78;"
-              ].join("");
-
-              const th = document.createElement("img");
-              th.src = src;
-              th.alt = `صورة ${idx + 1}`;
-              th.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
-
-              btn.appendChild(th);
-              btn.addEventListener("click", (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
-                mainImg.src = src;
-                Array.from(strip.querySelectorAll("button")).forEach((b, bIdx) => {
-                  b.style.border = bIdx === idx ? "2px solid #9f1239" : "1px solid #d4d4d8";
-                  b.style.opacity = bIdx === idx ? "1" : "0.78";
-                });
-              });
-
-              strip.appendChild(btn);
-            });
-          });
-        }
-
-        function scheduleInject() {
-          injectCardThumbnails();
-          setTimeout(injectCardThumbnails, 120);
-          setTimeout(injectCardThumbnails, 450);
-        }
-
-        if (typeof window.renderProducts === "function") {
-          const origRenderProducts = window.renderProducts;
-          window.renderProducts = function (...args) {
-            const res = origRenderProducts.apply(this, args);
-            scheduleInject();
-            return res;
-          };
-        }
-
-        const mutObs = new MutationObserver(() => {
-          injectCardThumbnails();
-        });
-        mutObs.observe(document.body, { childList: true, subtree: true });
-
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", scheduleInject);
+          document.addEventListener("DOMContentLoaded", applyViewMode);
         } else {
-          scheduleInject();
+          applyViewMode();
         }
       })();
     </script>
