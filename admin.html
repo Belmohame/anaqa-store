@@ -3998,83 +3998,135 @@
 
     <script id="anaqa-light-card-thumbs">
       (function () {
-        function getImgs(prod) {
+        function getProdImages(prod) {
           if (!prod) return [];
-          var list = [];
+          var out = [];
           if (Array.isArray(prod.images)) {
             for (var i = 0; i < prod.images.length; i++) {
-              if (prod.images[i]) list.push(prod.images[i]);
-            }
-          }
-          if (prod.img && list.indexOf(prod.img) === -1) {
-            list.unshift(prod.img);
-          }
-          return list;
-        }
-
-        function attachMiniThumbsOnce() {
-          if (typeof STATE === "undefined" || !Array.isArray(STATE.products)) return;
-          var adminModal = document.getElementById("adminModal");
-          var imgsInDom = document.querySelectorAll("img");
-          for (var i = 0; i < imgsInDom.length; i++) {
-            var mainImg = imgsInDom[i];
-            if (adminModal && adminModal.contains(mainImg)) continue;
-            var card = mainImg.closest(".product-card, .prod-card, .card, article, div");
-            if (!card || card.querySelector(".anaqa-mini-strip")) continue;
-
-            var matchedProd = null;
-            for (var j = 0; j < STATE.products.length; j++) {
-              var pImgs = getImgs(STATE.products[j]);
-              if (pImgs.length > 1 && mainImg.src && pImgs.indexOf(mainImg.src) !== -1) {
-                matchedProd = STATE.products[j];
-                break;
+              var v = prod.images[i];
+              if (typeof v === "string" && v.trim() && out.indexOf(v.trim()) === -1) {
+                out.push(v.trim());
               }
             }
-            if (!matchedProd) continue;
+          }
+          if (typeof prod.img === "string" && prod.img.trim() && out.indexOf(prod.img.trim()) === -1) {
+            out.unshift(prod.img.trim());
+          }
+          return out;
+        }
 
-            var allImgs = getImgs(matchedProd);
-            var strip = document.createElement("div");
-            strip.className = "anaqa-mini-strip";
-            strip.style.cssText = "display:flex;gap:5px;padding:5px 8px 2px;overflow-x:auto;";
+        function findProductForElement(el) {
+          if (typeof STATE === "undefined" || !Array.isArray(STATE.products) || !el) return null;
+          var card = el.closest(".product-card, .prod-card, .card, article, .modal, [role='dialog'], div");
+          if (!card) return null;
 
-            for (var k = 0; k < allImgs.length; k++) {
-              (function (src, idx) {
-                var b = document.createElement("button");
-                b.type = "button";
-                b.style.cssText = "width:34px;height:34px;padding:0;border-radius:6px;overflow:hidden;flex-shrink:0;cursor:pointer;background:#fff;border:" + (idx === 0 ? "2px solid #9f1239" : "1px solid #d4d4d8") + ";";
-                var im = document.createElement("img");
-                im.src = src;
-                im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
-                b.appendChild(im);
-                b.addEventListener("click", function (ev) {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  mainImg.src = src;
-                  var allBtns = strip.querySelectorAll("button");
-                  for (var m = 0; m < allBtns.length; m++) {
-                    allBtns[m].style.border = m === idx ? "2px solid #9f1239" : "1px solid #d4d4d8";
-                  }
-                });
-                strip.appendChild(b);
-              })(allImgs[k], k);
+          var titleEl = card.querySelector("h2, h3, h4, .prod-title, .title");
+          var titleTxt = titleEl ? (titleEl.textContent || "").trim() : "";
+          if (titleTxt) {
+            for (var i = 0; i < STATE.products.length; i++) {
+              var pName = String((STATE.products[i] && (STATE.products[i].name || STATE.products[i].title)) || "").trim();
+              if (pName && (titleTxt === pName || titleTxt.indexOf(pName) !== -1)) {
+                return STATE.products[i];
+              }
             }
-            mainImg.insertAdjacentElement("afterend", strip);
+          }
+
+          var imgEl = card.querySelector("img");
+          if (imgEl && imgEl.src) {
+            for (var j = 0; j < STATE.products.length; j++) {
+              var imgs = getProdImages(STATE.products[j]);
+              if (imgs.indexOf(imgEl.src) !== -1) {
+                return STATE.products[j];
+              }
+            }
+          }
+          return null;
+        }
+
+        function buildThumbRow(imgs, mainImg, sizePx, className) {
+          var strip = document.createElement("div");
+          strip.className = className;
+          strip.style.cssText = "display:flex;align-items:center;gap:6px;padding:6px 8px 2px;overflow-x:auto;";
+
+          for (var i = 0; i < imgs.length; i++) {
+            (function (src, idx) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.setAttribute("aria-label", "صورة " + (idx + 1));
+              btn.style.cssText = [
+                "width:" + sizePx + "px;height:" + sizePx + "px;padding:0;border-radius:7px;",
+                "overflow:hidden;flex-shrink:0;cursor:pointer;background:#fff;",
+                "border:" + (mainImg.src === src ? "2px solid #9f1239" : "1px solid #d4d4d8") + ";"
+              ].join("");
+
+              var im = document.createElement("img");
+              im.src = src;
+              im.alt = "صورة " + (idx + 1);
+              im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+
+              btn.appendChild(im);
+              btn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+                mainImg.src = src;
+                var btns = strip.querySelectorAll("button");
+                for (var b = 0; b < btns.length; b++) {
+                  btns[b].style.border = b === idx ? "2px solid #9f1239" : "1px solid #d4d4d8";
+                }
+              });
+              strip.appendChild(btn);
+            })(imgs[i], i);
+          }
+          return strip;
+        }
+
+        function renderAllMultiImageStrips() {
+          if (typeof STATE === "undefined" || !Array.isArray(STATE.products)) return;
+          var adminModal = document.getElementById("adminModal");
+
+          // 1. البطاقات الأمامية
+          var allImgs = document.querySelectorAll("img");
+          for (var i = 0; i < allImgs.length; i++) {
+            var imgEl = allImgs[i];
+            if (adminModal && adminModal.contains(imgEl)) continue;
+            var insideDialog = imgEl.closest(".modal, [role='dialog']");
+            var card = insideDialog || imgEl.closest(".product-card, .prod-card, .card, article, div");
+            if (!card) continue;
+
+            var matchedProd = findProductForElement(imgEl);
+            if (!matchedProd) continue;
+            var imgs = getProdImages(matchedProd);
+            if (imgs.length <= 1) continue;
+
+            var stripClass = insideDialog ? "anaqa-dialog-thumbs" : "anaqa-front-thumbs";
+            var existing = card.querySelector("." + stripClass);
+            if (existing) existing.remove();
+
+            var row = buildThumbRow(imgs, imgEl, insideDialog ? 52 : 36, stripClass);
+            imgEl.insertAdjacentElement("afterend", row);
           }
         }
 
         if (typeof window.renderProducts === "function") {
-          var prevRender = window.renderProducts;
+          var origRender = window.renderProducts;
           window.renderProducts = function () {
-            var out = prevRender.apply(this, arguments);
-            setTimeout(attachMiniThumbsOnce, 40);
-            return out;
+            var res = origRender.apply(this, arguments);
+            setTimeout(renderAllMultiImageStrips, 50);
+            return res;
           };
         }
 
+        document.addEventListener("click", function () {
+          setTimeout(renderAllMultiImageStrips, 80);
+        }, true);
+
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", function () { setTimeout(attachMiniThumbsOnce, 80); });
+          document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(renderAllMultiImageStrips, 120);
+          });
         } else {
-          setTimeout(attachMiniThumbsOnce, 80);
+          setTimeout(renderAllMultiImageStrips, 120);
         }
       })();
     </script>
