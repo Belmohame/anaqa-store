@@ -596,11 +596,12 @@
         <button type="button" class="close-btn" data-close="adminModal">✕</button>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;" id="anaqaAdminTabsBar">
-        <button type="button" class="cat-chip active" id="tabOrdersBtn">📋 الطلبات (<span id="ordersCountBadge">0</span>)</button>
-        <button type="button" class="cat-chip" id="tabProductsBtn">👗 إدارة الألبسة</button>
-        <button type="button" class="cat-chip" id="tabMarketingBtn">📣 التسويق</button>
-        <button type="button" class="cat-chip" id="tabDeliveryBtn">🚚 التوصيل</button>
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;" id="anaqaAdminTabsBar">
+        <button type="button" class="cat-chip active" id="tabOrdersBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📋 الطلبات (<span id="ordersCountBadge">0</span>)</button>
+        <button type="button" class="cat-chip" id="tabProductsBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">👗 إدارة الألبسة</button>
+        <button type="button" class="cat-chip" id="tabMarketingBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📣 التسويق</button>
+        <button type="button" class="cat-chip" id="tabDeliveryBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">🚚 التوصيل</button>
+        <button type="button" class="cat-chip" id="tabTelegramBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📲 تليغرام</button>
       </div>
 
       <div id="adminOrdersPane"></div>
@@ -3611,6 +3612,158 @@
             renderProductsEnhancements();
             renderOrdersEnhancements();
           }, 150);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-telegram-tab-patch">
+      (function () {
+        const TG_KEY = "anaqa_telegram_config_v1";
+
+        function getTgConfig() {
+          try {
+            return JSON.parse(localStorage.getItem(TG_KEY) || "{}") || {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function saveTgConfig(cfg) {
+          localStorage.setItem(TG_KEY, JSON.stringify(cfg));
+          window.ANAQA_TELEGRAM_CONFIG = cfg;
+        }
+
+        function ensureTelegramPane() {
+          const productsPane = document.getElementById("adminProductsPane");
+          if (!productsPane || !productsPane.parentElement) return null;
+          const parent = productsPane.parentElement;
+
+          let tgPane = document.getElementById("adminTelegramPane");
+          if (!tgPane) {
+            tgPane = document.createElement("div");
+            tgPane.id = "adminTelegramPane";
+            tgPane.style.display = "none";
+            const cfg = getTgConfig();
+            tgPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="font-weight:700;margin-bottom:8px;">📲 ربط إشعارات الطلبات عبر تليغرام</div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">أدخل Bot Token و Chat ID لاستقبال الطلبات الجديدة فور تأكيدها.</div>
+                <input type="text" class="input" id="tgBotTokenInput" placeholder="Bot Token (مثال: 123456:ABC-DEF...)" value="${String(cfg.token || "").replace(/"/g, "&quot;")}" style="margin-bottom:8px;" />
+                <input type="text" class="input" id="tgChatIdInput" placeholder="Chat ID (مثال: 987654321 أو @channel)" value="${String(cfg.chatId || "").replace(/"/g, "&quot;")}" style="margin-bottom:10px;" />
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" id="tgSaveBtn" style="flex:1;">💾 حفظ إعدادات تليغرام</button>
+                  <button type="button" class="cat-chip" id="tgTestBtn" style="padding:10px 14px;">📤 إرسال رسالة تجريبية</button>
+                </div>
+                <div id="tgStatusMsg" style="margin-top:8px;font-size:12px;color:#047857;"></div>
+              </div>
+            `;
+            parent.appendChild(tgPane);
+          }
+          return tgPane;
+        }
+
+        function showAdminTab(name) {
+          const tgPane = ensureTelegramPane();
+          const ordersPane = document.getElementById("adminOrdersPane");
+          const productsPane = document.getElementById("adminProductsPane");
+          const mktPane = document.getElementById("adminMarketingPane");
+          const delivPane = document.getElementById("adminDeliveryPane");
+
+          const map = {
+            orders: ["tabOrdersBtn", ordersPane],
+            products: ["tabProductsBtn", productsPane],
+            marketing: ["tabMarketingBtn", mktPane],
+            delivery: ["tabDeliveryBtn", delivPane],
+            telegram: ["tabTelegramBtn", tgPane]
+          };
+
+          Object.keys(map).forEach((k) => {
+            const [btnId, paneEl] = map[k];
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.toggle("active", k === name);
+            if (paneEl) paneEl.style.display = k === name ? "" : "none";
+          });
+        }
+
+        async function sendTelegramMessage(textMsg) {
+          const token = (document.getElementById("tgBotTokenInput")?.value || getTgConfig().token || "").trim();
+          const chatId = (document.getElementById("tgChatIdInput")?.value || getTgConfig().chatId || "").trim();
+          const statusEl = document.getElementById("tgStatusMsg");
+
+          if (!token || !chatId) {
+            if (statusEl) statusEl.textContent = "يرجى إدخال Bot Token و Chat ID أولاً.";
+            if (typeof toast === "function") toast("أدخل Bot Token و Chat ID أولاً");
+            return;
+          }
+
+          try {
+            const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, text: textMsg })
+            });
+            if (res.ok) {
+              if (statusEl) statusEl.textContent = "✅ تم إرسال الرسالة التجريبية بنجاح إلى تليغرام.";
+              if (typeof toast === "function") toast("تم إرسال رسالة تليغرام التجريبية");
+            } else {
+              if (statusEl) statusEl.textContent = "⚠️ تعذر الإرسال، تحقق من صحة Token و Chat ID.";
+              if (typeof toast === "function") toast("تعذر إرسال رسالة تليغرام");
+            }
+          } catch (_) {
+            if (statusEl) statusEl.textContent = "⚠️ خطأ في الاتصال بواجهة تليغرام.";
+            if (typeof toast === "function") toast("خطأ في الاتصال بتليغرام");
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          const t = e.target;
+          if (!t) return;
+
+          if (t.closest("#tabTelegramBtn")) {
+            showAdminTab("telegram");
+            return;
+          }
+          if (t.closest("#tabOrdersBtn")) {
+            showAdminTab("orders");
+            return;
+          }
+          if (t.closest("#tabProductsBtn")) {
+            showAdminTab("products");
+            return;
+          }
+          if (t.closest("#tabMarketingBtn")) {
+            showAdminTab("marketing");
+            return;
+          }
+          if (t.closest("#tabDeliveryBtn")) {
+            showAdminTab("delivery");
+            return;
+          }
+
+          if (t.closest("#tgSaveBtn")) {
+            const token = (document.getElementById("tgBotTokenInput")?.value || "").trim();
+            const chatId = (document.getElementById("tgChatIdInput")?.value || "").trim();
+            saveTgConfig({ token, chatId });
+            const statusEl = document.getElementById("tgStatusMsg");
+            if (statusEl) statusEl.textContent = "💾 تم حفظ إعدادات تليغرام محلياً.";
+            if (typeof toast === "function") toast("تم حفظ إعدادات تليغرام");
+            return;
+          }
+
+          if (t.closest("#tgTestBtn")) {
+            sendTelegramMessage("🔔 رسالة تجريبية من متجر أناقة للألبسة - الاتصال بتليغرام يعمل بنجاح.");
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            window.ANAQA_TELEGRAM_CONFIG = getTgConfig();
+            setTimeout(ensureTelegramPane, 150);
+          });
+        } else {
+          window.ANAQA_TELEGRAM_CONFIG = getTgConfig();
+          setTimeout(ensureTelegramPane, 150);
         }
       })();
     </script>
