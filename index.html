@@ -599,9 +599,9 @@
       <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;" id="anaqaAdminTabsBar">
         <button type="button" class="cat-chip active" id="tabOrdersBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📋 الطلبات (<span id="ordersCountBadge">0</span>)</button>
         <button type="button" class="cat-chip" id="tabProductsBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">👗 إدارة الألبسة</button>
+        <button type="button" class="cat-chip" id="tabTelegramBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📲 تليغرام</button>
         <button type="button" class="cat-chip" id="tabMarketingBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📣 التسويق</button>
         <button type="button" class="cat-chip" id="tabDeliveryBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">🚚 التوصيل</button>
-        <button type="button" class="cat-chip" id="tabTelegramBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📲 تليغرام</button>
       </div>
 
       <div id="adminOrdersPane"></div>
@@ -3764,6 +3764,42 @@
         } else {
           window.ANAQA_TELEGRAM_CONFIG = getTgConfig();
           setTimeout(ensureTelegramPane, 150);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-telegram-after-products-guard">
+      (function () {
+        function placeTelegramAfterProducts() {
+          const bar = document.getElementById("anaqaAdminTabsBar");
+          const prodBtn = document.getElementById("tabProductsBtn");
+          const tgBtn = document.getElementById("tabTelegramBtn");
+          if (!bar || !prodBtn || !tgBtn) return;
+
+          bar.style.flexWrap = "nowrap";
+          bar.style.overflowX = "auto";
+          bar.style.webkitOverflowScrolling = "touch";
+          bar.style.gap = "6px";
+
+          if (prodBtn.nextElementSibling !== tgBtn) {
+            prodBtn.insertAdjacentElement("afterend", tgBtn);
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("الإدارة") || txt.includes("إدارة") || txt.includes("تليغرام")) {
+            setTimeout(placeTelegramAfterProducts, 50);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(placeTelegramAfterProducts, 100));
+        } else {
+          setTimeout(placeTelegramAfterProducts, 100);
         }
       })();
     </script>
