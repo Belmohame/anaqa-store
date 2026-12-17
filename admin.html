@@ -4242,6 +4242,268 @@
     </script>
 
 
+    <script id="anaqa-customer-gallery-viewer">
+      (function () {
+        let activeImages = [];
+        let activeIndex = 0;
+
+        function getProductsList() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.items)) return STATE.items;
+          if (typeof products !== "undefined" && Array.isArray(products)) return products;
+          return [];
+        }
+
+        function extractProductImages(prod) {
+          if (!prod || typeof prod !== "object") return [];
+          const raw = [];
+          if (Array.isArray(prod.images)) raw.push(...prod.images);
+          if (Array.isArray(prod.gallery)) raw.push(...prod.gallery);
+          [prod.image, prod.img, prod.photo, prod.thumbnail, prod.thumb].forEach((u) => {
+            if (u) raw.push(u);
+          });
+          return Array.from(new Set(raw.map((x) => String(x || "").trim()).filter(Boolean)));
+        }
+
+        function findProductByCard(cardEl) {
+          const list = getProductsList();
+          if (!list.length || !cardEl) return null;
+
+          const dsIdx = cardEl.dataset?.prodIndex ?? cardEl.dataset?.index ?? cardEl.dataset?.id;
+          if (dsIdx !== undefined) {
+            const num = Number(dsIdx);
+            if (Number.isInteger(num) && list[num]) return list[num];
+            const byId = list.find((item) => item && String(item.id ?? item._id ?? "") === String(dsIdx));
+            if (byId) return byId;
+          }
+
+          const titleText = (cardEl.querySelector("h2, h3, h4, .prod-title, .title")?.textContent || "").trim();
+          if (titleText) {
+            const matched = list.find((item) => {
+              const n = String(item?.name || item?.title || "").trim();
+              return n && (titleText.includes(n) || n.includes(titleText));
+            });
+            if (matched) return matched;
+          }
+
+          const imgEl = cardEl.querySelector("img");
+          if (imgEl && imgEl.src) {
+            const matchedByImg = list.find((item) => extractProductImages(item).includes(imgEl.src));
+            if (matchedByImg) return matchedByImg;
+          }
+          return null;
+        }
+
+        function ensureLightboxModal() {
+          let modal = document.getElementById("anaqaProductGalleryModal");
+          if (modal) return modal;
+
+          modal = document.createElement("div");
+          modal.id = "anaqaProductGalleryModal";
+          modal.setAttribute("role", "dialog");
+          modal.setAttribute("aria-modal", "true");
+          modal.style.cssText = [
+            "position:fixed;inset:0;z-index:99999;display:none;",
+            "background:rgba(15,23,42,0.88);backdrop-filter:blur(4px);",
+            "flex-direction:column;align-items:center;justify-content:center;padding:16px;"
+          ].join("");
+
+          modal.innerHTML = `
+            <div style="width:100%;max-width:480px;background:#ffffff;color:#111827;border-radius:16px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.45);display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e5e7eb;gap:8px;">
+                <div id="anaqaGalleryTitle" style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">صور القطعة</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <span id="anaqaGalleryCounter" style="font-size:12px;color:#4b5563;font-weight:600;">1 / 1</span>
+                  <button type="button" id="anaqaGalleryCloseBtn" aria-label="إغلاق" style="width:30px;height:30px;border-radius:999px;border:none;background:#f3f4f6;color:#111827;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+                </div>
+              </div>
+
+              <div style="position:relative;width:100%;background:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:280px;max-height:60vh;overflow:hidden;">
+                <img id="anaqaGalleryMainImg" src="" alt="صورة المنتوج" style="max-width:100%;max-height:60vh;width:auto;height:auto;object-fit:contain;display:block;" />
+                <button type="button" id="anaqaGalleryPrevBtn" aria-label="الصورة السابقة" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;border:none;background:rgba(15,23,42,0.68);color:#fff;font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;">›</button>
+                <button type="button" id="anaqaGalleryNextBtn" aria-label="الصورة التالية" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;border:none;background:rgba(15,23,42,0.68);color:#fff;font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;">‹</button>
+              </div>
+
+              <div id="anaqaGalleryThumbs" style="display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:#fafafa;border-top:1px solid #e5e7eb;-webkit-overflow-scrolling:touch;"></div>
+            </div>
+          `;
+
+          document.body.appendChild(modal);
+
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeGallery();
+          });
+
+          modal.querySelector("#anaqaGalleryCloseBtn").addEventListener("click", closeGallery);
+          modal.querySelector("#anaqaGalleryPrevBtn").addEventListener("click", () => stepGallery(-1));
+          modal.querySelector("#anaqaGalleryNextBtn").addEventListener("click", () => stepGallery(1));
+
+          return modal;
+        }
+
+        function renderGalleryState() {
+          const modal = ensureLightboxModal();
+          if (!activeImages.length) {
+            modal.style.display = "none";
+            return;
+          }
+
+          activeIndex = ((activeIndex % activeImages.length) + activeImages.length) % activeImages.length;
+          const mainImg = modal.querySelector("#anaqaGalleryMainImg");
+          const counter = modal.querySelector("#anaqaGalleryCounter");
+          const prevBtn = modal.querySelector("#anaqaGalleryPrevBtn");
+          const nextBtn = modal.querySelector("#anaqaGalleryNextBtn");
+          const thumbs = modal.querySelector("#anaqaGalleryThumbs");
+
+          mainImg.src = activeImages[activeIndex];
+          counter.textContent = `${activeIndex + 1} / ${activeImages.length}`;
+
+          const hasMultiple = activeImages.length > 1;
+          prevBtn.style.display = hasMultiple ? "flex" : "none";
+          nextBtn.style.display = hasMultiple ? "flex" : "none";
+
+          thumbs.innerHTML = "";
+          thumbs.style.display = hasMultiple ? "flex" : "none";
+
+          if (hasMultiple) {
+            activeImages.forEach((src, idx) => {
+              const tBtn = document.createElement("button");
+              tBtn.type = "button";
+              const isCurrent = idx === activeIndex;
+              tBtn.style.cssText = [
+                "width:54px;height:54px;padding:0;border-radius:8px;overflow:hidden;flex-shrink:0;cursor:pointer;background:#fff;",
+                isCurrent ? "border:2px solid #9f1239;opacity:1;" : "border:1px solid #d1d5db;opacity:0.72;"
+              ].join("");
+
+              const tImg = document.createElement("img");
+              tImg.src = src;
+              tImg.alt = `مصغرة ${idx + 1}`;
+              tImg.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+
+              tBtn.appendChild(tImg);
+              tBtn.addEventListener("click", () => {
+                activeIndex = idx;
+                renderGalleryState();
+              });
+              thumbs.appendChild(tBtn);
+            });
+          }
+        }
+
+        function stepGallery(delta) {
+          if (!activeImages.length) return;
+          activeIndex += delta;
+          renderGalleryState();
+        }
+
+        function closeGallery() {
+          const modal = document.getElementById("anaqaProductGalleryModal");
+          if (modal) modal.style.display = "none";
+        }
+
+        function openGalleryForProduct(prod, fallbackTitle) {
+          const imgs = extractProductImages(prod);
+          if (!imgs.length) return false;
+          activeImages = imgs;
+          activeIndex = 0;
+
+          const modal = ensureLightboxModal();
+          const titleEl = modal.querySelector("#anaqaGalleryTitle");
+          const pName = (prod && (prod.name || prod.title)) || fallbackTitle || "صور القطعة";
+          if (titleEl) titleEl.textContent = pName;
+
+          renderGalleryState();
+          modal.style.display = "flex";
+          return true;
+        }
+
+        function enhanceProductDetailModalIfOpen() {
+          const openModals = Array.from(document.querySelectorAll(".modal.open, [role='dialog']")).filter((m) => {
+            if (m.id === "anaqaProductGalleryModal" || m.id === "adminModal" || m.id === "cartModal") return false;
+            const st = getComputedStyle(m);
+            return st.display !== "none" && st.visibility !== "hidden" && m.offsetParent !== null;
+          });
+
+          openModals.forEach((m) => {
+            const imgs = Array.from(m.querySelectorAll("img"));
+            if (!imgs.length) return;
+            const mainImg = imgs[0];
+            const heading = (m.querySelector("h1, h2, h3, h4")?.textContent || "").trim();
+            const matchedProd = getProductsList().find((item) => {
+              const n = String(item?.name || item?.title || "").trim();
+              return n && (heading.includes(n) || extractProductImages(item).includes(mainImg.src));
+            });
+            const allImgs = matchedProd ? extractProductImages(matchedProd) : [];
+            if (allImgs.length <= 1) return;
+
+            let strip = m.querySelector(".anaqa-detail-thumbs-strip");
+            if (!strip) {
+              strip = document.createElement("div");
+              strip.className = "anaqa-detail-thumbs-strip";
+              strip.style.cssText = "display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px;";
+              mainImg.insertAdjacentElement("afterend", strip);
+            }
+            strip.innerHTML = "";
+            allImgs.forEach((src, i) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.style.cssText = "width:48px;height:48px;padding:0;border-radius:6px;overflow:hidden;border:1px solid #d4d4d8;flex-shrink:0;cursor:pointer;";
+              const im = document.createElement("img");
+              im.src = src;
+              im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+              b.appendChild(im);
+              b.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                mainImg.src = src;
+                activeImages = allImgs;
+                activeIndex = i;
+              });
+              strip.appendChild(b);
+            });
+          });
+        }
+
+        document.addEventListener("click", (e) => {
+          const target = e.target;
+          if (!target) return;
+
+          if (target.closest && target.closest("#anaqaProductGalleryModal")) return;
+
+          const clickedImg = target.closest ? target.closest("img") : null;
+          const clickedCard = target.closest
+            ? target.closest("[data-prod-index], [data-index], .product-card, .prod-card, .card, article")
+            : null;
+
+          if (clickedImg && clickedCard && !target.closest("button")) {
+            const adminModal = document.getElementById("adminModal");
+            if (adminModal && adminModal.contains(clickedImg)) return;
+
+            const prod = findProductByCard(clickedCard);
+            const imgs = prod ? extractProductImages(prod) : [];
+            if (imgs.length > 1) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+              openGalleryForProduct(prod, clickedImg.alt || "");
+              return;
+            }
+          }
+
+          setTimeout(enhanceProductDetailModalIfOpen, 90);
+        }, true);
+
+        document.addEventListener("keydown", (e) => {
+          const modal = document.getElementById("anaqaProductGalleryModal");
+          if (!modal || modal.style.display === "none") return;
+          if (e.key === "Escape") closeGallery();
+          else if (e.key === "ArrowLeft") stepGallery(1);
+          else if (e.key === "ArrowRight") stepGallery(-1);
+        });
+      })();
+    </script>
+
+
     <script id="anaqa-admin-page-boot">
       (function () {
         window.__ANAQA_ADMIN_PAGE__ = true;
