@@ -3915,5 +3915,33 @@
       })();
     </script>
 
+
+    <script id="anaqa-admin-btn-visibility">
+      (function () {
+        function hideAdminInCustomerView() {
+          const isAdminPage = (window.location.pathname || "").toLowerCase().includes("admin.html") || window.__ANAQA_ADMIN_PAGE__ === true;
+          const btn = document.getElementById("openAdminBtn");
+          const modal = document.getElementById("adminModal");
+
+          if (!isAdminPage) {
+            if (btn) btn.style.display = "none";
+            if (modal) modal.classList.remove("open");
+          } else {
+            if (btn) btn.style.display = "";
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            hideAdminInCustomerView();
+            setTimeout(hideAdminInCustomerView, 200);
+          });
+        } else {
+          hideAdminInCustomerView();
+          setTimeout(hideAdminInCustomerView, 200);
+        }
+      })();
+    </script>
+
 </body>
 </html>

@@ -1,0 +1,3969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>أناقة للألبسة | متجر الأزياء والموضة</title>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --accent: #9f1239;
+      --accent-soft: #fff1f2;
+      --border: #e4e4e7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      line-height: 1.5;
+    }
+
+    .marquee-bar {
+      background: #18181b;
+      color: #fafafa;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .brand span {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .admin-open-btn {
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .hero p { font-size: 12.5px; color: #e4e4e7; }
+
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero-badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .cats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .cat-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: #f4f4f5;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-cat {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .size-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .size-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f4f4f5;
+      color: #27272a;
+      border: 1px solid #e4e4e7;
+    }
+
+    .price-row {
+      margin-top: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .price-now { font-size: 15px; font-weight: 900; color: var(--accent); }
+    .price-old { font-size: 12px; color: #71717a; text-decoration: line-through; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    }
+
+    .cart-bar-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .close-btn {
+      border: none;
+      background: #f4f4f5;
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .opt-group { margin: 10px 0; }
+    .opt-label { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; display: block; }
+    .opt-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .deliv-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .deliv-opt {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .deliv-opt.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .fb-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(24,119,242,0.35);
+      background: #f0f6ff;
+      color: #1877f2;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fb-popover {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+    }
+    .fb-popover.open { display: block; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      display: none;
+    }
+
+    #printSheet { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet {
+        display: block !important;
+        width: 100% !important;
+        background: #fff !important;
+        color: #111827 !important;
+        direction: rtl;
+        text-align: right;
+      }
+      .inv-box { border: 1.5px solid #d4d4d8; border-radius: 12px; padding: 18px; }
+      .inv-head { display: flex; justify-content: space-between; border-bottom: 2px solid #18181b; padding-bottom: 12px; margin-bottom: 14px; }
+      .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 13px; }
+      .inv-full { grid-column: 1 / -1; }
+      .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+      .inv-table th { background: #18181b; color: #fff; padding: 8px; border: 1px solid #18181b; }
+      .inv-table td { padding: 8px; border: 1px solid #e4e4e7; }
+      .inv-tot { max-width: 320px; margin-right: auto; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; font-size: 13px; }
+      .inv-tot-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #e4e4e7; }
+      .inv-tot-final { background: #18181b; color: #fff; font-weight: 800; font-size: 14.5px; border-bottom: none; }
+    }
+  </style>
+
+    <style id="anaqa-ui-polish">
+      .card-img-wrap {
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        background: #f4f4f5;
+      }
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.25s ease;
+      }
+      .card:hover .card-img-wrap img {
+        transform: scale(1.03);
+      }
+      .card {
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+    </style>
+
+</head>
+<body>
+  <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨</div>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>أناقة للألبسة</h1>
+        <span>أزياء نسائية • بنات صغار • توصيل 58 ولاية</span>
+      </div>
+      <button type="button" class="admin-open-btn" id="openAdminBtn">⚙️ الإدارة</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2>تشكيلة الموسم الجديد من أناقة للألبسة</h2>
+        <p>اختر المقاس واللون المناسبين لكل قطعة مع الدفع عند الاستلام</p>
+      </div>
+      <div class="hero-badges">
+        <span class="hero-badge">خامات ممتازة</span>
+        <span class="hero-badge">مقاسات متعددة</span>
+        <span class="hero-badge">توصيل سريع</span>
+      </div>
+    </section>
+
+    <input type="search" class="search-box" id="searchInput" placeholder="ابحث عن فستان، عباية، طقم نسائي أو لبسة بنات..." />
+
+    <div class="cats-row" id="catsRow"></div>
+
+    <div class="grid" id="productsGrid"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div>
+      <div style="font-size:12px;color:#52525b;font-weight:700;">سلة المشتريات (<span id="cartCount">0</span>)</div>
+      <div style="font-size:16px;font-weight:900;" id="cartSubtotal">0 دج</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button type="button" class="cart-bar-btn" id="openCartBtn">إتمام الطلب</button>
+  <button type="button" id="clearCartBtn" onclick="clearAnaqaCart()" style="padding:10px 14px;border-radius:12px;border:1px solid #d4d4d8;background:#ffffff;color:#b91c1c;font-weight:700;font-size:13px;cursor:pointer;">إفراغ السلة</button>
+</div>
+  </div>
+
+  <!-- نافذة تفاصيل القطعة -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-size:15px;">تفاصيل القطعة</strong>
+          <button type="button" class="fb-toggle-btn" id="toggleSharePopBtn">📘 مشاركة</button>
+        </div>
+        <button type="button" class="close-btn" data-close="detailModal">✕</button>
+      </div>
+
+      <div class="fb-popover" id="sharePopover">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:800;">
+          <span>مشاركة القطعة لصفحة فيسبوك</span>
+          <button type="button" id="closeSharePopBtn" style="border:none;background:#e4e4e7;border-radius:6px;padding:2px 7px;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button type="button" id="shareAllBtn" style="border:none;background:#1877f2;color:#fff;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;">📤 مشاركة الصور والمعلومات</button>
+          <a href="https://m.facebook.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;border:1px solid #1877f2;background:#eef5ff;color:#1877f2;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;text-decoration:none;">فيسبوك</a>
+        </div>
+      </div>
+
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- نافذة السلة والطلب -->
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong style="font-size:16px;">سلة المشتريات وإتمام الطلب</strong>
+        <button type="button" class="close-btn" data-close="cartModal">✕</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <div class="form-grid" id="checkoutForm">
+        <input type="text" class="input" id="custName" placeholder="الاسم الكامل للزبون" />
+        <input type="tel" class="input" id="custPhone" maxlength="10" inputmode="numeric" placeholder="رقم الهاتف (10 أرقام يبدأ بـ 05 / 06 / 07)" />
+        <select class="select" id="custWilaya"></select>
+        <input type="text" class="input" id="custCommune" placeholder="البلدية / الدائرة" />
+        <input type="text" class="input" id="custAddress" placeholder="العنوان التفصيلي" />
+
+        <div class="deliv-toggle">
+          <button type="button" class="deliv-opt active" data-deliv="desk" id="delivDeskBtn">🏢 توصيل للمكتب</button>
+          <button type="button" class="deliv-opt" data-deliv="home" id="delivHomeBtn">🏠 توصيل للمنزل</button>
+        </div>
+
+        <div style="background:#fafafa;border:1px solid #e4e4e7;border-radius:10px;padding:10px;font-size:13px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>مجموع الألبسة:</span>
+            <strong id="sumItemsTxt">0 دج</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>مصاريف التوصيل:</span>
+            <strong id="sumDelivTxt">0 دج</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#9f1239;border-top:1px solid #e4e4e7;padding-top:6px;">
+            <span>الإجمالي الكلي:</span>
+            <span id="sumGrandTxt">0 دج</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="submitOrderBtn" style="background:#9f1239;padding:12px;font-size:14px;">✅ تأكيد الطلب الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة لوحة الإدارة -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-card" style="max-width:600px;">
+      <div class="modal-top">
+        <strong style="font-size:16px;">لوحة إدارة أناقة للألبسة</strong>
+        <button type="button" class="close-btn" data-close="adminModal">✕</button>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;" id="anaqaAdminTabsBar">
+        <button type="button" class="cat-chip active" id="tabOrdersBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📋 الطلبات (<span id="ordersCountBadge">0</span>)</button>
+        <button type="button" class="cat-chip" id="tabProductsBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">👗 إدارة الألبسة</button>
+        <button type="button" class="cat-chip" id="tabTelegramBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📲 تليغرام</button>
+        <button type="button" class="cat-chip" id="tabMarketingBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">📣 التسويق</button>
+        <button type="button" class="cat-chip" id="tabDeliveryBtn" style="white-space:nowrap;flex-shrink:0;padding:7px 11px;font-size:12px;">🚚 التوصيل</button>
+      </div>
+
+      <div id="adminOrdersPane"></div>
+
+      <div id="adminProductsPane" style="display:none;">
+        <div style="background:#fafafa;border:1px solid #e4e4e7;border-radius:12px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:13px;display:block;margin-bottom:8px;">+ إضافة قطعة ألبسة جديدة</strong>
+          <div class="form-grid">
+            <input type="text" class="input" id="newName" placeholder="اسم القطعة (مثال: فستان سهرة كلاسيكي)" />
+            <select class="select" id="newCat">
+              <option value="نسائي">نسائي</option>
+              <option value="بنات صغار">بنات صغار</option>
+              <option value="فساتين وعبايات">فساتين وعبايات</option>
+              <option value="أطقم نسائية وبناتي">أطقم نسائية وبناتي</option>
+            </select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input type="number" class="input" id="newPrice" placeholder="السعر (دج)" />
+              <input type="number" class="input" id="newDiscount" placeholder="سعر التخفيض (اختياري)" />
+            </div>
+            <input type="text" class="input" id="newSizes" placeholder="المقاسات (مثال: S, M, L, XL)" />
+            <input type="text" class="input" id="newColors" placeholder="الألوان (مثال: أسود, بيج, أزرق)" />
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" class="input" id="newImg" placeholder="رابط صورة القطعة أو اختر من الهاتف..." style="flex:1;margin:0;" />
+              <label for="newImgFile" class="btn-secondary" style="white-space:nowrap;cursor:pointer;margin:0;padding:10px 12px;border-radius:10px;border:1px solid #d4d4d8;background:#f4f4f5;color:#18181b;font-weight:700;font-size:13px;">📷 صورة من الهاتف</label>
+              <input type="file" id="newImgFile" accept="image/*" style="display:none;" />
+            </div>
+            <div id="newImgPreviewWrap" style="display:none;align-items:center;gap:8px;margin-top:6px;">
+              <img id="newImgPreview" alt="معاينة الصورة" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #e4e4e7;" />
+              <span style="font-size:12px;color:#52525b;">تم تجهيز الصورة من الهاتف</span>
+            </div>
+            <textarea class="input" id="newDesc" rows="2" placeholder="وصف الخامة والموديل"></textarea>
+            <button type="button" class="btn-primary" id="addProdBtn">حفظ القطعة في المتجر</button>
+          </div>
+        </div>
+        <div id="adminProductsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printSheet"></div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const WILAYAS = [
+      ["01 أدرار", 900, 1300], ["02 الشلف", 450, 750], ["03 الأغواط", 650, 950], ["04 أم البواقي", 500, 800],
+      ["05 باتنة", 500, 800], ["06 بجاية", 450, 750], ["07 بسكرة", 600, 900], ["08 بشار", 900, 1300],
+      ["09 البليدة", 400, 650], ["10 البويرة", 450, 750], ["11 تمنراست", 1100, 1500], ["12 تبسة", 550, 850],
+      ["13 تلمسان", 550, 850], ["14 تيارت", 500, 800], ["15 تيزي وزو", 450, 750], ["16 الجزائر", 350, 550],
+      ["17 الجلفة", 600, 900], ["18 جيجل", 500, 800], ["19 سطيف", 450, 750], ["20 سعيدة", 550, 850],
+      ["21 سكيكدة", 500, 800], ["22 سيدي بلعباس", 550, 850], ["23 عنابة", 500, 800], ["24 قالمة", 500, 800],
+      ["25 قسنطينة", 450, 750], ["26 المدية", 450, 750], ["27 مستغانم", 500, 800], ["28 المسيلة", 550, 850],
+      ["29 معسكر", 500, 800], ["30 ورقلة", 750, 1050], ["31 وهران", 450, 750], ["32 البيض", 750, 1050],
+      ["33 إليزي", 1100, 1500], ["34 برج بوعريريج", 450, 750], ["35 بومرداس", 400, 650], ["36 الطارف", 550, 850],
+      ["37 تندوف", 1100, 1500], ["38 تيسمسيلت", 500, 800], ["39 الوادي", 700, 1000], ["40 خنشلة", 550, 850],
+      ["41 سوق أهراس", 550, 850], ["42 تيبازة", 400, 650], ["43 ميلة", 500, 800], ["44 عين الدفلى", 400, 700],
+      ["45 النعامة", 750, 1050], ["46 عين تموشنت", 500, 800], ["47 غرداية", 700, 1000], ["48 غليزان", 500, 800],
+      ["49 تيميمون", 950, 1350], ["50 برج باجي مختار", 1100, 1500], ["51 أولاد جلال", 650, 950], ["52 بني عباس", 950, 1350],
+      ["53 عين صالح", 1050, 1450], ["54 عين قزام", 1150, 1550], ["55 تقرت", 700, 1000], ["56 جانت", 1150, 1550],
+      ["57 المغير", 700, 1000], ["58 المنيعة", 800, 1150],
+      ["59 أفلو", 650, 950], ["60 بريكة", 600, 900], ["61 قصر الشلالة", 600, 900], ["62 مسعد", 650, 950],
+      ["63 عين وسارة", 600, 900], ["64 بوسعادة", 600, 900], ["65 الأبيض سيدي الشيخ", 800, 1100], ["66 القنطرة", 650, 950],
+      ["67 بئر العاتر", 700, 1000], ["68 العريشة", 700, 1000], ["69 قصر البخاري", 550, 850]
+    ];
+
+    const DEFAULT_CLOTHES = [
+      {
+        id: "fsh-1",
+        name: "طقم نسائي أنيق بخامة ناعمة",
+        cat: "نسائي",
+        price: 4800,
+        discount: 3900,
+        sizes: ["M", "L", "XL", "XXL"],
+        colors: ["أسود", "رمادي", "بيج"],
+        badge: "الأكثر طلباً",
+        img: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=700&q=80",
+        desc: "طقم نسائي بقصة مريحة وخامة ناعمة مناسبة للإطلالات اليومية والمناسبات."
+      },
+      {
+        id: "fsh-2",
+        name: "فستان ميدي نسائي بقصة انسيابية",
+        cat: "فساتين وعبايات",
+        price: 5200,
+        discount: 4300,
+        sizes: ["S", "M", "L", "XL"],
+        colors: ["عنابي", "أسود", "كريمي"],
+        badge: "جديد",
+        img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80",
+        desc: "فستان عصري بتفصيل راقٍ وقماش ناعم يمنحك إطلالة أنيقة ومريحة طوال اليوم."
+      },
+      {
+        id: "fsh-3",
+        name: "عباية نسائية مطرزة بقصة انسيابية",
+        cat: "نسائي",
+        price: 6900,
+        discount: 5800,
+        sizes: ["S", "M", "L", "XL"],
+        colors: ["بيج رملي", "أسود", "زيتي"],
+        badge: "تخفيض",
+        img: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80",
+        desc: "عباية نسائية أنيقة بقصة واسعة ومريحة تناسب الخرجات اليومية والمناسبات."
+      },
+      {
+        id: "fsh-4",
+        name: "فستان بنات صغار أنيق للخروج",
+        cat: "نسائي",
+        price: 3400,
+        discount: 2800,
+        sizes: ["M", "L", "XL", "XXL"],
+        colors: ["أبيض", "أزرق سماوي", "كحلي"],
+        badge: "مميز",
+        img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80",
+        desc: "قميص عملي بخياطة متقنة وقماش يسمح بالتهوية طوال اليوم."
+      },
+      {
+        id: "fsh-5",
+        name: "طقم بنات صغار قطني ناعم",
+        cat: "بنات صغار",
+        price: 3200,
+        discount: 2600,
+        sizes: ["4 سنوات", "6 سنوات", "8 سنوات", "10 سنوات"],
+        colors: ["أزرق", "بيج", "أخضر"],
+        badge: "مريح",
+        img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=80",
+        desc: "طقم للبنات الصغار بخامة قطنية ناعمة ومريحة لحركة يومية سهلة وأنيقة."
+      },
+      {
+        id: "fsh-6",
+        name: "عباية عصرية مفتوحة بتطريز ناعم",
+        cat: "فساتين وعبايات",
+        price: 5900,
+        discount: 4900,
+        sizes: ["52", "54", "56", "58"],
+        colors: ["أسود ملكي", "موكا", "رمادي"],
+        badge: "تشكيلة خاصة",
+        img: "https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=700&q=80",
+        desc: "عباية أنيقة بقماش كريب فاخر وانسيابية عالية للمناسبات والاستقبالات."
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      products: "anaqa_fashion_products_v1",
+      orders: "anaqa_fashion_orders_v1",
+      cart: "anaqa_fashion_cart_v1"
+    };
+
+    const STATE = {
+      products: JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "null") || DEFAULT_CLOTHES,
+      orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]"),
+      cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]"),
+      category: "الكل",
+      search: "",
+      selectedProduct: null,
+      selectedSize: "",
+      selectedColor: "",
+      delivType: "desk"
+    };
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(STATE.products));
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(STATE.orders));
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(STATE.cart));
+    }
+
+    function fmt(n) {
+      return `${Math.round(Number(n || 0)).toLocaleString("fr-DZ")} دج`;
+    }
+
+    function toast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 2600);
+    }
+
+    function getEffectivePrice(p) {
+      const b = Number(p.price || 0);
+      const d = Number(p.discount || 0);
+      return d > 0 && d < b ? d : b;
+    }
+
+    function renderCategories() {
+      const cats = ["الكل", "نسائي", "بنات صغار", "فساتين وعبايات", "أطقم نسائية وبناتي"];
+      const row = document.getElementById("catsRow");
+      row.innerHTML = cats.map(c => `
+        <button type="button" class="cat-chip ${STATE.category === c ? "active" : ""}" data-cat="${c}">${c}</button>
+      `).join("");
+      row.querySelectorAll(".cat-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.category = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const q = STATE.search.trim().toLowerCase();
+      const filtered = STATE.products.filter(p => {
+        const matchCat = STATE.category === "الكل" || p.cat === STATE.category;
+        const matchQ = !q || (p.name + " " + p.cat + " " + (p.desc || "")).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#71717a;">لا توجد قطع مطابقة لبحثك حالياً</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const eff = getEffectivePrice(p);
+        const hasDisc = eff < Number(p.price || 0);
+        const sizesHtml = (p.sizes || []).slice(0, 4).map(s => `<span class="size-pill">${s}</span>`).join("");
+        return `
+          <article class="card">
+            <div class="card-img-wrap" data-open-id="${p.id}">
+              <img src="${p.img}" alt="${p.name}" loading="lazy" />
+              ${p.badge ? `<span class="badge-tag">${p.badge}</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-cat">${p.cat}</div>
+              <h3 class="card-title" data-open-id="${p.id}">${p.name}</h3>
+              <div class="size-pills">${sizesHtml}</div>
+              <div class="price-row">
+                <span class="price-now">${fmt(eff)}</span>
+                ${hasDisc ? `<span class="price-old">${fmt(p.price)}</span>` : ""}
+              </div>
+              <button type="button" class="btn-primary" data-open-id="${p.id}">اختر المقاس واللون</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-id]").forEach(el => {
+        el.addEventListener("click", () => openDetail(el.dataset.openId));
+      });
+    }
+
+    function openDetail(id) {
+      const p = STATE.products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      STATE.selectedProduct = p;
+      STATE.selectedSize = (p.sizes && p.sizes[0]) || "قياسي";
+      STATE.selectedColor = (p.colors && p.colors[0]) || "افتراضي";
+      document.getElementById("sharePopover").classList.remove("open");
+
+      const eff = getEffectivePrice(p);
+      const hasDisc = eff < Number(p.price || 0);
+
+      const renderDetailBody = () => {
+        document.getElementById("detailContent").innerHTML = `
+          <img src="${p.img}" alt="${p.name}" style="width:100%;aspect-ratio:4/4;object-fit:cover;border-radius:12px;margin-bottom:10px;" />
+          <div style="font-size:11.5px;color:#71717a;font-weight:700;">${p.cat}</div>
+          <h3 style="font-size:18px;font-weight:900;margin:2px 0 6px;">${p.name}</h3>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:18px;color:#9f1239;">${fmt(eff)}</strong>
+            ${hasDisc ? `<span style="font-size:13px;color:#71717a;text-decoration:line-through;">${fmt(p.price)}</span>` : ""}
+          </div>
+          <p style="font-size:13px;color:#3f3f46;margin-bottom:10px;">${p.desc || ""}</p>
+
+          ${(p.sizes && p.sizes.length) ? `
+            <div class="opt-group">
+              <span class="opt-label">اختر المقاس:</span>
+              <div class="opt-list">
+                ${p.sizes.map(s => `<button type="button" class="opt-btn ${STATE.selectedSize === s ? "selected" : ""}" data-pick-size="${s}">${s}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          ${(p.colors && p.colors.length) ? `
+            <div class="opt-group">
+              <span class="opt-label">اختر اللون:</span>
+              <div class="opt-list">
+                ${p.colors.map(c => `<button type="button" class="opt-btn ${STATE.selectedColor === c ? "selected" : ""}" data-pick-color="${c}">${c}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <button type="button" class="btn-primary" id="addToCartConfirmBtn" style="margin-top:12px;padding:12px;background:#9f1239;">🛍️ أضف القطعة إلى السلة</button>
+        `;
+
+        document.querySelectorAll("[data-pick-size]").forEach(b => {
+          b.addEventListener("click", () => { STATE.selectedSize = b.dataset.pickSize; renderDetailBody(); });
+        });
+        document.querySelectorAll("[data-pick-color]").forEach(b => {
+          b.addEventListener("click", () => { STATE.selectedColor = b.dataset.pickColor; renderDetailBody(); });
+        });
+        document.getElementById("addToCartConfirmBtn").addEventListener("click", () => {
+          const existing = STATE.cart.find(item => item.id === p.id && item.size === STATE.selectedSize && item.color === STATE.selectedColor);
+          if (existing) existing.qty += 1;
+          else STATE.cart.push({ id: p.id, name: p.name, price: eff, size: STATE.selectedSize, color: STATE.selectedColor, qty: 1 });
+          saveAll();
+          updateCartBar();
+          document.getElementById("detailModal").classList.remove("open");
+          toast("تمت إضافة القطعة إلى السلة");
+        });
+      };
+
+      renderDetailBody();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function updateCartBar() {
+      const count = STATE.cart.reduce((s, i) => s + i.qty, 0);
+      const sub = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const countEl = document.getElementById("cartCount");
+      const subEl = document.getElementById("cartSubtotal");
+      if (countEl) countEl.textContent = count;
+      if (subEl) subEl.textContent = fmt(sub);
+      const barEl =
+        (countEl && (countEl.closest(".cart-bar, .bottom-bar, #cartBar, footer, [id*='cartBar'], [class*='cart-bar']"))) ||
+        (subEl && subEl.parentElement && subEl.parentElement.parentElement);
+      if (barEl && barEl.tagName !== "BODY" && barEl.tagName !== "MAIN") {
+        barEl.style.display = count > 0 ? "" : "none";
+      }
+    }
+
+    function populateWilayas() {
+      const sel = document.getElementById("custWilaya");
+      sel.innerHTML = WILAYAS.map((w, idx) => `<option value="${idx}">${w[0]}</option>`).join("");
+      sel.value = "15";
+    }
+
+    function getDeliveryFee() {
+      const idx = Number(document.getElementById("custWilaya").value || 15);
+      const row = WILAYAS[idx] || WILAYAS[15];
+      return STATE.delivType === "home" ? row[2] : row[1];
+    }
+
+    function renderCartModal() {
+      const list = document.getElementById("cartItemsList");
+      if (!STATE.cart.length) {
+        list.innerHTML = `<div style="text-align:center;padding:18px;color:#71717a;font-size:13px;">السلة فارغة حالياً — اختر قطعة لإضافتها</div>`;
+      } else {
+        list.innerHTML = STATE.cart.map((item, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e4e4e7;font-size:13px;">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:11.5px;color:#52525b;">المقاس: ${item.size} • اللون: ${item.color}</div>
+              <div style="color:#9f1239;font-weight:800;">${fmt(item.price * item.qty)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" data-qty-dec="${idx}" style="width:26px;height:26px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;">-</button>
+              <strong>${item.qty}</strong>
+              <button type="button" data-qty-inc="${idx}" style="width:26px;height:26px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;">+</button>
+            </div>
+          </div>
+        `).join("");
+
+        list.querySelectorAll("[data-qty-dec]").forEach(b => b.addEventListener("click", () => {
+          const i = Number(b.dataset.qtyDec);
+          if (STATE.cart[i].qty > 1) STATE.cart[i].qty -= 1;
+          else STATE.cart.splice(i, 1);
+          saveAll(); updateCartBar(); renderCartModal();
+        }));
+        list.querySelectorAll("[data-qty-inc]").forEach(b => b.addEventListener("click", () => {
+          const i = Number(b.dataset.qtyInc);
+          STATE.cart[i].qty += 1;
+          saveAll(); updateCartBar(); renderCartModal();
+        }));
+      }
+
+      const itemsSum = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const deliv = STATE.cart.length ? getDeliveryFee() : 0;
+      document.getElementById("sumItemsTxt").textContent = fmt(itemsSum);
+      document.getElementById("sumDelivTxt").textContent = fmt(deliv);
+      document.getElementById("sumGrandTxt").textContent = fmt(itemsSum + deliv);
+    }
+
+    function printOrderInvoice(order) {
+      const sheet = document.getElementById("printSheet");
+      const rows = order.items.map((it, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${it.name}</strong></td>
+          <td>${it.size} / ${it.color}</td>
+          <td style="text-align:center;">${it.qty}</td>
+          <td style="text-align:center;"><strong>${fmt(it.price * it.qty)}</strong></td>
+        </tr>
+      `).join("");
+
+      sheet.innerHTML = `
+        <div class="inv-box">
+          <div class="inv-head">
+            <div>
+              <h2 style="font-size:21px;font-weight:900;">أناقة للألبسة</h2>
+              <div style="font-size:12px;color:#52525b;">متجر الأزياء والموضة — 58 ولاية</div>
+            </div>
+            <div style="text-align:left;font-size:12px;">
+              <div><strong>فاتورة رقم:</strong> ${order.code}</div>
+              <div><strong>التاريخ:</strong> ${order.date}</div>
+            </div>
+          </div>
+
+          <div class="inv-grid">
+            <div><strong>الزبون:</strong> ${order.customer}</div>
+            <div><strong>الهاتف:</strong> ${order.phone}</div>
+            <div><strong>طريقة التوصيل:</strong> ${order.deliveryType === "home" ? "توصيل للمنزل" : "توصيل للمكتب"}</div>
+            <div><strong>مصاريف التوصيل:</strong> ${fmt(order.deliveryFee)}</div>
+            <div class="inv-full"><strong>الولاية / البلدية / العنوان:</strong> ${order.wilaya} — ${order.commune} — ${order.address}</div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>القطعة</th>
+                <th>المقاس واللون</th>
+                <th>الكمية</th>
+                <th>المجموع</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div class="inv-tot">
+            <div class="inv-tot-row"><span>مجموع الألبسة</span><strong>${fmt(order.itemsTotal)}</strong></div>
+            <div class="inv-tot-row"><span>مصاريف التوصيل</span><strong>${fmt(order.deliveryFee)}</strong></div>
+            <div class="inv-tot-row inv-tot-final"><span>الإجمالي المستحق</span><span>${fmt(order.grandTotal)}</span></div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 100);
+    }
+
+    function renderAdmin() {
+      document.getElementById("ordersCountBadge").textContent = STATE.orders.length;
+      const ordersPane = document.getElementById("adminOrdersPane");
+      if (!STATE.orders.length) {
+        ordersPane.innerHTML = `<div style="text-align:center;padding:24px;color:#71717a;font-size:13px;">لا توجد طلبات مسجلة بعد</div>`;
+      } else {
+        ordersPane.innerHTML = STATE.orders.map((ord, idx) => `
+          <div style="border:1px solid #e4e4e7;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong>${ord.customer} — ${ord.phone}</strong>
+              <span style="font-weight:800;color:#9f1239;">${fmt(ord.grandTotal)}</span>
+            </div>
+            <div style="color:#52525b;font-size:12px;margin-bottom:6px;">
+              ${ord.wilaya} / ${ord.commune} — ${ord.address} (${ord.deliveryType === "home" ? "منزل" : "مكتب"}: ${fmt(ord.deliveryFee)})
+            </div>
+            <div style="font-size:12px;margin-bottom:8px;">
+              ${ord.items.map(i => `• ${i.name} [${i.size} - ${i.color}] × ${i.qty} (${fmt(i.price * i.qty)})`).join("<br>")}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" data-print-ord="${idx}" style="flex:1;padding:8px;border-radius:8px;border:none;background:#18181b;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">🖨️ طباعة الفاتورة</button>
+              <button type="button" data-del-ord="${idx}" style="padding:8px 12px;border-radius:8px;border:none;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:800;cursor:pointer;">حذف</button>
+            </div>
+          </div>
+        `).join("");
+
+        ordersPane.querySelectorAll("[data-print-ord]").forEach(b => b.addEventListener("click", () => {
+          printOrderInvoice(STATE.orders[Number(b.dataset.printOrd)]);
+        }));
+        ordersPane.querySelectorAll("[data-del-ord]").forEach(b => b.addEventListener("click", () => {
+          STATE.orders.splice(Number(b.dataset.delOrd), 1);
+          saveAll(); renderAdmin(); toast("تم حذف الطلب");
+        }));
+      }
+
+      const prodList = document.getElementById("adminProductsList");
+      prodList.innerHTML = STATE.products.map((p, idx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #e4e4e7;font-size:12.5px;">
+          <div>
+            <strong>${p.name}</strong> <span style="color:#71717a;">(${p.cat})</span>
+            <div style="color:#9f1239;font-weight:800;">${fmt(getEffectivePrice(p))}</div>
+          </div>
+          <button type="button" data-del-prod="${idx}" style="border:none;background:#fee2e2;color:#b91c1c;padding:5px 9px;border-radius:7px;font-weight:800;cursor:pointer;">حذف</button>
+        </div>
+      `).join("");
+
+      prodList.querySelectorAll("[data-del-prod]").forEach(b => b.addEventListener("click", () => {
+        STATE.products.splice(Number(b.dataset.delProd), 1);
+        saveAll(); renderProducts(); renderAdmin(); toast("تم حذف القطعة");
+      }));
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      STATE.search = e.target.value;
+      renderProducts();
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+
+    document.getElementById("toggleSharePopBtn").addEventListener("click", () => {
+      document.getElementById("sharePopover").classList.toggle("open");
+    });
+    document.getElementById("closeSharePopBtn").addEventListener("click", () => {
+      document.getElementById("sharePopover").classList.remove("open");
+    });
+
+    document.getElementById("shareAllBtn").addEventListener("click", async () => {
+      const p = STATE.selectedProduct;
+      if (!p) return;
+      const eff = getEffectivePrice(p);
+      const storeUrl = `${window.location.origin}/anaqa-store/`;
+      const baseNum = Number(p.price || 0);
+      const discText = (baseNum > eff && eff > 0) ? ` (بدلاً من ${fmt(baseNum)})` : "";
+      const sizesArr = Array.isArray(p.sizes) ? p.sizes : (typeof parseOptionsList === "function" ? parseOptionsList(p.sizes) : []);
+      const colorsArr = Array.isArray(p.colors) ? p.colors : (typeof parseOptionsList === "function" ? parseOptionsList(p.colors) : []);
+      const text = [
+        `✨ *أناقة للألبسة* — ${p.name}`,
+        p.cat ? `🏷️ التصنيف: ${p.cat}` : "",
+        p.desc ? `\n${p.desc}\n` : "",
+        `💰 السعر: ${fmt(eff)}${discText}`,
+        sizesArr.length ? `📏 المقاسات المتوفرة: ${sizesArr.join(" • ")}` : "",
+        colorsArr.length ? `🎨 الألوان: ${colorsArr.join("، ")}` : "",
+        `🚚 توصيل إلى 58 ولاية والدفع عند الاستلام`,
+        `🛍️ اطلب الآن من المتجر: ${storeUrl}`
+      ].filter(Boolean).join("\n");
+
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+
+      try {
+        const res = await fetch(p.img);
+        const blob = await res.blob();
+        const file = new File([blob], "anaqa-fashion.jpg", { type: blob.type || "image/jpeg" });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file], text }))) {
+          await navigator.share({ title: p.name, text, files: [file] });
+          toast("تمت مشاركة الصورة والمعلومات");
+          return;
+        }
+      } catch (_) {}
+
+      toast("تم نسخ معلومات القطعة لفيسبوك");
+    });
+
+    document.getElementById("openCartBtn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cartModal").classList.add("open");
+    });
+
+    document.getElementById("custWilaya").addEventListener("change", renderCartModal);
+    document.getElementById("delivDeskBtn").addEventListener("click", () => {
+      STATE.delivType = "desk";
+      document.getElementById("delivDeskBtn").classList.add("active");
+      document.getElementById("delivHomeBtn").classList.remove("active");
+      renderCartModal();
+    });
+    document.getElementById("delivHomeBtn").addEventListener("click", () => {
+      STATE.delivType = "home";
+      document.getElementById("delivHomeBtn").classList.add("active");
+      document.getElementById("delivDeskBtn").classList.remove("active");
+      renderCartModal();
+    });
+
+    document.getElementById("submitOrderBtn").addEventListener("click", () => {
+      if (!STATE.cart.length) return toast("السلة فارغة");
+      const customer = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
+      const wIdx = Number(document.getElementById("custWilaya").value || 15);
+      const wilaya = WILAYAS[wIdx][0];
+      const commune = document.getElementById("custCommune").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+
+      if (!customer) return toast("أدخل اسم الزبون");
+      if (!/^0[567]\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
+      if (!commune || !address) return toast("أدخل البلدية والعنوان");
+
+      const itemsTotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const deliveryFee = getDeliveryFee();
+      const order = {
+        code: "ANQ-" + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleString("ar-DZ"),
+        customer,
+        phone,
+        wilaya,
+        commune,
+        address,
+        deliveryType: STATE.delivType,
+        items: [...STATE.cart],
+        itemsTotal,
+        deliveryFee,
+        grandTotal: itemsTotal + deliveryFee
+      };
+
+      STATE.orders.unshift(order);
+      const __anaqaOrderCopy = { ...order, items: [...order.items] };
+      STATE.cart = [];
+      saveAll();
+      if (typeof window.sendAnaqaOrderTelegram === "function") {
+        window.sendAnaqaOrderTelegram(__anaqaOrderCopy);
+      }
+      updateCartBar();
+      document.getElementById("cartModal").classList.remove("open");
+      toast("تم تسجيل طلبك بنجاح في أناقة للألبسة ✅");
+    });
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      renderAdmin();
+      document.getElementById("adminModal").classList.add("open");
+    });
+
+    document.getElementById("tabOrdersBtn").addEventListener("click", () => {
+      document.getElementById("tabOrdersBtn").classList.add("active");
+      document.getElementById("tabProductsBtn").classList.remove("active");
+      document.getElementById("adminOrdersPane").style.display = "block";
+      document.getElementById("adminProductsPane").style.display = "none";
+    });
+
+    document.getElementById("tabProductsBtn").addEventListener("click", () => {
+      document.getElementById("tabProductsBtn").classList.add("active");
+      document.getElementById("tabOrdersBtn").classList.remove("active");
+      document.getElementById("adminProductsPane").style.display = "block";
+      document.getElementById("adminOrdersPane").style.display = "none";
+    });
+
+    document.getElementById("addProdBtn").addEventListener("click", () => {
+      const name = document.getElementById("newName").value.trim();
+      const cat = document.getElementById("newCat").value;
+      const price = Number(document.getElementById("newPrice").value || 0);
+      const discount = Number(document.getElementById("newDiscount").value || 0);
+      const sizes = document.getElementById("newSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const colors = document.getElementById("newColors").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const pickedSrc = (window.__anaqaPickedImg || "").trim();
+      const prevEl = document.getElementById("newImgPreview");
+      const prevSrc = (prevEl && prevEl.getAttribute("src")) ? prevEl.getAttribute("src").trim() : "";
+      const rawImgVal = document.getElementById("newImg").value.trim();
+      const validDirectUrl = (rawImgVal.startsWith("http://") || rawImgVal.startsWith("https://") || rawImgVal.startsWith("data:image/")) ? rawImgVal : "";
+      const img = pickedSrc || ((prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : "") || validDirectUrl || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80";
+      const desc = document.getElementById("newDesc").value.trim();
+
+      if (!name || price <= 0) return toast("أدخل اسم القطعة والسعر");
+
+      STATE.products.unshift({
+        id: "fsh-" + Date.now(),
+        name,
+        cat,
+        price,
+        discount,
+        sizes: sizes.length ? sizes : ["S", "M", "L", "XL"],
+        colors: colors.length ? colors : ["أسود", "أبيض"],
+        badge: "جديد",
+        img,
+        desc
+      });
+
+      saveAll();
+      renderProducts();
+      renderAdmin();
+      document.getElementById("newImg").value = "";
+      if (document.getElementById("newImgFile")) document.getElementById("newImgFile").value = "";
+      if (prevEl) prevEl.removeAttribute("src");
+      if (document.getElementById("newImgPreviewWrap")) document.getElementById("newImgPreviewWrap").style.display = "none";
+      toast("تمت إضافة قطعة الألبسة بنجاح");
+    });
+
+    populateWilayas();
+    renderCategories();
+    renderProducts();
+    updateCartBar();
+  </script>
+
+    <script>
+      (function () {
+        const fileInp = document.getElementById("newImgFile");
+        const urlInp = document.getElementById("newImg");
+        const prevWrap = document.getElementById("newImgPreviewWrap");
+        const prevImg = document.getElementById("newImgPreview");
+        if (!fileInp || !urlInp) return;
+
+        window.__anaqaPickedImg = "";
+
+        function showPreview(src) {
+          if (!prevWrap || !prevImg) return;
+          if (src) {
+            prevImg.src = src;
+            prevWrap.style.display = "flex";
+          } else {
+            prevImg.removeAttribute("src");
+            prevWrap.style.display = "none";
+          }
+        }
+
+        urlInp.addEventListener("input", () => {
+          const v = urlInp.value.trim();
+          if (!v.startsWith("data:image/")) window.__anaqaPickedImg = "";
+          if (v && (v.startsWith("http://") || v.startsWith("https://") || v.startsWith("data:image/"))) {
+            showPreview(v);
+          } else {
+            showPreview("");
+          }
+        });
+
+        fileInp.addEventListener("change", () => {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 720;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSide) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else if (h > maxSide) {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+              window.__anaqaPickedImg = dataUrl;
+              urlInp.value = "صورة من الهاتف (" + f.name + ")";
+              showPreview(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(f);
+        });
+      })();
+    </script>
+
+
+    <script>
+      function clearAnaqaCart() {
+        if (!Array.isArray(STATE.cart) || !STATE.cart.length) {
+          if (typeof toast === "function") toast("السلة فارغة بالفعل");
+          return;
+        }
+        STATE.cart = [];
+        if (typeof saveAll === "function") saveAll();
+        if (typeof updateCartBar === "function") updateCartBar();
+        if (typeof renderCart === "function") renderCart();
+        if (typeof toast === "function") toast("تم إفراغ السلة");
+      }
+    </script>
+
+
+    <script>
+      (function () {
+        function findPhoneInput() {
+          const inputs = Array.from(document.querySelectorAll("input"));
+          return inputs.find((el) => {
+            const id = (el.id || "").toLowerCase();
+            const name = (el.name || "").toLowerCase();
+            const type = (el.type || "").toLowerCase();
+            const ph = (el.placeholder || "").toLowerCase();
+            return (
+              type === "tel" ||
+              id.includes("phone") || id.includes("tel") || id.includes("mobile") ||
+              name.includes("phone") || name.includes("tel") || name.includes("mobile") ||
+              ph.includes("هاتف") || ph.includes("رقم") || ph.includes("05") || ph.includes("06") || ph.includes("07")
+            );
+          }) || null;
+        }
+
+        function isValidDzMobile(raw) {
+          const digits = String(raw || "").replace(/\D+/g, "");
+          if (!digits) return { valid: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
+          if (!/^(05|06|07)/.test(digits)) {
+            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
+          }
+          if (digits.length !== 10) {
+            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف غير مكتمل: يجب أن يتكون من 10 أرقام" };
+          }
+          return { valid: true, empty: false, msg: "" };
+        }
+
+        function ensureWarningEl(inputEl) {
+          if (!inputEl) return null;
+          let warn = inputEl.parentElement && inputEl.parentElement.querySelector("[data-dz-phone-warn]");
+          if (!warn) {
+            warn = document.createElement("div");
+            warn.setAttribute("data-dz-phone-warn", "1");
+            warn.style.cssText = "color:#dc2626;font-size:12px;font-weight:700;margin-top:5px;display:none;";
+            inputEl.insertAdjacentElement("afterend", warn);
+          }
+          return warn;
+        }
+
+        function checkPhoneInput(showEmptyWarn) {
+          const inp = findPhoneInput();
+          if (!inp) return true;
+          const warn = ensureWarningEl(inp);
+          const res = isValidDzMobile(inp.value);
+          if (res.valid) {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (warn) {
+              warn.textContent = "";
+              warn.style.display = "none";
+            }
+            return true;
+          }
+          if (!res.empty || showEmptyWarn) {
+            inp.style.borderColor = "#dc2626";
+            inp.style.backgroundColor = "#fef2f2";
+            if (warn) {
+              warn.textContent = res.msg;
+              warn.style.display = "block";
+            }
+          } else {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (warn) warn.style.display = "none";
+          }
+          return false;
+        }
+
+        document.addEventListener("input", (e) => {
+          const inp = findPhoneInput();
+          if (inp && e.target === inp) {
+            checkPhoneInput(false);
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button, [role='button'], input[type='submit']");
+          if (!btn) return;
+          const txt = (btn.textContent || btn.value || "").trim();
+          const id = (btn.id || "").toLowerCase();
+          const isSubmitAction =
+            txt.includes("تأكيد الطلب") ||
+            txt.includes("إرسال الطلب") ||
+            txt.includes("اطلب الآن") ||
+            id.includes("confirmorder") ||
+            id.includes("submitorder") ||
+            id.includes("placeorder");
+          if (!isSubmitAction) return;
+
+          const inp = findPhoneInput();
+          if (!inp) return;
+          if (!checkPhoneInput(true)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+            inp.focus();
+            if (typeof toast === "function") {
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+            }
+          }
+        }, true);
+      })();
+    </script>
+
+
+    <script>
+      (function () {
+        function getCustPhone() {
+          return document.getElementById("custPhone");
+        }
+
+        function evalCustPhone(raw) {
+          const digits = String(raw || "").replace(/\D+/g, "");
+          if (!digits) {
+            return { ok: false, empty: true, msg: "⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
+          }
+          if (!/^(05|06|07)/.test(digits)) {
+            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
+          }
+          if (digits.length !== 10) {
+            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يتكون من 10 أرقام (الحالي: " + digits.length + ")" };
+          }
+          return { ok: true, empty: false, msg: "" };
+        }
+
+        function ensureCustPhoneWarn(inp) {
+          if (!inp) return null;
+          let box = document.getElementById("custPhoneWarning");
+          if (!box) {
+            box = document.createElement("div");
+            box.id = "custPhoneWarning";
+            box.setAttribute("role", "alert");
+            box.style.cssText = "color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px;font-weight:700;display:none;";
+            inp.insertAdjacentElement("afterend", box);
+          }
+          return box;
+        }
+
+        function validateCustPhone(forceShow) {
+          const inp = getCustPhone();
+          if (!inp) return true;
+          const box = ensureCustPhoneWarn(inp);
+          const res = evalCustPhone(inp.value);
+
+          if (res.ok) {
+            inp.style.borderColor = "#16a34a";
+            inp.style.backgroundColor = "#f0fdf4";
+            if (box) {
+              box.textContent = "";
+              box.style.display = "none";
+            }
+            return true;
+          }
+
+          if (!res.empty || forceShow) {
+            inp.style.borderColor = "#dc2626";
+            inp.style.backgroundColor = "#fef2f2";
+            if (box) {
+              box.textContent = res.msg;
+              box.style.display = "block";
+            }
+          } else {
+            inp.style.borderColor = "";
+            inp.style.backgroundColor = "";
+            if (box) box.style.display = "none";
+          }
+          return false;
+        }
+
+        document.addEventListener("input", (e) => {
+          const inp = getCustPhone();
+          if (inp && e.target === inp) {
+            validateCustPhone(false);
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          const inp = getCustPhone();
+          if (inp && e.target === inp) {
+            validateCustPhone(true);
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("#submitOrderBtn, button");
+          if (!btn) return;
+          const isOrderBtn =
+            btn.id === "submitOrderBtn" ||
+            (btn.textContent || "").includes("تأكيد الطلب");
+          if (!isOrderBtn) return;
+
+          if (!validateCustPhone(true)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+            const inp = getCustPhone();
+            if (inp) inp.focus();
+            if (typeof toast === "function") {
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+            }
+          }
+        }, true);
+      })();
+    </script>
+
+
+    <script>
+      (function () {
+        const WILAYA_DAIRA_COMMUNE = {
+          "01": ["دائرة أدرار", "أدرار"],
+          "02": ["دائرة الشلف", "الشلف"],
+          "03": ["دائرة الأغواط", "الأغواط"],
+          "04": ["دائرة أم البواقي", "أم البواقي"],
+          "05": ["دائرة باتنة", "باتنة"],
+          "06": ["دائرة بجاية", "بجاية"],
+          "07": ["دائرة بسكرة", "بسكرة"],
+          "08": ["دائرة بشار", "بشار"],
+          "09": ["دائرة البليدة", "البليدة"],
+          "10": ["دائرة البويرة", "البويرة"],
+          "11": ["دائرة تمنراست", "تمنراست"],
+          "12": ["دائرة تبسة", "تبسة"],
+          "13": ["دائرة تلمسان", "تلمسان"],
+          "14": ["دائرة تيارت", "تيارت"],
+          "15": ["دائرة تيزي وزو", "تيزي وزو"],
+          "16": ["دائرة سيدي امحمد", "الجزائر الوسطى"],
+          "17": ["دائرة الجلفة", "الجلفة"],
+          "18": ["دائرة جيجل", "جيجل"],
+          "19": ["دائرة سطيف", "سطيف"],
+          "20": ["دائرة سعيدة", "سعيدة"],
+          "21": ["دائرة سكيكدة", "سكيكدة"],
+          "22": ["دائرة سيدي بلعباس", "سيدي بلعباس"],
+          "23": ["دائرة عنابة", "عنابة"],
+          "24": ["دائرة قالمة", "قالمة"],
+          "25": ["دائرة قسنطينة", "قسنطينة"],
+          "26": ["دائرة المدية", "المدية"],
+          "27": ["دائرة مستغانم", "مستغانم"],
+          "28": ["دائرة المسيلة", "المسيلة"],
+          "29": ["دائرة معسكر", "معسكر"],
+          "30": ["دائرة ورقلة", "ورقلة"],
+          "31": ["دائرة وهران", "وهران"],
+          "32": ["دائرة البيض", "البيض"],
+          "33": ["دائرة إليزي", "إليزي"],
+          "34": ["دائرة برج بوعريريج", "برج بوعريريج"],
+          "35": ["دائرة بومرداس", "بومرداس"],
+          "36": ["دائرة الطارف", "الطارف"],
+          "37": ["دائرة تندوف", "تندوف"],
+          "38": ["دائرة تيسمسيلت", "تيسمسيلت"],
+          "39": ["دائرة الوادي", "الوادي"],
+          "40": ["دائرة خنشلة", "خنشلة"],
+          "41": ["دائرة سوق أهراس", "سوق أهراس"],
+          "42": ["دائرة تيبازة", "تيبازة"],
+          "43": ["دائرة ميلة", "ميلة"],
+          "44": ["دائرة عين الدفلى", "عين الدفلى"],
+          "45": ["دائرة النعامة", "النعامة"],
+          "46": ["دائرة عين تموشنت", "عين تموشنت"],
+          "47": ["دائرة غرداية", "غرداية"],
+          "48": ["دائرة غليزان", "غليزان"],
+          "49": ["دائرة تيميمون", "تيميمون"],
+          "50": ["دائرة برج باجي مختار", "برج باجي مختار"],
+          "51": ["دائرة أولاد جلال", "أولاد جلال"],
+          "52": ["دائرة بني عباس", "بني عباس"],
+          "53": ["دائرة عين صالح", "عين صالح"],
+          "54": ["دائرة عين قزام", "عين قزام"],
+          "55": ["دائرة تقرت", "تقرت"],
+          "56": ["دائرة جانت", "جانت"],
+          "57": ["دائرة المغير", "المغير"],
+          "58": ["دائرة المنيعة", "المنيعة"],
+          "59": ["دائرة أفلو", "أفلو"],
+          "60": ["دائرة بريكة", "بريكة"],
+          "61": ["دائرة قصر الشلالة", "قصر الشلالة"],
+          "62": ["دائرة مسعد", "مسعد"],
+          "63": ["دائرة عين وسارة", "عين وسارة"],
+          "64": ["دائرة بوسعادة", "بوسعادة"],
+          "65": ["دائرة الأبيض سيدي الشيخ", "الأبيض سيدي الشيخ"],
+          "66": ["دائرة القنطرة", "القنطرة"],
+          "67": ["دائرة بئر العاتر", "بئر العاتر"],
+          "68": ["دائرة العريشة", "العريشة"],
+          "69": ["دائرة قصر البخاري", "قصر البخاري"]
+        };
+
+        function applyAutoDairaCommune() {
+          const sel = document.getElementById("custWilaya");
+          const comm = document.getElementById("custCommune");
+          if (!sel || !comm) return;
+          const idx = Number(sel.value);
+          const row = Array.isArray(WILAYAS) ? WILAYAS[idx] : null;
+          const label = row && row[0] ? String(row[0]) : "";
+          const codeMatch = label.match(/^(\d{2})\s+(.+)$/);
+          const code = codeMatch ? codeMatch[1] : String(idx + 1).padStart(2, "0");
+          const fallbackName = codeMatch ? codeMatch[2].trim() : label.trim();
+          const info = WILAYA_DAIRA_COMMUNE[code] || ["دائرة " + fallbackName, fallbackName];
+          comm.value = info[0] + " - بلدية " + info[1];
+          comm.dispatchEvent(new Event("input", { bubbles: true }));
+          comm.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "custWilaya") {
+            applyAutoDairaCommune();
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
+            setTimeout(applyAutoDairaCommune, 80);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(applyAutoDairaCommune, 120));
+        } else {
+          setTimeout(applyAutoDairaCommune, 120);
+        }
+      })();
+    </script>
+
+
+    <script>
+      (function () {
+        const DZ_GEO_DATA = {
+          "01": {
+            "دائرة أدرار": ["أدرار", "تيمي", "بودة", "أوقروت"],
+            "دائرة رقان": ["رقان", "إينغر", "سالي"],
+            "دائرة أولا ف": ["أولف", "تسابيت", "اقبلي", "تمنطيط"],
+            "دائرة زاوية كنتة": ["زاوية كنتة", "إن زغمير"]
+          },
+          "02": {
+            "دائرة الشلف": ["الشلف", "أم الدروع", "سنجاس"],
+            "دائرة تنس": ["تنس", "سيدي عكاشة", "سيدي عبد الرحمان"],
+            "دائرة أبو الحسن": ["أبو الحسن", "تلعصة", "المرسى"],
+            "دائرة الزبوجة": ["الزبوجة", "بني راشد", "بني بوعتاب"],
+            "دائرة عين مران": ["عين مران", "الهرانفة", "الحجاج"],
+            "دائرة أولاد فارس": ["أولاد فارس", "بني حواء", "شطية"],
+            "دائرة بوقادير": ["بوقادير", "وادي سلي", "صبحة"],
+            "دائرة الكريمية": ["الكريمية", "بني مجاني", "الظهرة"],
+            "دائرة تاوقريت": ["تاوقريت", "وادي الفضة", "أولاد بن عبد القادر"],
+            "دائرة بني بوعتاب": ["بني بوعتاب", "الظهرة"]
+          },
+          "03": {
+            "دائرة الأغواط": ["الأغواط"],
+            "دائرة أفلو": ["أفلو", "سباقاق", "سيدي بوزيد"],
+            "دائرة عين ماضي": ["عين ماضي", "تاجموت", "الخلغ", "تاجرونة"],
+            "دائرة قصر الحيران": ["قصر الحيران", "البنود"],
+            "دائرة حاسي الرمل": ["حاسي الرمل", "حاسي الدلاعة"],
+            "دائرة بريدة": ["بريدة", "الغيشة", "الحويطة", "سيدي مخلوف", "القلتة"]
+          },
+          "04": {
+            "دائرة أم البواقي": ["أم البواقي", "عين الزيتون"],
+            "دائرة عين البيضاء": ["عين البيضاء", "فكرينة", "البلالة", "مسكيانة"],
+            "دائرة عين مليلة": ["عين مليلة", "أولاد حملة", "أولاد قاسم"],
+            "دائرة مسكيانة": ["مسكيانة", "بحير الشرقي", "الرحية", "وادي نيني"],
+            "دائرة قصر الصباحي": ["قصر الصباحي", "الزرق", "سيدي فريد"],
+            "دائرة سوق نعمان": ["سوق نعمان", "الضلعة", "أولاد زواي"],
+            "دائرة سيقوس": ["سيقوس", "عين كرشة", "الحرملة", "عين الديس", "الفجوج"]
+          },
+          "05": {
+            "دائرة باتنة": ["باتنة", "فسديس", "وادي الشعبة"],
+            "دائرة أريس": ["أريس", "تيغنيف", "إينوغيسن"],
+            "دائرة عين التوتة": ["عين التوتة", "بني فضالة", "المعذر"],
+            "دائرة بريكة": ["بريكة", "بيطام", "سقانة", "أولاد عمار"],
+            "دائرة مروانة": ["مروانة", "حيدوسة", "قصر بلزمة", "تالخمت"],
+            "دائرة نقاوس": ["نقاوس", "بومقر", "أولاد سي سليمان"],
+            "دائرة رأس العيون": ["رأس العيون", "الرحبات", "تازولت", "نشرة"],
+            "دائرة سريانة": ["سريانة", "زانا البيضاء", "لازرو", "قصر بلزمة"],
+            "دائرة تيمقاد": ["تيمقاد", "أولاد فاضل", "تاكسلانت"],
+            "دائرة المعذر": ["المعذر", "جرمة", "بومية"]
+          },
+          "06": {
+            "دائرة بجاية": ["بجاية", "تالة حمزة"],
+            "دائرة أقبو": ["أقبو", "إغيل علي", "تازملت", "أكفادو", "شميني"],
+            "دائرة أميزور": ["أميزور", "بني معوش", "بني جليل", "سمعون"],
+            "دائرة خراطة": ["خراطة", "ذراع القايد", "آيت سماعيل", "تيزي نبربر"],
+            "دائرة القصر": ["القصر", "أمالو", "إفري أوزلاقن", "بني كسيلة"],
+            "دائرة سيدي عيش": ["سيدي عيش", "تينبدار", "تيفرة", "تاسكريوت"],
+            "دائرة سوق الاثنين": ["سوق الاثنين", "أوقاس", "تيزي نبربر", "دار القايد"],
+            "دائرة تاوريرت إغيل": ["تاوريرت إغيل", "أيت رزق", "تيشي"],
+            "دائرة تيشي": ["تيشي", "بني كسيلة", "تالة حمزة"],
+            "دائرة أدكار": ["أدكار", "تاكريتز", "بني مليكش"]
+          },
+          "07": {
+            "دائرة بسكرة": ["بسكرة", "الحاجب"],
+            "دائرة طولقة": ["طولقة", "ليوة", "البرانس", "بوشقرون", "فوغالة"],
+            "دائرة سيدي عقبة": ["سيدي عقبة", "عين الناقة", "الشعيبة", "الحوش"],
+            "دائرة زريبة الوادي": ["زريبة الوادي", "مزيرعة", "المزيرعة", "الفيض"],
+            "دائرة القنطرة": ["القنطرة", "عين زعطوط", "راص الميعاد"],
+            "دائرة مشونش": ["مشونش", "جمورة", "مليلي", "الوطاية"]
+          },
+          "08": {
+            "دائرة بشار": ["بشار", "لحمر", "بوقايس"],
+            "دائرة العبادلة": ["العبادلة", " Erg Ferradj"],
+            "دائرة بني ونيف": ["بني ونيف", "موغل"],
+            "دائرة كرزاز": ["كرزاز", "تيمودي", "بني عباس"],
+            "دائرة لحمر": ["لحمر", "بشار"],
+            "دائرة تاغيت": ["تاغيت", "بني يخلف"]
+          },
+          "09": {
+            "دائرة البليدة": ["البليدة", "بني تامو", "بني مراد"],
+            "دائرة بوفاريك": ["بوفاريك", "الشريعة", "الصومعة"],
+            "دائرة بوينان": ["بوينان", "العفرون", "أولاد يعيش"],
+            "دائرة العفرون": ["العفرون", "وادي العلايق", "بن خليل"],
+            "دائرة مفتاح": ["مفتاح", "الأربعاء", "جبابرة"],
+            "دائرة موزاية": ["موزاية", "الشفة", "عين الرمانة"],
+            "دائرة وادي العلايق": ["وادي العلايق", "بني مراد"]
+          },
+          "10": {
+            "دائرة البويرة": ["البويرة", "آيت لعزيز", "العجيبة"],
+            "دائرة الأخضرية": ["الأخضرية", "قادرية", "معالة", "بوكرم"],
+            "دائرة عين بسام": ["عين بسام", "بئر غبالو", "الروراوة", "سور الغزلان"],
+            "دائرة بشلول": ["بشلول", "أهل القصر", "آغبالو"],
+            "دائرة برج أوخريص": ["برج أوخريص", "تاغزوت", "المشدالة"],
+            "دائرة الهاشمية": ["الهاشمية", "الحيزر", "تاغزوت"],
+            "دائرة مشدالة": ["مشدالة", "صحاري المجانين", "أغبالو"],
+            "دائرة سور الغزلان": ["سور الغزلان", "ديرة", "الحدائق", "الحاكمية"]
+          },
+          "11": {
+            "دائرة تمنراست": ["تمنراست", "أبلسة", "إدلس"],
+            "دائرة عين صالح": ["عين صالح", "فقارة الزوى", "إينغر"],
+            "دائرة تينزواتين": ["تينزواتين", "عين قزام"]
+          },
+          "12": {
+            "دائرة تبسة": ["تبسة", "الحمامات", "العقلة"],
+            "دائرة بئر العاتر": ["بئر العاتر", "فركان", "الصفصاف الأوسر"],
+            "دائرة الشريعة": ["الشريعة", "تليجان", "العوينات"],
+            "دائرة الونزة": ["الونزة", "المريج", "عين الزرقاء"],
+            "دائرة مرسط": ["مرسط", "بئر مقدم", "الحويجبات"],
+            "دائرة أم علي": ["أم علي", "صفصاف الوسرى", "الماء الأبيض"]
+          },
+          "13": {
+            "دائرة تلمسان": ["تلمسان", "منصورة", "شتوان"],
+            "دائرة باب العسة": ["باب العسة", "سوق الثلاثاء", "تيانت"],
+            "دائرة بني سنوس": ["بني سنوس", "عزيلز", "بني بوسعيد"],
+            "دائرة شتوان": ["شتوان", "عين فزة", "عمير"],
+            "دائرة الغزوات": ["الغزوات", "دار يغمراسن", "الفحول", "السواحلية"],
+            "دائرة الحناية": ["الحناية", "عين تالوت", "بني سمير"],
+            "دائرة مغنية": ["مغنية", "حمام بوغرارة", "سيدي مجاهد"],
+            "دائرة ندرومة": ["ندرومة", "جبالة", "عين الكبيرة"],
+            "دائرة أولاد ميمون": ["أولاد ميمون", "بني وارسوس", "وادي الشولي"],
+            "دائرة الرمشي": ["الرمشي", "سبعة شيخ", "بني بهدل"],
+            "دائرة صبرة": ["صبرة", "بني مستار", "الحساني"]
+          },
+          "14": {
+            "دائرة تيارت": ["تيارت", "عين الذهب", "دحموني"],
+            "دائرة عين كرمس": ["عين كرمس", "مادنة", "تخمارت"],
+            "دائرة فرندة": ["فرندة", "عين الحديد", "تيدة"],
+            "دائرة حمادية": ["حمادية", "رحوية", "بوقرة"],
+            "دائرة قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"],
+            "دائرة مهدية": ["مهدية", "عين بوشقيف", "سبعين"],
+            "دائرة مشرع الصفا": ["مشرع الصفا", "تغزوت", "مغيلة"],
+            "دائرة وادي ليلي": ["وادي ليلي", "سيدي علي ملال", "ملاكو"],
+            "دائرة السوقر": ["السوقر", "عين زاريت", "الفائجة"]
+          },
+          "15": {
+            "دائرة تيزي وزو": ["تيزي وزو", "ذراع بن خدة", "تيرمتين"],
+            "دائرة عين الحمام": ["عين الحمام", "أبي يوسف", "آيت يحيى"],
+            "دائرة عزازقة": ["عزازقة", "إفليسن", "أزفون", "فريكة"],
+            "دائرة بوغني": ["بوغني", "مقلع", "آيت بوادو", "تيميزار"],
+            "دائرة ذراع الميزان": ["ذراع الميزان", "فريقات", "آيت يحيى موسى"],
+            "دائرة واقنون": ["واقنون", "آيت عيسى ميمون", "تيميزار"],
+            "دائرة واسيف": ["واسيف", "آيت تودرت", "إبودرارن"],
+            "دائرة الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "آيت أوقاب"],
+            "دائرة مقلع": ["مقلع", "سوك الحد", "تيزي راشد"]
+          },
+          "16": {
+            "دائرة سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"],
+            "دائرة باب الوادي": ["باب الوادي", "بولوغين", "القصبة", "وادي قريش", "بني مسوس"],
+            "دائرة حسين داي": ["حسين داي", "القبة", "المقرية", "باش جراح"],
+            "دائرة الحراش": ["الحراش", "الكاليتوس", "براقي", "وادي السمار"],
+            "دائرة الدار البيضاء": ["الدار البيضاء", "برج الكيفان", "برج البحري", "المرسى", "باب الزوار", "عين طاية", "هراوة"],
+            "دائرة الرويبة": ["الرويبة", "الرغاية", "هراوة"],
+            "دائرة بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "الأبيار", "جسر قسنطينة", "بئر خادم", "السحاولة"],
+            "دائرة الشراقة": ["الشراقة", "عين البنيان", "الرحمانية", "أولاد فايت", "الحمامات"],
+            "دائرة زرالدة": ["زرالدة", "المعالمة", "السطاوالي", "سويدانية"],
+            "دائرة درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"]
+          },
+          "17": {
+            "دائرة الجلفة": ["الجلفة", "الشارف", "عين الإبل"],
+            "دائرة عين وسارة": ["عين وسارة", "حاسي بحبح", "الخميس", "البيرين"],
+            "دائرة مسعد": ["مسعد", "فيض البطمة", "أم العظام", "سيدي لعجال"],
+            "دائرة دار الشيوخ": ["دار الشيوخ", "مليليحة", "القديد", "بن يعقوب"],
+            "دائرة حد الصحاري": ["حد الصحاري", "عين فكة", "سيدي بايزيد"],
+            "دائرة الإدريسية": ["الإدريسية", "أم الشمل", "دويس", "الزعفران"]
+          },
+          "18": {
+            "دائرة جيجل": ["جيجل", "العوانة", "زيامة منصورية"],
+            "دائرة الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"],
+            "دائرة الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بوسيف أولاد عسكر"],
+            "دائرة زيامة منصورية": ["زيامة منصورية", "إراقن سويسي", "سلمى بن زيادة"],
+            "دائرة سيدي معروف": ["سيدي معروف", "أولاد عسكر", "غبالة"]
+          },
+          "19": {
+            "دائرة سطيف": ["سطيف", "عين أرنات", "مزلوق", "قجال"],
+            "دائرة العلمة": ["العلمة", "بئر العرش", "بازر سكرة", "قنزات", "تالة إيفاسن"],
+            "دائرة عين الكبيرة": ["عين الكبيرة", "الولجة", "دهمزة", "أولاد عدوان"],
+            "دائرة عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "قلة"],
+            "دائرة بوقاعة": ["بوقاعة", "بني حسين", "تيزي نبشار", "حمام قرقور"],
+            "دائرة بني ورتيلان": ["بني ورتيلان", "بني معقل", "ماأكلان", "عين السبت"],
+            "دائرة صالح باي": ["صالح باي", "حمام السخنة", "عين الحجر", "العمور"],
+            "دائرة جميلة": ["جميلة", "بني فودة", "تاشودة"]
+          },
+          "20": {
+            "دائرة سعيدة": ["سعيدة", "عين الحجر", "سيدي بوبكر"],
+            "دائرة عين السخونة": ["عين السخونة", "تيرسين", "أولاد إبراهيم"],
+            "دائرة الحساسنة": ["الحساسنة", "معامورة", "سيدي عمار"],
+            "دائرة يوب": ["يوب", "هجة", "المعمورة"]
+          },
+          "21": {
+            "دائرة سكيكدة": ["سكيكدة", "فلفلة", "حمادي كرومة"],
+            "دائرة عزابة": ["عزابة", "جندل السعدي محمد", "بكوش لخضر", "العين الشرقية"],
+            "دائرة القل": ["القل", "الشرايع", "بني زيد", "قنواع", "المرسى", "أولاد عطية"],
+            "دائرة الحروش": ["الحروش", "صالح بوالشعور", "سيدي مزغيش", "أم الطوب"],
+            "دائرة تمالوس": ["تمالوس", "بين الويدان", "عين قشرة", "كركرة"],
+            "دائرة رمضان جمال": ["رمضان جمال", "بوشطاطة", "صالح بوالشعور"]
+          },
+          "22": {
+            "دائرة سيدي بلعباس": ["سيدي بلعباس", "سيدي لحسن", "سيدي إبراهيم"],
+            "دائرة عين البرد": ["عين البرد", "مولاي سليسن", "الضاية", "تلاغ"],
+            "دائرة بن باديس": ["بن باديس", "حاسي زهانة", "شيطوان بليلة"],
+            "دائرة مرحوم": ["مرحوم", "بئر الحمام", "سيدي شعيب"],
+            "دائرة مصطفى بن إبراهيم": ["مصطفى بن إبراهيم", "تلموني", "تنيرة"],
+            "دائرة سيدي علي بوسيدي": ["سيدي علي بوسيدي", "رأس الماء", "وادي السبع"],
+            "دائرة تلاغ": ["تلاغ", "مزاورو", "الذهيبة"]
+          },
+          "23": {
+            "دائرة عنابة": ["عنابة", "البوني", "سيدي عمار"],
+            "دائرة الحجار": ["الحجار", "العلمة", "سيدي عمار"],
+            "دائرة برحال": ["برحال", "التريعات", "واد العنب"],
+            "دائرة شطايبي": ["شطايبي", "سرايدي", "عين الباردة"]
+          },
+          "24": {
+            "دائرة قالمة": ["قالمة", "بن جراح", "هواري بومدين"],
+            "دائرة بوشقوف": ["بوشقوف", "وادي الشحم", "لخزارة", "بوحشانة"],
+            "دائرة عين مخلوف": ["عين مخلوف", "عين بن بيضاء", "تاملوكة"],
+            "دائرة قلعة بوصبع": ["قلعة بوصبع", "جبالة الخميس", "الركنية"],
+            "دائرة حمام دباغ": ["حمام دباغ", "الرقاب", "بوحمدان"],
+            "دائرة هيليوبوليس": ["هيليوبوليس", "بلخير", "عين صندل", "بومهرة أحمد"],
+            "دائرة وادي الزناتي": ["وادي الزناتي", "عين العربي", "الدهوارة"]
+          },
+          "25": {
+            "دائرة قسنطينة": ["قسنطينة", "الخروب", "عين عبيد", "زيغود يوسف", "حامة بوزيان", "ديدوش مراد", "ابن زياد", "مسعود بوجريو", "أولاد رحمون", "بني حميدان"],
+            "دائرة الخروب": ["الخروب", "أولاد رحمون", "عين عبيد"],
+            "دائرة زيغود يوسف": ["زيغود يوسف", "بني حميدان"],
+            "دائرة حامة بوزيان": ["حامة بوزيان", "ديدوش مراد"]
+          },
+          "26": {
+            "دائرة المدية": ["المدية", "ذراع السمار", "تمزغيدة"],
+            "دائرة بني سليمان": ["بني سليمان", "بوشراحيل", "سيدي الربيع"],
+            "دائرة البرواقية": ["البرواقية", "عزيز", "العمارية", "الزبيرية"],
+            "دائرة شلالة العذاورة": ["شلالة العذاورة", "تافراوت", "شنين"],
+            "دائرة قصر البخاري": ["قصر البخاري", "سغوان", "سانق", "مفاتحة"],
+            "دائرة تابلاط": ["تابلاط", "العزيزية", "بني يحيى", "دراق"],
+            "دائرة سي المحجوب": ["سي المحجوب", "بوقزول", "أولاد هلال"]
+          },
+          "27": {
+            "دائرة مستغانم": ["مستغانم", "مزغران", "ستيدية"],
+            "دائرة عين تادلس": ["عين تادلس", "وادي الخير", "السوافلية", "سور"],
+            "دائرة بوقيراط": ["بوقيراط", "ماسرة", "سيرات"],
+            "دائرة عشعاشة": ["عشعاشة", "خضرة", "نكمارية"],
+            "دائرة حاسي ماماش": ["حاسي ماماش", "فرناكة", "مزغران"],
+            "دائرة سيدي علي": ["سيدي علي", "تازقايت", "أولاد مع الله"]
+          },
+          "28": {
+            "دائرة المسيلة": ["المسيلة", "الهامل", "أولاد دراج"],
+            "دائرة بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم", "سيدي عامر"],
+            "دائرة سيدي عيسى": ["سيدي عيسى", "بن سرور", "بوطي السايح", "جبل مساعد"],
+            "دائرة مقرة": ["مقرة", "برهوم", "أولاد منصور", "دهاهنة"],
+            "دائرة حمام الضلعة": ["حمام الضلعة", "أولاد ماضي", "تارمونت"],
+            "دائرة شلال": ["شلال", "المعاضيد", "أولاد عدي لقبالة"],
+            "دائرة عين الملح": ["عين الملح", "سيدي هجرس", "بئر الفضة"]
+          },
+          "29": {
+            "دائرة معسكر": ["معسكر", "المأمونية", "القطنة", "سيدي قادة"],
+            "دائرة المحمدية": ["المحمدية", "فراقيق", "البرج", "مقطع دوز"],
+            "دائرة سيق": ["سيق", "عقاز", "الكرط", "بوحنيفية"],
+            "دائرة تيغنيف": ["تيغنيف", "ماقضة", "غريس", "وادي الأبطال"],
+            "دائرة غريس": ["غريس", "فروحة", "المطمور", "سيدي بوسعيد"],
+            "دائرة وادي التاغية": ["وادي التاغية", "الزهانة", "عوف"]
+          },
+          "30": {
+            "دائرة ورقلة": ["ورقلة", "الرويسات", "عين البيضاء"],
+            "دائرة حاسي مسعود": ["حاسي مسعود"],
+            "دائرة سيدي خويلد": ["سيدي خويلد", "أنقوسة"],
+            "دائرة تقرت": ["تقرت", "نزلة", "تبسبست", "الزاوية العابدية", "تماسين", "الطيبات", "بن ناصر"]
+          },
+          "31": {
+            "دائرة وهران": ["وهران", "بئر الجير", "السانيا", "الكرمة", "مسرغين"],
+            "دائرة أرزيو": ["أرزيو", "بطيوة", "عين البيضاء"],
+            "دائرة عين الترك": ["عين الترك", "المرسى الكبير", "العنصر", "بوثلليس"],
+            "دائرة بوتليليس": ["بوتليليس", "مسرغين", "عين الكرمة"],
+            "دائرة وادي تليلات": ["وادي تليلات", "طفراوي", "سيدي بن يبقى"]
+          },
+          "32": {
+            "دائرة البيض": ["البيض", "بوقطب", "الرقاصة", "ستيتن"],
+            "دائرة بوعلام": ["بوعلام", "سيدي طيفور", "سيدي سليمان"],
+            "دائرة بريزينة": ["بريزينة", "الغاسول", "الخيثر"],
+            "دائرة شلالة": ["شلالة", "الأبيض سيدي الشيخ", "عين العراك", "عرباوة"]
+          },
+          "33": {
+            "دائرة إليزي": ["إليزي", "إن أمناس", "دبداب"],
+            "دائرة إن أمناس": ["إن أمناس", "برج عمر إدريس"],
+            "دائرة جانت": ["جانت", "برج الحواس"]
+          },
+          "34": {
+            "دائرة برج بوعريريج": ["برج بوعريريج", "حسناوة", "الماين", "تسامرت"],
+            "دائرة عين تاغروت": ["عين تاغروت", "تيكستار", "أولاد دحمان", "تاسامة"],
+            "دائرة رأس الوادي": ["رأس الوادي", "أولاد سيدي إبراهيم", "المحبوبة"],
+            "دائرة مجانة": ["مجانة", "غيلاسة", "الياشير", "بليمور"],
+            "دائرة منصورة": ["منصورة", "بئر قصدعلي", "خليل", "الجعافرة"],
+            "دائرة بئر قصدعلي": ["بئر قصدعلي", "منصورة", "تفرق"]
+          },
+          "35": {
+            "دائرة بومرداس": ["بومرداس", "كوريفة", "تجلابين"],
+            "دائرة برج منايل": ["برج منايل", "الزموري", "سي مصطفى", "لقاطة"],
+            "دائرة بودواو": ["بودواو", "بودواو البحري", "قورصو", "تيجلابين"],
+            "دائرة دلس": ["دلس", "أعفير", "بني عمران"],
+            "دائرة خميس الخشنة": ["خميس الخشنة", "أولاد موسى", "الحمادي", "بني عمار"],
+            "دائرة الناصرية": ["الناصرية", "سيدي داود", "تادمايت", "بغلية"],
+            "دائرة يسر": ["يسر", "سوق الحد", "سي مصطفى"]
+          },
+          "36": {
+            "دائرة الطارف": ["الطارف", "عين العسل", "بوثلجة"],
+            "دائرة القالة": ["القالة", "الرمل السوق", "السطح", "العوينات"],
+            "دائرة بن مهيدي": ["بن مهيدي", "الشط", "الذرعان", "شبيطة مختار"],
+            "دائرة الذرعان": ["الذرعان", "شبيطة مختار", "وادي الزيتون"],
+            "دائرة بو حجار": ["بو حجار", "بني عمار", "الزيتونة"]
+          },
+          "37": {
+            "دائرة تندوف": ["تندوف", "أم العسل"]
+          },
+          "38": {
+            "دائرة تيسمسيلت": ["تيسمسيلت", "سيدي عابد", "خميستي", "لرجام"],
+            "دائرة برج بونعامة": ["برج بونعامة", "سيدي سليمان", "بني شعيب"],
+            "دائرة برج الأمير عبد القادر": ["برج الأمير عبد القادر", "تاملحت", "اليوسفية"],
+            "دائرة ثنية الحد": ["ثنية الحد", "سيدي بوتouchent", "العين"],
+            "دائرة خميستي": ["خميستي", "لرجام", "عماري"],
+            "دائرة العيون": ["العيون", "أولاد بسام", "لرجام"]
+          },
+          "39": {
+            "دائرة الوادي": ["الوادي", "كوينين", "البياضة", "تغزوت"],
+            "دائرة المغير": ["المغير", "أم الطيور", "سيدي خليل", "سطيل"],
+            "دائرة جامعة": ["جامعة", "المقرن", "تندلة", "سيدي عمران"],
+            "دائرة الرقيبة": ["الرقيبة", "حاسي خليفة", "الطريفاوي"],
+            "دائرة الدبيلة": ["الدبيلة", "حساني عبد الكريم", "النخلة"]
+          },
+          "40": {
+            "دائرة خنشلة": ["خنشلة", "بغاي", "الحامة", "متوسة"],
+            "دائرة قايس": ["قايس", "ششار", "رميلة", "طامزة"],
+            "دائرة أولاد رشاش": ["أولاد رشاش", "المحمل", "جلال", "بابار"],
+            "دائرة العوينات": ["العوينات", "أنسيغة", "بوحمامة", "الولجة"]
+          },
+          "41": {
+            "دائرة سوق أهراس": ["سوق أهراس", "الحدادة", "سيدي فرج", "المراهنة"],
+            "دائرة مداوروش": ["مداوروش", "تيقة", "الزوابي", "أولاد مومن"],
+            "دائرة سدراتة": ["سدراتة", "الراصفة", "أم العظائم", "خضارة"],
+            "دائرة تاورة": ["تاورة", "سيدي fredj", "بئر بوحوش", "وادي الكباريت"],
+            "دائرة أم العظائم": ["أم العظائم", "الزعرورية", "تالة موسى"]
+          },
+          "42": {
+            "دائرة تيبازة": ["تيبازة", "الناظور", "سيدي غيلاس", "آغبال"],
+            "دائرة شرشال": ["شرشال", "سيدي سميان", "حجوط", "مراد"],
+            "دائرة القليعة": ["القليعة", "فوكة", "بواسماعيل", "حجرة النص", "الداموس"],
+            "دائرة حجوط": ["حجوط", "مراد", "بني ميلك"],
+            "دائرة الداموس": ["الداموس", "بني ميلك", "سيدي غيلاس"],
+            "دائرة فوكة": ["فوكة", "بواسماعيل", "القليعة"]
+          },
+          "43": {
+            "دائرة ميلة": ["ميلة", "زغاية", "سيدي خليفة"],
+            "دائرة فرجيوة": ["فرجيوة", "أولاد خلف", "العياضي برباس"],
+            "دائرة شلغوم العيد": ["شلغوم العيد", "عين الملوك", "وادي العثمانية", "التلاغمة"],
+            "دائرة التلاغمة": ["التلاغمة", "وادي سقان", "الرواشد"],
+            "دائرة وادي النجاء": ["وادي النجاء", "أحمد راشدي", "بوحاتم"],
+            "دائرة ترعي باينان": ["ترعي باينان", "عميرة أراس", "تاجنانت"]
+          },
+          "44": {
+            "دائرة عين الدفلى": ["عين الدفلى", "العامرة", "بومدفع", "تاشتة زقاغة"],
+            "دائرة خميس مليانة": ["خميس مليانة", "عريب", "عين السلطان", "الحسنية"],
+            "دائرة العبادية": ["العبادية", "عين بويحيى", "جندل", "مليانة"],
+            "دائرة مليانة": ["مليانة", "عين التركي", "وادي الجمعة"],
+            "دائرة بومدفع": ["بومدفع", "حجوط", "وادي الشرفة", "سيدي لخضر"],
+            "دائرة جندل": ["جندل", "أولاد بن عبد القادر", "عين لشيخ"]
+          },
+          "45": {
+            "دائرة النعامة": ["النعامة", "مكمن بن عمار", "عين الصفراء"],
+            "دائرة عين الصفراء": ["عين الصفراء", "تيوت", "عسلة"],
+            "دائرة المشرية": ["المشرية", "سفيسيفة", "مغرار", "جنين بورزق"]
+          },
+          "46": {
+            "دائرة عين تموشنت": ["عين تموشنت", "أغلال", "سيدي بن عدة", "حمام بوحجر"],
+            "دائرة بني صاف": ["بني صاف", "سيدي صافي", "المساعيد", "ولهاصة الغرابة"],
+            "دائرة حمام بوحجر": ["حمام بوحجر", "شنتوف", "تارقة", "تامزورة"],
+            "دائرة المالح": ["المالح", "العامرية", "حاسي الغلة", "عين الكيحل"]
+          },
+          "47": {
+            "دائرة غرداية": ["غرداية", "ضاية بن ضحوة", "بونورة"],
+            "دائرة المنيعة": ["المنيعة", "حاسي الفحل", "حاسي القارة"],
+            "دائرة متليلي": ["متليلي", "سبسب", "المنصورة"],
+            "دائرة القرارة": ["القرارة", "زلفانة", "العطف"]
+          },
+          "48": {
+            "دائرة غليزان": ["غليزان", "بلعسل بوزقزة", "وادي الجمعة"],
+            "دائرة وادي رهيو": ["وادي رهيو", "عمي موسى", "سيدي خطاب", "جديوية"],
+            "دائرة مازونة": ["مازونة", "الرمكة", "سيدي محمد بن علي"],
+            "دائرة يلل": ["يلل", "المطمر", "سيدي لزرق", "القلعة"],
+            "دائرة زمورة": ["زمورة", "بني درقن", "دار بن عبد الله", "سوق الحد"]
+          },
+          "49": {
+            "دائرة تيميمون": ["تيميمون", "أولاد سعيد", "شروين"],
+            "دائرة أوقروت": ["أوقروت", "دلول", "متارفة"],
+            "دائرة تينركوك": ["تينركوك", "قصر قدور"]
+          },
+          "50": {
+            "دائرة برج باجي مختار": ["برج باجي مختار", "تيمياوين"]
+          },
+          "51": {
+            "دائرة أولاد جلال": ["أولاد جلال", "سيدي خالد", "الدوسن", "رأس الميعاد", "الشعيبات", "بسباس"]
+          },
+          "52": {
+            "دائرة بني عباس": ["بني عباس", "إقلي", "كرزاز", "تامترت", "تيمودي"]
+          },
+          "53": {
+            "دائرة عين صالح": ["عين صالح", "فقارة الزوى", "إينغر"]
+          },
+          "54": {
+            "دائرة عين قزام": ["عين قزام", "تينزواتين"]
+          },
+          "55": {
+            "دائرة تقرت": ["تقرت", "نزلة", "تبسبست", "تماسين", "الزاوية العابدية", "الطيبات", "بن ناصر"]
+          },
+          "56": {
+            "دائرة جانت": ["جانت", "برج الحواس"]
+          },
+          "57": {
+            "دائرة المغير": ["المغير", "أم الطيور", "سيدي خليل", "سطيل", "جامعة", "تندلة"]
+          },
+          "58": {
+            "دائرة المنيعة": ["المنيعة", "حاسي الفحل", "حاسي القارة"]
+          },
+          "59": {
+            "دائرة أفلو": ["أفلو", "سباقاق", "سيدي بوزيد"]
+          },
+          "60": {
+            "دائرة بريكة": ["بريكة", "بيطام", "سقانة", "أولاد عمار"]
+          },
+          "61": {
+            "دائرة قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"]
+          },
+          "62": {
+            "دائرة مسعد": ["مسعد", "فيض البطمة", "أم العظام", "سيدي لعجال"]
+          },
+          "63": {
+            "دائرة عين وسارة": ["عين وسارة", "حاسي بحبح", "الخميس", "البيرين"]
+          },
+          "64": {
+            "دائرة بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم", "سيدي عامر"]
+          },
+          "65": {
+            "دائرة الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "شلالة", "عين العراك", "عرباوة"]
+          },
+          "66": {
+            "دائرة القنطرة": ["القنطرة", "عين زعطوط", "راص الميعاد"]
+          },
+          "67": {
+            "دائرة بئر العاتر": ["بئر العاتر", "فركان", "الصفصاف الأوسر"]
+          },
+          "68": {
+            "دائرة العريشة": ["العريشة", "المشرية", "عين الصفراء"]
+          },
+          "69": {
+            "دائرة قصر البخاري": ["قصر البخاري", "سغوان", "سانق", "مفاتحة"]
+          }
+        };
+
+        function getWilayaCode(sel) {
+          if (!sel) return "16";
+          const idx = Number(sel.value);
+          const row = Array.isArray(WILAYAS) ? WILAYAS[idx] : null;
+          const label = row && row[0] ? String(row[0]) : (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : "");
+          const m = String(label).trim().match(/^(\d{2})/);
+          return m ? m[1] : String(idx + 1).padStart(2, "0");
+        }
+
+        function getWilayaFallbackName(sel) {
+          if (!sel) return "الجزائر";
+          const idx = Number(sel.value);
+          const row = Array.isArray(WILAYAS) ? WILAYAS[idx] : null;
+          const label = row && row[0] ? String(row[0]) : (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : "");
+          return String(label).replace(/^\d{2}\s*/, "").trim() || "الجزائر";
+        }
+
+        function ensureCascadingSelects() {
+          const wilayaSel = document.getElementById("custWilaya");
+          const commInput = document.getElementById("custCommune");
+          if (!wilayaSel || !commInput) return null;
+
+          let dairaSel = document.getElementById("custDairaSelect");
+          let baladiaSel = document.getElementById("custBaladiaSelect");
+
+          if (!dairaSel) {
+            dairaSel = document.createElement("select");
+            dairaSel.id = "custDairaSelect";
+            dairaSel.className = wilayaSel.className || "select";
+            dairaSel.setAttribute("aria-label", "اختر الدائرة");
+            wilayaSel.insertAdjacentElement("afterend", dairaSel);
+          }
+
+          if (!baladiaSel) {
+            baladiaSel = document.createElement("select");
+            baladiaSel.id = "custBaladiaSelect";
+            baladiaSel.className = wilayaSel.className || "select";
+            baladiaSel.setAttribute("aria-label", "اختر البلدية");
+            dairaSel.insertAdjacentElement("afterend", baladiaSel);
+          }
+
+          commInput.style.display = "none";
+          return { wilayaSel, dairaSel, baladiaSel, commInput };
+        }
+
+        function syncCommuneValue(dairaSel, baladiaSel, commInput) {
+          if (!commInput) return;
+          const dVal = dairaSel ? dairaSel.value : "";
+          const bVal = baladiaSel ? baladiaSel.value : "";
+          commInput.value = [dVal, bVal ? "بلدية " + bVal : ""].filter(Boolean).join(" - ");
+          commInput.dispatchEvent(new Event("input", { bubbles: true }));
+          commInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        function populateBaladiasForDaira(code, dairaName, baladiaSel, commInput) {
+          if (!baladiaSel) return;
+          const geo = DZ_GEO_DATA[code];
+          let baladias = (geo && geo[dairaName]) ? geo[dairaName] : null;
+          if (!baladias || !baladias.length) {
+            const cleanDaira = String(dairaName || "").replace(/^دائرة\s*/, "").trim();
+            baladias = [cleanDaira || "البلدية الرئيسية"];
+          }
+          baladiaSel.innerHTML = baladias
+            .map((b) => `<option value="${String(b).replace(/"/g, "&quot;")}">بلدية ${b}</option>`)
+            .join("");
+          baladiaSel.selectedIndex = 0;
+          syncCommuneValue(document.getElementById("custDairaSelect"), baladiaSel, commInput);
+        }
+
+        function populateDairasForWilaya() {
+          const refs = ensureCascadingSelects();
+          if (!refs) return;
+          const { wilayaSel, dairaSel, baladiaSel, commInput } = refs;
+          const code = getWilayaCode(wilayaSel);
+          const fallbackName = getWilayaFallbackName(wilayaSel);
+          const geo = DZ_GEO_DATA[code];
+          let dairas = geo ? Object.keys(geo) : null;
+          if (!dairas || !dairas.length) {
+            dairas = ["دائرة " + fallbackName];
+          }
+          dairaSel.innerHTML = dairas
+            .map((d) => `<option value="${String(d).replace(/"/g, "&quot;")}">${d}</option>`)
+            .join("");
+          dairaSel.selectedIndex = 0;
+          populateBaladiasForDaira(code, dairaSel.value, baladiaSel, commInput);
+        }
+
+        document.addEventListener("change", (e) => {
+          const target = e.target;
+          if (!target) return;
+          if (target.id === "custWilaya") {
+            populateDairasForWilaya();
+          } else if (target.id === "custDairaSelect") {
+            const refs = ensureCascadingSelects();
+            if (refs) {
+              populateBaladiasForDaira(getWilayaCode(refs.wilayaSel), refs.dairaSel.value, refs.baladiaSel, refs.commInput);
+            }
+          } else if (target.id === "custBaladiaSelect") {
+            const refs = ensureCascadingSelects();
+            if (refs) {
+              syncCommuneValue(refs.dairaSel, refs.baladiaSel, refs.commInput);
+            }
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
+            setTimeout(populateDairasForWilaya, 80);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(populateDairasForWilaya, 120));
+        } else {
+          setTimeout(populateDairasForWilaya, 120);
+        }
+      })();
+    </script>
+
+
+    <script>
+      (function () {
+        const COMPLETE_DZ_GEO = {
+          "01": {
+            "دائرة أدرار": ["أدرار", "بودة"],
+            "دائرة أوقروت": ["أوقروت", "دلول", "متارفة"],
+            "دائرة رقان": ["رقان", "سالي"],
+            "دائرة تسابيت": ["تسابيت", "تمنطيط"],
+            "دائرة أولف": ["أولف", "اقبلي", "تيت"],
+            "دائرة زاوية كنتة": ["زاوية كنتة", "إن زغمير"]
+          },
+          "02": {
+            "دائرة الشلف": ["الشلف", "أم الدروع", "سنجاس"],
+            "دائرة تنس": ["تنس", "سيدي عكاشة", "سيدي عبد الرحمان"],
+            "دائرة أبو الحسن": ["أبو الحسن", "تلعصة", "المرسى"],
+            "دائرة الزبوجة": ["الزبوجة", "بني راشد", "بني بوعتاب"],
+            "دائرة عين مران": ["عين مران", "الهرانفة", "الحجاج"],
+            "دائرة أولاد فارس": ["أولاد فارس", "بني حواء", "شطية"],
+            "دائرة بوقادير": ["بوقادير", "وادي سلي", "صبحة"],
+            "دائرة الكريمية": ["الكريمية", "بني مجاني", "الظهرة"],
+            "دائرة تاوقريت": ["تاوقريت", "وادي الفضة", "أولاد بن عبد القادر"],
+            "دائرة بني بوعتاب": ["بني بوعتاب", "الظهرة"],
+            "دائرة المرسى": ["المرسى", "تلعصة"],
+            "دائرة وادي الفضة": ["وادي الفضة", "بني راشد"],
+            "دائرة سيدي عكاشة": ["سيدي عكاشة", "تنس"]
+          },
+          "03": {
+            "دائرة الأغواط": ["الأغواط"],
+            "دائرة أفلو": ["أفلو", "سباقاق", "سيدي بوزيد"],
+            "دائرة عين ماضي": ["عين ماضي", "تاجموت", "الخلغ", "تاجرونة"],
+            "دائرة قصر الحيران": ["قصر الحيران", "البنود"],
+            "دائرة حاسي الرمل": ["حاسي الرمل", "حاسي الدلاعة"],
+            "دائرة بريدة": ["بريدة", "الغيشة", "الحويطة", "سيدي مخلوف", "القلتة"],
+            "دائرة وادي مرة": ["وادي مرة", "وادي مزي"],
+            "دائرة تاجموت": ["تاجموت", "عين ماضي"],
+            "دائرة سيدي مخلوف": ["سيدي مخلوف", "القلتة"],
+            "دائرة الغيشة": ["الغيشة", "الحويطة"]
+          },
+          "04": {
+            "دائرة أم البواقي": ["أم البواقي", "عين الزيتون"],
+            "دائرة عين البيضاء": ["عين البيضاء", "فكرينة", "البلالة", "مسكيانة"],
+            "دائرة عين مليلة": ["عين مليلة", "أولاد حملة", "أولاد قاسم"],
+            "دائرة مسكيانة": ["مسكيانة", "بحير الشرقي", "الرحية", "وادي نيني"],
+            "دائرة قصر الصباحي": ["قصر الصباحي", "الزرق", "سيدي فريد"],
+            "دائرة سوق نعمان": ["سوق نعمان", "الضلعة", "أولاد زواي"],
+            "دائرة سيقوس": ["سيقوس", "عين كرشة", "الحرملة", "عين الديس", "الفجوج"],
+            "دائرة عين كرشة": ["عين كرشة", "الحرملة"],
+            "دائرة عين فكرون": ["عين فكرون", "البلالة"],
+            "دائرة الضلعة": ["الضلعة", "أولاد زواي"],
+            "دائرة عين ببوش": ["عين ببوش", "سيدي فريد"],
+            "دائرة الفجوج": ["الفجوج", "عين الديس"]
+          },
+          "05": {
+            "دائرة باتنة": ["باتنة", "فسديس", "وادي الشعبة"],
+            "دائرة أريس": ["أريس", "تيغنيف", "إينوغيسن"],
+            "دائرة عين التوتة": ["عين التوتة", "بني فضالة", "المعذر"],
+            "دائرة بريكة": ["بريكة", "بيطام", "سقانة", "أولاد عمار"],
+            "دائرة مروانة": ["مروانة", "حيدوسة", "قصر بلزمة", "تالخمت"],
+            "دائرة نقاوس": ["نقاوس", "بومقر", "أولاد سي سليمان"],
+            "دائرة رأس العيون": ["رأس العيون", "الرحبات", "تازولت", "نشرة"],
+            "دائرة سريانة": ["سريانة", "زانا البيضاء", "لازرو", "قصر بلزمة"],
+            "دائرة تيمقاد": ["تيمقاد", "أولاد فاضل", "تاكسلانت"],
+            "دائرة المعذر": ["المعذر", "جرمة", "بومية"],
+            "دائرة تازولت": ["تازولت", "الرحبات"],
+            "دائرة شمرة": ["شمرة", "بومية"],
+            "دائرة الجزار": ["الجزار", "أولاد سلام"],
+            "دائرة إشمول": ["إشمول", "تيكوت"],
+            "دائرة تكوت": ["تكوت", "إشمول"],
+            "دائرة منعة": ["منعة", "تيغرغار"],
+            "دائرة تيغرغار": ["تيغرغار", "منعة"],
+            "دائرة أولاد سي سليمان": ["أولاد سي سليمان", "بومقر"],
+            "دائرة سقانة": ["سقانة", "أولاد عمار"],
+            "دائرة تالخمت": ["تالخمت", "حيدوسة"],
+            "دائرة ثنية العابد": ["ثنية العابد", "شير"]
+          },
+          "06": {
+            "دائرة بجاية": ["بجاية", "تالة حمزة"],
+            "دائرة أقبو": ["أقبو", "إغيل علي", "تازملت", "أكفادو", "شميني"],
+            "دائرة أميزور": ["أميزور", "بني معوش", "بني جليل", "سمعون"],
+            "دائرة خراطة": ["خراطة", "ذراع القايد", "آيت سماعيل", "تيزي نبربر"],
+            "دائرة القصر": ["القصر", "أمالو", "إفري أوزلاقن", "بني كسيلة"],
+            "دائرة سيدي عيش": ["سيدي عيش", "تينبدار", "تيفرة", "تاسكريوت"],
+            "دائرة سوق الاثنين": ["سوق الاثنين", "أوقاس", "تيزي نبربر", "دار القايد"],
+            "دائرة تاوريرت إغيل": ["تاوريرت إغيل", "أيت رزق", "تيشي"],
+            "دائرة تيشي": ["تيشي", "بني كسيلة", "تالة حمزة"],
+            "دائرة أدكار": ["أدكار", "تاكريتز", "بني مليكش"],
+            "دائرة إغيل علي": ["إغيل علي", "أقبو"],
+            "دائرة بارباشا": ["بارباشا", "كنديرة"],
+            "دائرة بني معوش": ["بني معوش", "أميزور"],
+            "دائرة شميني": ["شميني", "سوق أوفلا"],
+            "دائرة درقينة": ["درقينة", "تيمزريت"],
+            "دائرة إفري أوزلاقن": ["إفري أوزلاقن", "القصر"],
+            "دائرة كنديرة": ["كنديرة", "بارباشا"],
+            "دائرة صدوق": ["صدوق", "بني مليكش"],
+            "دائرة تازمالت": ["تازمالت", "أقبو"]
+          },
+          "07": {
+            "دائرة بسكرة": ["بسكرة", "الحاجب"],
+            "دائرة طولقة": ["طولقة", "ليوة", "البرانس", "بوشقرون", "فوغالة"],
+            "دائرة سيدي عقبة": ["سيدي عقبة", "عين الناقة", "الشعيبة", "الحوش"],
+            "دائرة زريبة الوادي": ["زريبة الوادي", "المزيرعة", "الفيض"],
+            "دائرة القنطرة": ["القنطرة", "عين زعطوط", "راص الميعاد"],
+            "دائرة مشونش": ["مشونش", "جمورة", "مليلي", "الوطاية"],
+            "دائرة الوطاية": ["الوطاية", "مليلي"],
+            "دائرة جمورة": ["جمورة", "مشونش"],
+            "دائرة فوغالة": ["فوغالة", "طولقة"],
+            "دائرة سيدي خالد": ["سيدي خالد", "الدوسن", "رأس الميعاد", "البسباس"],
+            "دائرة أولاد جلال": ["أولاد جلال", "الشعيبات"],
+            "دائرة ليوة": ["ليوة", "طولقة"]
+          },
+          "08": {
+            "دائرة بشار": ["بشار", "لحمر", "بوقايس"],
+            "دائرة العبادلة": ["العبادلة", "Erg Ferradj"],
+            "دائرة بني ونيف": ["بني ونيف", "موغل"],
+            "دائرة كرزاز": ["كرزاز", "تيمودي", "بني عباس"],
+            "دائرة لحمر": ["لحمر", "بشار"],
+            "دائرة تاغيت": ["تاغيت", "بني يخلف"],
+            "دائرة أبيض سيدي الشيخ": ["أبيض سيدي الشيخ"],
+            "دائرة إيغلي": ["إيغلي", "تاغيت"],
+            "دائرة القنادسة": ["القنادسة", "بشار"]
+          },
+          "09": {
+            "دائرة البليدة": ["البليدة", "بني تامو", "بني مراد"],
+            "دائرة بوفاريك": ["بوفاريك", "الشريعة", "الصومعة"],
+            "دائرة بوينان": ["بوينان", "العفرون", "أولاد يعيش"],
+            "دائرة العفرون": ["العفرون", "وادي العلايق", "بن خليل"],
+            "دائرة مفتاح": ["مفتاح", "الأربعاء", "جبابرة"],
+            "دائرة موزاية": ["موزاية", "الشفة", "عين الرمانة"],
+            "دائرة وادي العلايق": ["وادي العلايق", "بني مراد"],
+            "دائرة الأربعاء": ["الأربعاء", "مفتاح", "جبابرة"],
+            "دائرة أولاد يعيش": ["أولاد يعيش", "بوينان"],
+            "دائرة حمام ملوان": ["حمام ملوان", "الشريعة"]
+          },
+          "10": {
+            "دائرة البويرة": ["البويرة", "آيت لعزيز", "العجيبة"],
+            "دائرة الأخضرية": ["الأخضرية", "قادرية", "معالة", "بوكرم"],
+            "دائرة عين بسام": ["عين بسام", "بئر غبالو", "الروراوة", "سور الغزلان"],
+            "دائرة بشلول": ["بشلول", "أهل القصر", "آغبالو"],
+            "دائرة برج أوخريص": ["برج أوخريص", "تاغزوت", "المشدالة"],
+            "دائرة الهاشمية": ["الهاشمية", "الحيزر", "تاغزوت"],
+            "دائرة مشدالة": ["مشدالة", "صحاري المجانين", "أغبالو"],
+            "دائرة سور الغزلان": ["سور الغزلان", "ديرة", "الحدائق", "الحاكمية"],
+            "دائرة بئر غبالو": ["بئر غبالو", "الروراوة"],
+            "دائرة حيزر": ["حيزر", "الهاشمية"],
+            "دائرة قاديرية": ["قادرية", "الأخضرية"],
+            "دائرة سوق الخميس": ["سوق الخميس", "بشلول"]
+          },
+          "11": {
+            "دائرة تمنراست": ["تمنراست", "أبلسة", "إدلس"],
+            "دائرة عين صالح": ["عين صالح", "فقارة الزوى", "إينغر"],
+            "دائرة تينزواتين": ["تينزواتين", "عين قزام"],
+            "دائرة سيلت": ["سيلت", "تمنراست"],
+            "دائرة تازروك": ["تازروك", "تمنراست"]
+          },
+          "12": {
+            "دائرة تبسة": ["تبسة", "الحمامات", "العقلة"],
+            "دائرة بئر العاتر": ["بئر العاتر", "فركان", "الصفصاف الأوسر"],
+            "دائرة الشريعة": ["الشريعة", "تليجان", "العوينات"],
+            "دائرة الونزة": ["الونزة", "المريج", "عين الزرقاء"],
+            "دائرة مرسط": ["مرسط", "بئر مقدم", "الحويجبات"],
+            "دائرة أم علي": ["أم علي", "صفصاف الوسرى", "الماء الأبيض"],
+            "دائرة العوينات": ["العوينات", "تليجان"],
+            "دائرة الحويجبات": ["الحويجبات", "بئر مقدم"],
+            "دائرة الماء الأبيض": ["الماء الأبيض", "أم علي"],
+            "دائرة نڨرين": ["نڨرين", "فركان"],
+            "دائرة العقلة": ["العقلة", "الحمامات"],
+            "دائرة الكويف": ["الكويف", "تبسة"]
+          },
+          "13": {
+            "دائرة تلمسان": ["تلمسان", "منصورة", "شتوان"],
+            "دائرة باب العسة": ["باب العسة", "سوق الثلاثاء", "تيانت"],
+            "دائرة بني سنوس": ["بني سنوس", "عزيلز", "بني بوسعيد"],
+            "دائرة شتوان": ["شتوان", "عين فزة", "عمير"],
+            "دائرة الغزوات": ["الغزوات", "دار يغمراسن", "الفحول", "السواحلية"],
+            "دائرة الحناية": ["الحناية", "عين تالوت", "بني سمير"],
+            "دائرة مغنية": ["مغنية", "حمام بوغرارة", "سيدي مجاهد"],
+            "دائرة ندرومة": ["ندرومة", "جبالة", "عين الكبيرة"],
+            "دائرة أولاد ميمون": ["أولاد ميمون", "بني وارسوس", "وادي الشولي"],
+            "دائرة الرمشي": ["الرمشي", "سبعة شيخ", "بني بهدل"],
+            "دائرة صبرة": ["صبرة", "بني مستار", "الحساني"],
+            "دائرة عين تالوت": ["عين تالوت", "الحناية"],
+            "دائرة فلاحوسن": ["فلاحوسن", "عين فزة"],
+            "دائرة هنين": ["هنين", "السواحلية"],
+            "دائرة مرسى بن مهيدي": ["مرسى بن مهيدي", "مسيردة الفواقة"],
+            "دائرة سبدو": ["سبدو", "القور"],
+            "دائرة سيدي الجيلالي": ["سيدي الجيلالي", "البويهي"],
+            "دائرة العريشة": ["العريشة", "سبدو"],
+            "دائرة منصورة": ["منصورة", "تلمسان"],
+            "دائرة عين غرابة": ["عين غرابة", "بني سنوس"]
+          },
+          "14": {
+            "دائرة تيارت": ["تيارت", "عين الذهب", "دحموني"],
+            "دائرة عين كرمس": ["عين كرمس", "مادنة", "تخمارت"],
+            "دائرة فرندة": ["فرندة", "عين الحديد", "تيدة"],
+            "دائرة حمادية": ["حمادية", "رحوية", "بوقرة"],
+            "دائرة قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"],
+            "دائرة مهدية": ["مهدية", "عين بوشقيف", "سبعين"],
+            "دائرة مشرع الصفا": ["مشرع الصفا", "تغزوت", "مغيلة"],
+            "دائرة وادي ليلي": ["وادي ليلي", "سيدي علي ملال", "ملاكو"],
+            "دائرة السوقر": ["السوقر", "عين زاريت", "الفائجة"],
+            "دائرة رحوية": ["رحوية", "حمادية"],
+            "دائرة مدروسة": ["مدروسة", "سيدي بختي"],
+            "دائرة الفائجة": ["الفائجة", "السوقر"],
+            "دائرة عين بوشقيف": ["عين بوشقيف", "مهدية"],
+            "دائرة الرشايقة": ["الرشايقة", "تيدة"]
+          },
+          "15": {
+            "دائرة تيزي وزو": ["تيزي وزو", "ذراع بن خدة", "تيرمتين"],
+            "دائرة عين الحمام": ["عين الحمام", "أبي يوسف", "آيت يحيى"],
+            "دائرة عزازقة": ["عزازقة", "إفليسن", "أزفون", "فريكة"],
+            "دائرة بوغني": ["بوغني", "مقلع", "آيت بوادو", "تيميزار"],
+            "دائرة ذراع الميزان": ["ذراع الميزان", "فريقات", "آيت يحيى موسى"],
+            "دائرة واقنون": ["واقنون", "آيت عيسى ميمون", "تيميزار"],
+            "دائرة واسيف": ["واسيف", "آيت تودرت", "إبودرارن"],
+            "دائرة الأربعاء ناث إيراثن": ["الأربعاء ناث إيراثن", "آيت أوقاب"],
+            "دائرة مقلع": ["مقلع", "سوك الحد", "تيزي راشد"],
+            "دائرة أزفون": ["أزفون", "أقرو", "إعكورن"],
+            "دائرة بني دوالة": ["بني دوالة", "آيت محمود", "معاتقة"],
+            "دائرة بني يني": ["بني يني", "إيفيغاء"],
+            "دائرة بوزقن": ["بوزقن", "إيلولة أومالو"],
+            "دائرة ذراع الميزان": ["ذراع الميزان", "فريقات"],
+            "دائرة فريحة": ["فريحة", "أغريب"],
+            "دائرة إيلولة أومالو": ["إيلولة أومالو", "بوزقن"],
+            "دائرة معاتقة": ["معاتقة", "سوق الاثنين"],
+            "دائرة ماكودة": ["ماكودة", "بوجيمة"],
+            "دائرة واقنون": ["واقنون", "تيميزار"],
+            "دائرة تيزي غنيف": ["تيزي غنيف", "مكيرة"],
+            "دائرة تيزي راشد": ["تيزي راشد", "إيرجن"]
+          },
+          "16": {
+            "دائرة سيدي امحمد": ["سيدي امحمد", "الجزائر الوسطى", "المدنية", "المرادية"],
+            "دائرة باب الوادي": ["باب الوادي", "بولوغين", "القصبة", "وادي قريش", "بني مسوس"],
+            "دائرة حسين داي": ["حسين داي", "القبة", "المقرية", "باش جراح"],
+            "دائرة الحراش": ["الحراش", "الكاليتوس", "براقي", "وادي السمار"],
+            "دائرة الدار البيضاء": ["الدار البيضاء", "برج الكيفان", "برج البحري", "المرسى", "باب الزوار", "عين طاية", "هراوة"],
+            "دائرة الرويبة": ["الرويبة", "الرغاية", "هراوة"],
+            "دائرة بئر مراد رايس": ["بئر مراد رايس", "حيدرة", "الأبيار", "جسر قسنطينة", "بئر خادم", "السحاولة"],
+            "دائرة الشراقة": ["الشراقة", "عين البنيان", "الرحمانية", "أولاد فايت", "الحمامات"],
+            "دائرة زرالدة": ["زرالدة", "المعالمة", "السطاوالي", "سويدانية"],
+            "دائرة درارية": ["درارية", "العاشور", "بابا حسن", "خرايسية", "الدويرة"],
+            "دائرة براقي": ["براقي", "الكاليتوس", "الحراش"],
+            "دائرة بوزريعة": ["بوزريعة", "بن عكنون", "الأبيار", "بني مسوس"],
+            "دائرة باب الزوار": ["باب الزوار", "برج الكيفان", "الدار البيضاء"]
+          },
+          "17": {
+            "دائرة الجلفة": ["الجلفة", "الشارف", "عين الإبل"],
+            "دائرة عين وسارة": ["عين وسارة", "حاسي بحبح", "الخميس", "البيرين"],
+            "دائرة مسعد": ["مسعد", "فيض البطمة", "أم العظام", "سيدي لعجال"],
+            "دائرة دار الشيوخ": ["دار الشيوخ", "مليليحة", "القديد", "بن يعقوب"],
+            "دائرة حد الصحاري": ["حد الصحاري", "عين فكة", "سيدي بايزيد"],
+            "دائرة الإدريسية": ["الإدريسية", "أم الشمل", "دويس", "الزعفران"],
+            "دائرة حاسي بحبح": ["حاسي بحبح", "عين وسارة"],
+            "دائرة الشارف": ["الشارف", "الجلفة"],
+            "دائرة عين الإبل": ["عين الإبل", "الجلفة"],
+            "دائرة البيرين": ["البيرين", "الخميس"],
+            "دائرة فيض البطمة": ["فيض البطمة", "أم العظام"],
+            "دائرة سيدي لعجال": ["سيدي لعجال", "الزعفران"]
+          },
+          "18": {
+            "دائرة جيجل": ["جيجل", "العوانة", "زيامة منصورية"],
+            "دائرة الطاهير": ["الطاهير", "الشقفة", "الأمير عبد القادر", "أولاد رابح"],
+            "دائرة الميلية": ["الميلية", "أولاد يحيى خدروش", "سيدي معروف", "بوسيف أولاد عسكر"],
+            "دائرة زيامة منصورية": ["زيامة منصورية", "إراقن سويسي", "سلمى بن زيادة"],
+            "دائرة سيدي معروف": ["سيدي معروف", "أولاد عسكر", "غبالة"],
+            "دائرة الشقفة": ["الشقفة", "الطاهير"],
+            "دائرة العوانة": ["العوانة", "جيجل"],
+            "دائرة القنار نشفي": ["القنار نشفي", "بوراوي بلهادف"],
+            "دائرة سيدي عبد العزيز": ["سيدي عبد العزيز", "السطارة"],
+            "دائرة برج الطهر": ["برج الطهر", "الشحنة"],
+            "دائرة جيملة": ["جيملة", "بوفراح"]
+          },
+          "19": {
+            "دائرة سطيف": ["سطيف", "عين أرنات", "مزلوق", "قجال"],
+            "دائرة العلمة": ["العلمة", "بئر العرش", "بازر سكرة", "قنزات", "تالة إيفاسن"],
+            "دائرة عين الكبيرة": ["عين الكبيرة", "الولجة", "دهمزة", "أولاد عدوان"],
+            "دائرة عين ولمان": ["عين ولمان", "قصر الأبطال", "أولاد سي أحمد", "قلة"],
+            "دائرة بوقاعة": ["بوقاعة", "بني حسين", "تيزي نبشار", "حمام قرقور"],
+            "دائرة بني ورتيلان": ["بني ورتيلان", "بني معقل", "ماأكلان", "عين السبت"],
+            "دائرة صالح باي": ["صالح باي", "حمام السخنة", "عين الحجر", "العمور"],
+            "دائرة جميلة": ["جميلة", "بني فودة", "تاشودة"],
+            "دائرة عين أزال": ["عين أزال", "عين لحجر", "بئر حدادة"],
+            "دائرة عين لحجر": ["عين لحجر", "عين أزال"],
+            "دائرة بابور": ["بابور", "سرج الغول"],
+            "دائرة بني عزيز": ["بني عزيز", "ماأكلان"],
+            "دائرة بئر العرش": ["بئر العرش", "العلمة"],
+            "دائرة قنزات": ["قنزات", "حربيل"],
+            "دائرة حمام قرقور": ["حمام قرقور", "بوقاعة"],
+            "دائرة حمام السخنة": ["حمام السخنة", "صالح باي"],
+            "دائرة ماأكلان": ["ماأكلان", "بني ورتيلان"],
+            "دائرة عموشة": ["عموشة", "تالة إيفاسن"],
+            "دائرة تالة إيفاسن": ["تالة إيفاسن", "عموشة"],
+            "دائرة عين السبت": ["عين السبت", "بني ورتيلان"]
+          },
+          "20": {
+            "دائرة سعيدة": ["سعيدة", "عين الحجر", "سيدي بوبكر"],
+            "دائرة عين السخونة": ["عين السخونة", "تيرسين", "أولاد إبراهيم"],
+            "دائرة الحساسنة": ["الحساسنة", "معامورة", "سيدي عمار"],
+            "دائرة يوب": ["يوب", "هجة", "المعمورة"],
+            "دائرة سيدي بوبكر": ["سيدي بوبكر", "سعيدة"],
+            "دائرة أولاد إبراهيم": ["أولاد إبراهيم", "عين السخونة"]
+          },
+          "21": {
+            "دائرة سكيكدة": ["سكيكدة", "فلفلة", "حمادي كرومة"],
+            "دائرة عزابة": ["عزابة", "جندل السعدي محمد", "بكوش لخضر", "العين الشرقية"],
+            "دائرة القل": ["القل", "الشرايع", "بني زيد", "قنواع", "المرسى", "أولاد عطية"],
+            "دائرة الحروش": ["الحروش", "صالح بوالشعور", "سيدي مزغيش", "أم الطوب"],
+            "دائرة تمالوس": ["تمالوس", "بين الويدان", "عين قشرة", "كركرة"],
+            "دائرة رمضان جمال": ["رمضان جمال", "بوشطاطة", "صالح بوالشعور"],
+            "دائرة أم الطوب": ["أم الطوب", "الحروش"],
+            "دائرة بن عزوز": ["بن عزوز", "الحدائق"],
+            "دائرة سيدي مزغيش": ["سيدي مزغيش", "الحروش"],
+            "دائرة أولاد أعطية": ["أولاد أعطية", "القل"],
+            "دائرة عين قشرة": ["عين قشرة", "تمالوس"],
+            "دائرة الزويتن": ["الزويتن", "القل"],
+            "دائرة الجندل": ["الجندل", "عزابة"]
+          },
+          "22": {
+            "دائرة سيدي بلعباس": ["سيدي بلعباس", "سيدي لحسن", "سيدي إبراهيم"],
+            "دائرة عين البرد": ["عين البرد", "مولاي سليسن", "الضاية", "تلاغ"],
+            "دائرة بن باديس": ["بن باديس", "حاسي زهانة", "شيطوان بليلة"],
+            "دائرة مرحوم": ["مرحوم", "بئر الحمام", "سيدي شعيب"],
+            "دائرة مصطفى بن إبراهيم": ["مصطفى بن إبراهيم", "تلموني", "تنيرة"],
+            "دائرة سيدي علي بوسيدي": ["سيدي علي بوسيدي", "رأس الماء", "وادي السبع"],
+            "دائرة تلاغ": ["تلاغ", "مزاورو", "الذهيبة"],
+            "دائرة رأس الماء": ["رأس الماء", "سيدي علي بوسيدي"],
+            "دائرة مولاي سليسن": ["مولاي سليسن", "عين البرد"],
+            "دائرة سيدي علي بن يوب": ["سيدي علي بن يوب", "تنيرة"],
+            "دائرة تنيرة": ["تنيرة", "مصطفى بن إبراهيم"],
+            "دائرة حاسي زهانة": ["حاسي زهانة", "بن باديس"],
+            "دائرة تسالة": ["تسالة", "سيدي بلعباس"],
+            "دائرة مرين": ["مرين", "تلموني"],
+            "دائرة سفيزف": ["سفيزف", "بئر الحمام"]
+          },
+          "23": {
+            "دائرة عنابة": ["عنابة", "البوني", "سيدي عمار"],
+            "دائرة الحجار": ["الحجار", "العلمة", "سيدي عمار"],
+            "دائرة برحال": ["برحال", "التريعات", "واد العنب"],
+            "دائرة شطايبي": ["شطايبي", "سرايدي", "عين الباردة"],
+            "دائرة البوني": ["البوني", "عنابة"],
+            "دائرة عين الباردة": ["عين الباردة", "شطايبي"]
+          },
+          "24": {
+            "دائرة قالمة": ["قالمة", "بن جراح", "هواري بومدين"],
+            "دائرة بوشقوف": ["بوشقوف", "وادي الشحم", "لخزارة", "بوحشانة"],
+            "دائرة عين مخلوف": ["عين مخلوف", "عين بن بيضاء", "تاملوكة"],
+            "دائرة قلعة بوصبع": ["قلعة بوصبع", "جبالة الخميس", "الركنية"],
+            "دائرة حمام دباغ": ["حمام دباغ", "الرقاب", "بوحمدان"],
+            "دائرة هيليوبوليس": ["هيليوبوليس", "بلخير", "عين صندل", "بومهرة أحمد"],
+            "دائرة وادي الزناتي": ["وادي الزناتي", "عين العربي", "الدهوارة"],
+            "دائرة حمام النبايل": ["حمام النبايل", "الركنية"],
+            "دائرة لخزارة": ["لخزارة", "بوشقوف"],
+            "دائرة بومهرة أحمد": ["بومهرة أحمد", "هيليوبوليس"]
+          },
+          "25": {
+            "دائرة قسنطينة": ["قسنطينة", "الخروب", "عين عبيد", "زيغود يوسف", "حامة بوزيان", "ديدوش مراد", "ابن زياد", "مسعود بوجريو", "أولاد رحمون", "بني حميدان"],
+            "دائرة الخروب": ["الخروب", "أولاد رحمون", "عين عبيد"],
+            "دائرة زيغود يوسف": ["زيغود يوسف", "بني حميدان"],
+            "دائرة حامة بوزيان": ["حامة بوزيان", "ديدوش مراد"],
+            "دائرة عين عبيد": ["عين عبيد", "ابن باديس"],
+            "دائرة ابن زياد": ["ابن زياد", "مسعود بوجريو"]
+          },
+          "26": {
+            "دائرة المدية": ["المدية", "ذراع السمار", "تمزغيدة"],
+            "دائرة بني سليمان": ["بني سليمان", "بوشراحيل", "سيدي الربيع"],
+            "دائرة البرواقية": ["البرواقية", "عزيز", "العمارية", "الزبيرية"],
+            "دائرة شلالة العذاورة": ["شلالة العذاورة", "تافراوت", "شنين"],
+            "دائرة قصر البخاري": ["قصر البخاري", "سغوان", "سانق", "مفاتحة"],
+            "دائرة تابلاط": ["تابلاط", "العزيزية", "بني يحيى", "دراق"],
+            "دائرة سي المحجوب": ["سي المحجوب", "بوقزول", "أولاد هلال"],
+            "دائرة العزيزية": ["العزيزية", "تابلاط"],
+            "دائرة بوقزول": ["بوقزول", "سي المحجوب"],
+            "دائرة شتابط": ["شتابط", "سيدي الربيع"],
+            "دائرة عزيز": ["عزيز", "البرواقية"],
+            "دائرة وامري": ["وامري", "بني سليمان"],
+            "دائرة وزرة": ["وزرة", "المدية"],
+            "دائرة سوق الحد": ["سوق الحد", "الحوضان"],
+            "دائرة سيدي نعمان": ["سيدي نعمان", "بوغار"],
+            "دائرة الحوضان": ["الحوضان", "سوق الحد"],
+            "دائرة بوغار": ["بوغار", "سيدي نعمان"],
+            "دائرة أولاد عنتر": ["أولاد عنتر", "الزبيرية"],
+            "دائرة بئر بن عابد": ["بئر بن عابد", "سغوان"]
+          },
+          "27": {
+            "دائرة مستغانم": ["مستغانم", "مزغران", "ستيدية"],
+            "دائرة عين تادلس": ["عين تادلس", "وادي الخير", "السوافلية", "سور"],
+            "دائرة بوقيراط": ["بوقيراط", "ماسرة", "سيرات"],
+            "دائرة عشعاشة": ["عشعاشة", "خضرة", "نكمارية"],
+            "دائرة حاسي ماماش": ["حاسي ماماش", "فرناكة", "مزغران"],
+            "دائرة سيدي علي": ["سيدي علي", "تازقايت", "أولاد مع الله"],
+            "دائرة سيدي لخضر": ["سيدي لخضر", "حجاج"],
+            "دائرة عين النويصي": ["عين النويصي", "الصبحة"],
+            "دائرة ماسرة": ["ماسرة", "بوقيراط"],
+            "دائرة خضرة": ["خضرة", "عشعاشة"]
+          },
+          "28": {
+            "دائرة المسيلة": ["المسيلة", "الهامل", "أولاد دراج"],
+            "دائرة بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم", "سيدي عامر"],
+            "دائرة سيدي عيسى": ["سيدي عيسى", "بن سرور", "بوطي السايح", "جبل مساعد"],
+            "دائرة مقرة": ["مقرة", "برهوم", "أولاد منصور", "دهاهنة"],
+            "دائرة حمام الضلعة": ["حمام الضلعة", "أولاد ماضي", "تارمونت"],
+            "دائرة شلال": ["شلال", "المعاضيد", "أولاد عدي لقبالة"],
+            "دائرة عين الملح": ["عين الملح", "سيدي هجرس", "بئر الفضة"],
+            "دائرة أولاد دراج": ["أولاد دراج", "أولاد سليمان"],
+            "دائرة بن سرور": ["بن سرور", "محمد بوضياف"],
+            "دائرة جبل مساعد": ["جبل مساعد", "سيدي عيسى"],
+            "دائرة خبانة": ["خبانة", "أولاد منصور"],
+            "دائرة المعاضيد": ["المعاضيد", "شلال"],
+            "دائرة محمد بوضياف": ["محمد بوضياف", "بن سرور"],
+            "دائرة سيدي عامر": ["سيدي عامر", "بوسعادة"],
+            "دائرة أولاد سيدي إبراهيم": ["أولاد سيدي إبراهيم", "بوسعادة"]
+          },
+          "29": {
+            "دائرة معسكر": ["معسكر", "المأمونية", "القطنة", "سيدي قادة"],
+            "دائرة المحمدية": ["المحمدية", "فراقيق", "البرج", "مقطع دوز"],
+            "دائرة سيق": ["سيق", "عقاز", "الكرط", "بوحنيفية"],
+            "دائرة تيغنيف": ["تيغنيف", "ماقضة", "غريس", "وادي الأبطال"],
+            "دائرة غريس": ["غريس", "فروحة", "المطمور", "سيدي بوسعيد"],
+            "دائرة وادي التاغية": ["وادي التاغية", "الزهانة", "عوف"],
+            "دائرة بوحنيفية": ["بوحنيفية", "سيق"],
+            "دائرة عين فكان": ["عين فكان", "فروحة"],
+            "دائرة العلايمية": ["العلايمية", "البرج"],
+            "دائرة زهانة": ["زهانة", "وادي التاغية"],
+            "دائرة تيزي": ["تيزي", "غريس"],
+            "دائرة العقاز": ["العقاز", "سيق"],
+            "دائرة الحشم": ["الحشم", "عوف"],
+            "دائرة سيدي قادة": ["سيدي قادة", "معسكر"],
+            "دائرة تيرني": ["تيرني", "فراقيق"],
+            "دائرة وادي الأبطال": ["وادي الأبطال", "تيغنيف"]
+          },
+          "30": {
+            "دائرة ورقلة": ["ورقلة", "الرويسات", "عين البيضاء"],
+            "دائرة حاسي مسعود": ["حاسي مسعود"],
+            "دائرة سيدي خويلد": ["سيدي خويلد", "أنقوسة"],
+            "دائرة تقرت": ["تقرت", "نزلة", "تبسبست", "الزاوية العابدية", "تماسين", "الطيبات", "بن ناصر"],
+            "دائرة البرمة": ["البرمة", "حاسي مسعود"],
+            "دائرة أنقوسة": ["أنقوسة", "سيدي خويلد"],
+            "دائرة تماسين": ["تماسين", "تقرت"],
+            "دائرة الطيبات": ["الطيبات", "بن ناصر"],
+            "دائرة المقارين": ["المقارين", "سيدي سليمان"],
+            "دائرة الحجيرة": ["الحجيرة", "العالية"]
+          },
+          "31": {
+            "دائرة وهران": ["وهران", "بئر الجير", "السانيا", "الكرمة", "مسرغين"],
+            "دائرة أرزيو": ["أرزيو", "بطيوة", "عين البيضاء"],
+            "دائرة عين الترك": ["عين الترك", "المرسى الكبير", "العنصر", "بوثلليس"],
+            "دائرة بوتليليس": ["بوتليليس", "مسرغين", "عين الكرمة"],
+            "دائرة وادي تليلات": ["وادي تليلات", "طفراوي", "سيدي بن يبقى"],
+            "دائرة بئر الجير": ["بئر الجير", "حاسي بن عقبة"],
+            "دائرة السانيا": ["السانيا", "الكرمة"],
+            "دائرة بطيوة": ["بطيوة", "مرسى الحجاج"],
+            "دائرة قديل": ["قديل", "بن فريحة"]
+          },
+          "32": {
+            "دائرة البيض": ["البيض", "بوقطب", "الرقاصة", "ستيتن"],
+            "دائرة بوعلام": ["بوعلام", "سيدي طيفور", "سيدي سليمان"],
+            "دائرة بريزينة": ["بريزينة", "الغاسول", "الخيثر"],
+            "دائرة شلالة": ["شلالة", "الأبيض سيدي الشيخ", "عين العراك", "عرباوة"],
+            "دائرة بوقطب": ["بوقطب", "الرقاصة"],
+            "دائرة الرقاصة": ["الرقاصة", "بوقطب"],
+            "دائرة الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "شلالة"],
+            "دائرة بوسمغون": ["بوسمغون", "عرباوة"]
+          },
+          "33": {
+            "دائرة إليزي": ["إليزي", "إن أمناس", "دبداب"],
+            "دائرة إن أمناس": ["إن أمناس", "برج عمر إدريس"],
+            "دائرة جانت": ["جانت", "برج الحواس"]
+          },
+          "34": {
+            "دائرة برج بوعريريج": ["برج بوعريريج", "حسناوة", "الماين", "تسامرت"],
+            "دائرة عين تاغروت": ["عين تاغروت", "تيكستار", "أولاد دحمان", "تاسامة"],
+            "دائرة رأس الوادي": ["رأس الوادي", "أولاد سيدي إبراهيم", "المحبوبة"],
+            "دائرة مجانة": ["مجانة", "غيلاسة", "الياشير", "بليمور"],
+            "دائرة منصورة": ["منصورة", "بئر قصدعلي", "خليل", "الجعافرة"],
+            "دائرة بئر قصدعلي": ["بئر قصدعلي", "منصورة", "تفرق"],
+            "دائرة الحمادية": ["الحمادية", "الرابطة"],
+            "دائرة جعافرة": ["جعافرة", "تفرق"],
+            "دائرة الياشير": ["الياشير", "مجانة"],
+            "دائرة المهير": ["المهير", "بليمور"]
+          },
+          "35": {
+            "دائرة بومرداس": ["بومرداس", "كوريفة", "تجلابين"],
+            "دائرة برج منايل": ["برج منايل", "الزموري", "سي مصطفى", "لقاطة"],
+            "دائرة بودواو": ["بودواو", "بودواو البحري", "قورصو", "تيجلابين"],
+            "دائرة دلس": ["دلس", "أعفير", "بني عمران"],
+            "دائرة خميس الخشنة": ["خميس الخشنة", "أولاد موسى", "الحمادي", "بني عمار"],
+            "دائرة الناصرية": ["الناصرية", "سيدي داود", "تادمايت", "بغلية"],
+            "دائرة يسر": ["يسر", "سوق الحد", "سي مصطفى"],
+            "دائرة بغلية": ["بغلية", "سيدي داود"],
+            "دائرة الثنية": ["الثنية", "بني عمران"]
+          },
+          "36": {
+            "دائرة الطارف": ["الطارف", "عين العسل", "بوثلجة"],
+            "دائرة القالة": ["القالة", "الرمل السوق", "السطح", "العوينات"],
+            "دائرة بن مهيدي": ["بن مهيدي", "الشط", "الذرعان", "شبيطة مختار"],
+            "دائرة الذرعان": ["الذرعان", "شبيطة مختار", "وادي الزيتون"],
+            "دائرة بو حجار": ["بو حجار", "بني عمار", "الزيتونة"],
+            "دائرة البسباس": ["البسباس", "الزيتونة"],
+            "دائرة عين العسل": ["عين العسل", "الطارف"]
+          },
+          "37": {
+            "دائرة تندوف": ["تندوف", "أم العسل"]
+          },
+          "38": {
+            "دائرة تيسمسيلت": ["تيسمسيلت", "سيدي عابد", "خميستي", "لرجام"],
+            "دائرة برج بونعامة": ["برج بونعامة", "سيدي سليمان", "بني شعيب"],
+            "دائرة برج الأمير عبد القادر": ["برج الأمير عبد القادر", "تاملحت", "اليوسفية"],
+            "دائرة ثنية الحد": ["ثنية الحد", "سيدي بوتوشنت", "العين"],
+            "دائرة خميستي": ["خميستي", "لرجام", "عماري"],
+            "دائرة العيون": ["العيون", "أولاد بسام", "لرجام"],
+            "دائرة الأزهار": ["الأزهار", "بني لحسن"],
+            "دائرة سيدي بوتوشنت": ["سيدي بوتوشنت", "ثنية الحد"]
+          },
+          "39": {
+            "دائرة الوادي": ["الوادي", "كوينين", "البياضة", "تغزوت"],
+            "دائرة المغير": ["المغير", "أم الطيور", "سيدي خليل", "سطيل"],
+            "دائرة جامعة": ["جامعة", "المقرن", "تندلة", "سيدي عمران"],
+            "دائرة الرقيبة": ["الرقيبة", "حاسي خليفة", "الطريفاوي"],
+            "دائرة الدبيلة": ["الدبيلة", "حساني عبد الكريم", "النخلة"],
+            "دائرة البياضة": ["البياضة", "الوادي"],
+            "دائرة قمار": ["قمار", "تغزوت"],
+            "دائرة الرباح": ["الرباح", "النخلة"],
+            "دائرة سيدي عمران": ["سيدي عمران", "جامعة"],
+            "دائرة الطالب العربي": ["الطالب العربي", "المقرن"],
+            "دائرة أم الطيور": ["أم الطيور", "المغير"],
+            "دائرة الطريفاوي": ["الطريفاوي", "الرقيبة"]
+          },
+          "40": {
+            "دائرة خنشلة": ["خنشلة", "بغاي", "الحامة", "متوسة"],
+            "دائرة قايس": ["قايس", "ششار", "رميلة", "طامزة"],
+            "دائرة أولاد رشاش": ["أولاد رشاش", "المحمل", "جلال", "بابار"],
+            "دائرة العوينات": ["العوينات", "أنسيغة", "بوحمامة", "الولجة"],
+            "دائرة بابار": ["بابار", "جلال"],
+            "دائرة بوحمامة": ["بوحمامة", "الولجة"],
+            "دائرة ششار": ["ششار", "رميلة"],
+            "دائرة المحمل": ["المحمل", "أولاد رشاش"]
+          },
+          "41": {
+            "دائرة سوق أهراس": ["سوق أهراس", "الحدادة", "سيدي فرج", "المراهنة"],
+            "دائرة مداوروش": ["مداوروش", "تيقة", "الزوابي", "أولاد مومن"],
+            "دائرة سدراتة": ["سدراتة", "الراصفة", "أم العظائم", "خضارة"],
+            "دائرة تاورة": ["تاورة", "سيدي فرج", "بئر بوحوش", "وادي الكباريت"],
+            "دائرة أم العظائم": ["أم العظائم", "الزعرورية", "تالة موسى"],
+            "دائرة بئر بوحوش": ["بئر بوحوش", "تاورة"],
+            "دائرة الحدادة": ["الحدادة", "سوق أهراس"],
+            "دائرة المشروحة": ["المشروحة", "أولاد إدريس"],
+            "دائرة أولاد إدريس": ["أولاد إدريس", "المشروحة"],
+            "دائرة وادي الكباريت": ["وادي الكباريت", "تاورة"]
+          },
+          "42": {
+            "دائرة تيبازة": ["تيبازة", "الناظور", "سيدي غيلاس", "آغبال"],
+            "دائرة شرشال": ["شرشال", "سيدي سميان", "حجوط", "مراد"],
+            "دائرة القليعة": ["القليعة", "فوكة", "بواسماعيل", "حجرة النص", "الداموس"],
+            "دائرة حجوط": ["حجوط", "مراد", "بني ميلك"],
+            "دائرة الداموس": ["الداموس", "بني ميلك", "سيدي غيلاس"],
+            "دائرة فوكة": ["فوكة", "بواسماعيل", "القليعة"],
+            "دائرة بواسماعيل": ["بواسماعيل", "فوكة"],
+            "دائرة سيدي أعمر": ["سيدي أعمر", "مراد"],
+            "دائرة بورقيقة": ["بورقيقة", "حجوط"],
+            "دائرة قوراية": ["قوراية", "الداموس"]
+          },
+          "43": {
+            "دائرة ميلة": ["ميلة", "زغاية", "سيدي خليفة"],
+            "دائرة فرجيوة": ["فرجيوة", "أولاد خلف", "العياضي برباس"],
+            "دائرة شلغوم العيد": ["شلغوم العيد", "عين الملوك", "وادي العثمانية", "التلاغمة"],
+            "دائرة التلاغمة": ["التلاغمة", "وادي سقان", "الرواشد"],
+            "دائرة وادي النجاء": ["وادي النجاء", "أحمد راشدي", "بوحاتم"],
+            "دائرة ترعي باينان": ["ترعي باينان", "عميرة أراس", "تاجنانت"],
+            "دائرة بوحاتم": ["بوحاتم", "وادي النجاء"],
+            "دائرة عين البيضاء أحريش": ["عين البيضاء أحريش", "سيدي خليفة"],
+            "دائرة القرارم قوقة": ["القرارم قوقة", "حمالة"],
+            "دائرة الرواشد": ["الرواشد", "التلاغمة"],
+            "دائرة سيدي مروان": ["سيدي مروان", "زغاية"],
+            "دائرة تاجنانت": ["تاجنانت", "بن يحيى عبد الرحمان"],
+            "دائرة زغاية": ["زغاية", "ميلة"]
+          },
+          "44": {
+            "دائرة عين الدفلى": ["عين الدفلى", "العامرة", "بومدفع", "تاشتة زقاغة"],
+            "دائرة خميس مليانة": ["خميس مليانة", "عريب", "عين السلطان", "الحسنية"],
+            "دائرة العبادية": ["العبادية", "عين بويحيى", "جندل", "مليانة"],
+            "دائرة مليانة": ["مليانة", "عين التركي", "وادي الجمعة"],
+            "دائرة بومدفع": ["بومدفع", "حجوط", "وادي الشرفة", "سيدي لخضر"],
+            "دائرة جندل": ["جندل", "أولاد بن عبد القادر", "عين لشيخ"],
+            "دائرة العطاف": ["العطاف", "بئر ولد خليفة", "العامرة"],
+            "دائرة برج الأمير خالد": ["برج الأمير خالد", "بئر ولد خليفة", "تاشتة زقاغة"],
+            "دائرة حمام ريغة": ["حمام ريغة", "العامرة", "عين التركي"],
+            "دائرة عين الأشياخ": ["عين الأشياخ", "الحسنية", "عين السلطان"],
+            "دائرة عين السلطان": ["عين السلطان", "عريب", "خميس مليانة"],
+            "دائرة عين بويحيى": ["عين بويحيى", "العبادية", "جندل"],
+            "دائرة زدين": ["زدين", "بومدفع", "سيدي لخضر"],
+            "دائرة طارق بن زياد": ["طارق بن زياد", "وادي الجمعة", "مليانة"]
+          },
+          "45": {
+            "دائرة النعامة": ["النعامة", "مكمن بن عمار", "عين الصفراء"],
+            "دائرة عين الصفراء": ["عين الصفراء", "تيوت", "عسلة"],
+            "دائرة المشرية": ["المشرية", "سفيسيفة", "مغرار", "جنين بورزق"],
+            "دائرة مكمن بن عمار": ["مكمن بن عمار", "النعامة"],
+            "دائرة عسلة": ["عسلة", "تيوت"],
+            "دائرة جنين بورزق": ["جنين بورزق", "مغرار"],
+            "دائرة سفيسيفة": ["سفيسيفة", "المشرية"]
+          },
+          "46": {
+            "دائرة عين تموشنت": ["عين تموشنت", "أغلال", "سيدي بن عدة", "حمام بوحجر"],
+            "دائرة بني صاف": ["بني صاف", "سيدي صافي", "المساعيد", "ولهاصة الغرابة"],
+            "دائرة حمام بوحجر": ["حمام بوحجر", "شنتوف", "تارقة", "تامزورة"],
+            "دائرة المالح": ["المالح", "العامرية", "حاسي الغلة", "عين الكيحل"],
+            "دائرة العامرية": ["العامرية", "المالح"],
+            "دائرة عين الكيحل": ["عين الكيحل", "حاسي الغلة"],
+            "دائرة عين الأربعاء": ["عين الأربعاء", "سيدي بن عدة"],
+            "دائرة ولهاصة الغرابة": ["ولهاصة الغرابة", "بني صاف"]
+          },
+          "47": {
+            "دائرة غرداية": ["غرداية", "ضاية بن ضحوة", "بونورة"],
+            "دائرة المنيعة": ["المنيعة", "حاسي الفحل", "حاسي القارة"],
+            "دائرة متليلي": ["متليلي", "سبسب", "المنصورة"],
+            "دائرة القرارة": ["القرارة", "زلفانة", "العطف"],
+            "دائرة بونورة": ["بونورة", "غرداية"],
+            "دائرة ضاية بن ضحوة": ["ضاية بن ضحوة", "غرداية"],
+            "دائرة العطف": ["العطف", "بونورة"],
+            "دائرة المنصورة": ["المنصورة", "متليلي"],
+            "دائرة زلفانة": ["زلفانة", "القرارة"]
+          },
+          "48": {
+            "دائرة غليزان": ["غليزان", "بلعسل بوزقزة", "وادي الجمعة"],
+            "دائرة وادي رهيو": ["وادي رهيو", "عمي موسى", "سيدي خطاب", "جديوية"],
+            "دائرة مازونة": ["مازونة", "الرمكة", "سيدي محمد بن علي"],
+            "دائرة يلل": ["يلل", "المطمر", "سيدي لزرق", "القلعة"],
+            "دائرة زمورة": ["زمورة", "بني درقن", "دار بن عبد الله", "سوق الحد"],
+            "دائرة عمي موسى": ["عمي موسى", "وادي رهيو"],
+            "دائرة جديوية": ["جديوية", "سيدي خطاب"],
+            "دائرة الحمادنة": ["الحمادنة", "أولاد يعيش"],
+            "دائرة منداس": ["منداس", "سيدي سعادة"],
+            "دائرة الرمكة": ["الرمكة", "مازونة"],
+            "دائرة سيدي محمد بن علي": ["سيدي محمد بن علي", "مازونة"],
+            "دائرة عين طارق": ["عين طارق", "الحدادة"],
+            "دائرة القلعة": ["القلعة", "يلل"]
+          },
+          "49": {
+            "دائرة تيميمون": ["تيميمون", "أولاد سعيد", "شروين"],
+            "دائرة أوقروت": ["أوقروت", "دلول", "متارفة"],
+            "دائرة تينركوك": ["تينركوك", "قصر قدور"],
+            "دائرة شروين": ["شروين", "تيميمون"]
+          },
+          "50": {
+            "دائرة برج باجي مختار": ["برج باجي مختار", "تيمياوين"]
+          },
+          "51": {
+            "دائرة أولاد جلال": ["أولاد جلال", "الشعيبات"],
+            "دائرة سيدي خالد": ["سيدي خالد", "الدوسن", "رأس الميعاد", "البسباس"]
+          },
+          "52": {
+            "دائرة بني عباس": ["بني عباس", "إقلي", "كرزاز", "تامترت", "تيمودي"],
+            "دائرة إقلي": ["إقلي", "بني عباس"]
+          },
+          "53": {
+            "دائرة عين صالح": ["عين صالح", "فقارة الزوى", "إينغر"]
+          },
+          "54": {
+            "دائرة عين قزام": ["عين قزام", "تينزواتين"]
+          },
+          "55": {
+            "دائرة تقرت": ["تقرت", "نزلة", "تبسبست", "تماسين", "الزاوية العابدية", "الطيبات", "بن ناصر"],
+            "دائرة تماسين": ["تماسين", "تقرت"],
+            "دائرة الطيبات": ["الطيبات", "بن ناصر"],
+            "دائرة المقارين": ["المقارين", "سيدي سليمان"],
+            "دائرة الحجيرة": ["الحجيرة", "العالية"]
+          },
+          "56": {
+            "دائرة جانت": ["جانت", "برج الحواس"]
+          },
+          "57": {
+            "دائرة المغير": ["المغير", "أم الطيور", "سيدي خليل", "سطيل", "جامعة", "تندلة"],
+            "دائرة جامعة": ["جامعة", "المقرن", "تندلة", "سيدي عمران"]
+          },
+          "58": {
+            "دائرة المنيعة": ["المنيعة", "حاسي الفحل", "حاسي القارة"]
+          },
+          "59": {
+            "دائرة أفلو": ["أفلو", "سباقاق", "سيدي بوزيد"]
+          },
+          "60": {
+            "دائرة بريكة": ["بريكة", "بيطام", "سقانة", "أولاد عمار"]
+          },
+          "61": {
+            "دائرة قصر الشلالة": ["قصر الشلالة", "زمالة الأمير عبد القادر", "سرغين"]
+          },
+          "62": {
+            "دائرة مسعد": ["مسعد", "فيض البطمة", "أم العظام", "سيدي لعجال"]
+          },
+          "63": {
+            "دائرة عين وسارة": ["عين وسارة", "حاسي بحبح", "الخميس", "البيرين"]
+          },
+          "64": {
+            "دائرة بوسعادة": ["بوسعادة", "الهامل", "أولاد سيدي إبراهيم", "سيدي عامر"]
+          },
+          "65": {
+            "دائرة الأبيض سيدي الشيخ": ["الأبيض سيدي الشيخ", "شلالة", "عين العراك", "عرباوة"]
+          },
+          "66": {
+            "دائرة القنطرة": ["القنطرة", "عين زعطوط", "راص الميعاد"]
+          },
+          "67": {
+            "دائرة بئر العاتر": ["بئر العاتر", "فركان", "الصفصاف الأوسر"]
+          },
+          "68": {
+            "دائرة العريشة": ["العريشة", "المشرية", "عين الصفراء"]
+          },
+          "69": {
+            "دائرة قصر البخاري": ["قصر البخاري", "سغوان", "سانق", "مفاتحة"]
+          }
+        };
+
+        function getWilayaCode(sel) {
+          if (!sel) return "16";
+          const idx = Number(sel.value);
+          const row = Array.isArray(WILAYAS) ? WILAYAS[idx] : null;
+          const label = row && row[0] ? String(row[0]) : (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : "");
+          const m = String(label).trim().match(/^(\d{2})/);
+          return m ? m[1] : String(idx + 1).padStart(2, "0");
+        }
+
+        function getWilayaFallbackName(sel) {
+          if (!sel) return "الجزائر";
+          const idx = Number(sel.value);
+          const row = Array.isArray(WILAYAS) ? WILAYAS[idx] : null;
+          const label = row && row[0] ? String(row[0]) : (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : "");
+          return String(label).replace(/^\d{2}\s*/, "").trim() || "الجزائر";
+        }
+
+        function ensureCascadingSelects() {
+          const wilayaSel = document.getElementById("custWilaya");
+          const commInput = document.getElementById("custCommune");
+          if (!wilayaSel || !commInput) return null;
+
+          let dairaSel = document.getElementById("custDairaSelect");
+          let baladiaSel = document.getElementById("custBaladiaSelect");
+
+          if (!dairaSel) {
+            dairaSel = document.createElement("select");
+            dairaSel.id = "custDairaSelect";
+            dairaSel.className = wilayaSel.className || "select";
+            dairaSel.setAttribute("aria-label", "اختر الدائرة");
+            wilayaSel.insertAdjacentElement("afterend", dairaSel);
+          }
+
+          if (!baladiaSel) {
+            baladiaSel = document.createElement("select");
+            baladiaSel.id = "custBaladiaSelect";
+            baladiaSel.className = wilayaSel.className || "select";
+            baladiaSel.setAttribute("aria-label", "اختر البلدية");
+            dairaSel.insertAdjacentElement("afterend", baladiaSel);
+          }
+
+          commInput.style.display = "none";
+          return { wilayaSel, dairaSel, baladiaSel, commInput };
+        }
+
+        function syncCommuneValue(dairaSel, baladiaSel, commInput) {
+          if (!commInput) return;
+          const dVal = dairaSel ? dairaSel.value : "";
+          const bVal = baladiaSel ? baladiaSel.value : "";
+          commInput.value = [dVal, bVal ? "بلدية " + bVal : ""].filter(Boolean).join(" - ");
+          commInput.dispatchEvent(new Event("input", { bubbles: true }));
+          commInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        function populateBaladiasForDaira(code, dairaName, baladiaSel, commInput) {
+          if (!baladiaSel) return;
+          const geo = COMPLETE_DZ_GEO[code];
+          let baladias = (geo && geo[dairaName]) ? geo[dairaName] : null;
+          if (!baladias || !baladias.length) {
+            const cleanDaira = String(dairaName || "").replace(/^دائرة\s*/, "").trim();
+            baladias = [cleanDaira || "البلدية الرئيسية"];
+          }
+          baladiaSel.innerHTML = baladias
+            .map((b) => `<option value="${String(b).replace(/"/g, "&quot;")}">بلدية ${b}</option>`)
+            .join("");
+          baladiaSel.selectedIndex = 0;
+          syncCommuneValue(document.getElementById("custDairaSelect"), baladiaSel, commInput);
+        }
+
+        function populateDairasForWilaya() {
+          const refs = ensureCascadingSelects();
+          if (!refs) return;
+          const { wilayaSel, dairaSel, baladiaSel, commInput } = refs;
+          const code = getWilayaCode(wilayaSel);
+          const fallbackName = getWilayaFallbackName(wilayaSel);
+          const geo = COMPLETE_DZ_GEO[code];
+          let dairas = geo ? Object.keys(geo) : null;
+          if (!dairas || !dairas.length) {
+            dairas = ["دائرة " + fallbackName];
+          }
+          dairaSel.innerHTML = dairas
+            .map((d) => `<option value="${String(d).replace(/"/g, "&quot;")}">${d}</option>`)
+            .join("");
+          dairaSel.selectedIndex = 0;
+          populateBaladiasForDaira(code, dairaSel.value, baladiaSel, commInput);
+        }
+
+        document.addEventListener("change", (e) => {
+          const target = e.target;
+          if (!target) return;
+          if (target.id === "custWilaya") {
+            populateDairasForWilaya();
+          } else if (target.id === "custDairaSelect") {
+            const refs = ensureCascadingSelects();
+            if (refs) {
+              populateBaladiasForDaira(getWilayaCode(refs.wilayaSel), refs.dairaSel.value, refs.baladiaSel, refs.commInput);
+            }
+          } else if (target.id === "custBaladiaSelect") {
+            const refs = ensureCascadingSelects();
+            if (refs) {
+              syncCommuneValue(refs.dairaSel, refs.baladiaSel, refs.commInput);
+            }
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
+            setTimeout(populateDairasForWilaya, 80);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(populateDairasForWilaya, 120));
+        } else {
+          setTimeout(populateDairasForWilaya, 120);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-final-manual-only">
+      (function () {
+        function purgeAutoDropdownsAndKeepManual() {
+          const dairaSel = document.getElementById("custDairaSelect");
+          const baladiaSel = document.getElementById("custBaladiaSelect");
+          if (dairaSel) dairaSel.remove();
+          if (baladiaSel) baladiaSel.remove();
+
+          document.querySelectorAll("select").forEach((sel) => {
+            if (sel.id !== "custWilaya") {
+              const txt = sel.textContent || "";
+              if (txt.includes("دائرة ") || txt.includes("بلدية ")) {
+                sel.remove();
+              }
+            }
+          });
+
+          const wilayaSel = document.getElementById("custWilaya");
+          const commInput = document.getElementById("custCommune");
+          if (!commInput) return null;
+
+          const cls = commInput.className || "input";
+          const anchor = wilayaSel || commInput;
+
+          let dairaInp = document.getElementById("custDairaInput");
+          if (!dairaInp) {
+            dairaInp = document.createElement("input");
+            dairaInp.type = "text";
+            dairaInp.id = "custDairaInput";
+            dairaInp.className = cls;
+            dairaInp.placeholder = "الدائرة";
+            dairaInp.value = "";
+            anchor.insertAdjacentElement("afterend", dairaInp);
+          } else {
+            dairaInp.placeholder = "الدائرة";
+          }
+
+          let baladiaInp = document.getElementById("custBaladiaInput");
+          if (!baladiaInp) {
+            baladiaInp = document.createElement("input");
+            baladiaInp.type = "text";
+            baladiaInp.id = "custBaladiaInput";
+            baladiaInp.className = cls;
+            baladiaInp.placeholder = "البلدية";
+            baladiaInp.value = "";
+            dairaInp.insertAdjacentElement("afterend", baladiaInp);
+          } else {
+            baladiaInp.placeholder = "البلدية";
+          }
+
+          commInput.style.display = "none";
+          return { dairaInp, baladiaInp, commInput };
+        }
+
+        function syncManualValue() {
+          const refs = purgeAutoDropdownsAndKeepManual();
+          if (!refs) return;
+          const d = (refs.dairaInp.value || "").trim();
+          const b = (refs.baladiaInp.value || "").trim();
+          refs.commInput.value = [d, b].filter(Boolean).join(" - ");
+          refs.commInput.dispatchEvent(new Event("input", { bubbles: true }));
+          refs.commInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        document.addEventListener("input", (e) => {
+          if (e.target && (e.target.id === "custDairaInput" || e.target.id === "custBaladiaInput")) {
+            syncManualValue();
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "custWilaya") {
+            setTimeout(purgeAutoDropdownsAndKeepManual, 20);
+          }
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("إتمام الطلب") || txt.includes("السلة")) {
+            setTimeout(() => {
+              const refs = purgeAutoDropdownsAndKeepManual();
+              if (refs) {
+                refs.dairaInp.value = "";
+                refs.baladiaInp.value = "";
+                syncManualValue();
+              }
+            }, 90);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(purgeAutoDropdownsAndKeepManual, 120));
+        } else {
+          setTimeout(purgeAutoDropdownsAndKeepManual, 120);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-admin-suite-v1">
+      (function () {
+        const STATUS_KEY = "anaqa_order_statuses_v1";
+        const DELIV_KEY = "anaqa_custom_wilayas_v1";
+        const STATUS_LIST = ["جديد", "قيد التأكيد", "تم الشحن", "ملغى"];
+
+        function getStatuses() {
+          try {
+            return JSON.parse(localStorage.getItem(STATUS_KEY) || "{}") || {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function setStatus(orderId, status) {
+          const map = getStatuses();
+          map[String(orderId)] = status;
+          localStorage.setItem(STATUS_KEY, JSON.stringify(map));
+          renderOrdersEnhancements();
+        }
+
+        function loadSavedWilayas() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(DELIV_KEY) || "null");
+            if (Array.isArray(saved) && saved.length && typeof WILAYAS !== "undefined" && Array.isArray(WILAYAS)) {
+              for (let i = 0; i < saved.length; i++) {
+                if (Array.isArray(saved[i]) && saved[i].length >= 3) {
+                  WILAYAS[i] = saved[i];
+                }
+              }
+              if (typeof populateWilayas === "function") {
+                const sel = document.getElementById("custWilaya");
+                const cur = sel ? sel.value : "15";
+                populateWilayas();
+                if (sel && cur !== "") sel.value = cur;
+              }
+            }
+          } catch (_) {}
+        }
+
+        function saveWilayasFees() {
+          if (typeof WILAYAS === "undefined" || !Array.isArray(WILAYAS)) return;
+          localStorage.setItem(DELIV_KEY, JSON.stringify(WILAYAS));
+          if (typeof renderCartAndTotals === "function") renderCartAndTotals();
+          if (typeof toast === "function") toast("تم حفظ أسعار التوصيل بنجاح");
+        }
+
+        function getProductsSafe() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
+          if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+          return [];
+        }
+
+        function getOrdersSafe() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) return STATE.orders;
+          if (Array.isArray(window.ORDERS)) return window.ORDERS;
+          return [];
+        }
+
+        function ensureExtraPanes() {
+          const productsPane = document.getElementById("adminProductsPane");
+          if (!productsPane || !productsPane.parentElement) return null;
+          const parent = productsPane.parentElement;
+
+          let mktPane = document.getElementById("adminMarketingPane");
+          if (!mktPane) {
+            mktPane = document.createElement("div");
+            mktPane.id = "adminMarketingPane";
+            mktPane.style.display = "none";
+            mktPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="font-weight:700;margin-bottom:8px;">📣 مولّد منشورات التسويق السريع</div>
+                <label style="display:block;font-size:12px;margin-bottom:4px;color:#4b5563;">اختر القطعة</label>
+                <select class="select" id="mktProductSelect" style="margin-bottom:10px;"></select>
+                <textarea id="mktPostOutput" rows="7" style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;margin-bottom:10px;"></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" id="mktCopyBtn" style="flex:1;">📋 نسخ المنشور</button>
+                  <button type="button" class="cat-chip" id="mktRefreshBtn">🔄 تحديث النص</button>
+                </div>
+              </div>
+            `;
+            parent.appendChild(mktPane);
+          }
+
+          let delivPane = document.getElementById("adminDeliveryPane");
+          if (!delivPane) {
+            delivPane = document.createElement("div");
+            delivPane.id = "adminDeliveryPane";
+            delivPane.style.display = "none";
+            delivPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                  <div style="font-weight:700;">🚚 أسعار التوصيل (المكتب / المنزل)</div>
+                  <button type="button" class="btn-primary" id="saveDeliveryFeesBtn" style="padding:8px 14px;font-size:12px;">💾 حفظ الأسعار</button>
+                </div>
+                <input type="text" class="input" id="delivSearchInput" placeholder="ابحث باسم الولاية أو رقمها..." style="margin-bottom:10px;" />
+                <div id="delivFeesList" style="max-height:340px;overflow-y:auto;display:grid;gap:8px;"></div>
+              </div>
+            `;
+            parent.appendChild(delivPane);
+          }
+
+          return { mktPane, delivPane };
+        }
+
+        function switchAdminPane(target) {
+          const panes = ensureExtraPanes();
+          const ordersPane = document.getElementById("adminOrdersPane");
+          const productsPane = document.getElementById("adminProductsPane");
+          const mktPane = panes ? panes.mktPane : null;
+          const delivPane = panes ? panes.delivPane : null;
+
+          const btns = {
+            orders: document.getElementById("tabOrdersBtn"),
+            products: document.getElementById("tabProductsBtn"),
+            marketing: document.getElementById("tabMarketingBtn"),
+            delivery: document.getElementById("tabDeliveryBtn")
+          };
+
+          Object.keys(btns).forEach((k) => {
+            if (btns[k]) btns[k].classList.toggle("active", k === target);
+          });
+
+          if (ordersPane) ordersPane.style.display = target === "orders" ? "" : "none";
+          if (productsPane) productsPane.style.display = target === "products" ? "" : "none";
+          if (mktPane) mktPane.style.display = target === "marketing" ? "" : "none";
+          if (delivPane) delivPane.style.display = target === "delivery" ? "" : "none";
+
+          if (target === "orders") setTimeout(renderOrdersEnhancements, 40);
+          if (target === "products") setTimeout(renderProductsEnhancements, 40);
+          if (target === "marketing") setTimeout(renderMarketingPane, 40);
+          if (target === "delivery") setTimeout(renderDeliveryPane, 40);
+        }
+
+        function buildMarketingText(prod) {
+          if (!prod) return "";
+          const name = prod.name || prod.title || "قطعة مميزة";
+          const cat = prod.category || prod.cat || "";
+          const price = prod.salePrice || prod.discountPrice || prod.price || "";
+          const origPrice = prod.price || "";
+          const sizes = Array.isArray(prod.sizes) ? prod.sizes.join(" - ") : (prod.sizes || "");
+          const colors = Array.isArray(prod.colors) ? prod.colors.join(" - ") : (prod.colors || "");
+          const desc = prod.desc || prod.description || "";
+
+          const lines = [
+            "✨ " + name + (cat ? " (" + cat + ")" : ""),
+            origPrice && price && String(price) !== String(origPrice)
+              ? "💰 السعر: " + price + " دج (بدلاً من " + origPrice + " دج)"
+              : (price ? "💰 السعر: " + price + " دج" : ""),
+            sizes ? "📏 المقاسات المتوفرة: " + sizes : "",
+            colors ? "🎨 الألوان: " + colors : "",
+            desc ? "🧵 التفاصيل: " + desc : "",
+            "🚚 توصيل متوفر للمكتب والمنزل لجميع الولايات"
+          ].filter(Boolean);
+          return lines.join("\n");
+        }
+
+        function renderMarketingPane() {
+          const sel = document.getElementById("mktProductSelect");
+          const out = document.getElementById("mktPostOutput");
+          if (!sel || !out) return;
+          const prods = getProductsSafe();
+          if (!prods.length) {
+            sel.innerHTML = '<option value="">لا توجد قطع مضافة بعد</option>';
+            out.value = "";
+            return;
+          }
+          const prevVal = sel.value;
+          sel.innerHTML = prods
+            .map((pItem, idx) => `<option value="${idx}">${pItem.name || pItem.title || ("قطعة #" + (idx + 1))}</option>`)
+            .join("");
+          const idx = prevVal !== "" && prods[Number(prevVal)] ? Number(prevVal) : 0;
+          sel.value = String(idx);
+          out.value = buildMarketingText(prods[idx]);
+        }
+
+        function renderDeliveryPane() {
+          const listEl = document.getElementById("delivFeesList");
+          const searchEl = document.getElementById("delivSearchInput");
+          if (!listEl || typeof WILAYAS === "undefined" || !Array.isArray(WILAYAS)) return;
+          const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+
+          listEl.innerHTML = WILAYAS
+            .map((w, idx) => {
+              const name = String(w[0] || "");
+              if (q && !name.toLowerCase().includes(q)) return "";
+              const desk = Number(w[1] || 0);
+              const home = Number(w[2] || 0);
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;flex-wrap:wrap;">
+                  <div style="font-weight:700;font-size:13px;min-width:110px;">${name}</div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <label style="font-size:11px;color:#4b5563;">مكتب:</label>
+                    <input type="number" data-w-idx="${idx}" data-w-col="1" value="${desk}" style="width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;" />
+                    <label style="font-size:11px;color:#4b5563;">منزل:</label>
+                    <input type="number" data-w-idx="${idx}" data-w-col="2" value="${home}" style="width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;" />
+                  </div>
+                </div>
+              `;
+            })
+            .filter(Boolean)
+            .join("");
+        }
+
+        function renderProductsEnhancements() {
+          const pane = document.getElementById("adminProductsPane");
+          if (!pane) return;
+
+          // 1. أزرار سريعة للمقاسات والألوان + نسبة التخفيض + معاينة الصورة
+          const addBtn = document.getElementById("addProdBtn");
+          if (addBtn && !document.getElementById("anaqaQuickProdHelpers")) {
+            const helperBox = document.createElement("div");
+            helperBox.id = "anaqaQuickProdHelpers";
+            helperBox.style.cssText = "margin-bottom:10px;padding:10px;border:1px dashed #d1d5db;border-radius:12px;background:#fafafa;font-size:12px;";
+            helperBox.innerHTML = `
+              <div style="margin-bottom:6px;font-weight:700;">⚡ مقاسات سريعة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${["S", "M", "L", "XL", "XXL", "Standard"].map(sz => `<button type="button" class="cat-chip anaqa-sz-chip" data-sz="${sz}" style="padding:4px 10px;font-size:11px;">${sz}</button>`).join("")}
+              </div>
+              <div style="margin-bottom:6px;font-weight:700;">🎨 ألوان سريعة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${["أسود", "أبيض", "بيج", "وردي", "أزرق", "عنابي"].map(cl => `<button type="button" class="cat-chip anaqa-cl-chip" data-cl="${cl}" style="padding:4px 10px;font-size:11px;">${cl}</button>`).join("")}
+              </div>
+              <div id="anaqaDiscountBadge" style="font-weight:700;color:#9f1239;margin-bottom:6px;"></div>
+              <img id="anaqaImgPreview" alt="" style="display:none;max-width:110px;max-height:110px;border-radius:10px;object-fit:cover;border:1px solid #e5e7eb;" />
+            `;
+            addBtn.insertAdjacentElement("beforebegin", helperBox);
+          }
+
+          // تحديث نسبة التخفيض ومعاينة الصورة
+          const inputs = Array.from(pane.querySelectorAll("input"));
+          const priceInp = inputs.find((i) => (i.placeholder || "").includes("السعر (دج)"));
+          const saleInp = inputs.find((i) => (i.placeholder || "").includes("التخفيض"));
+          const imgInp = inputs.find((i) => (i.placeholder || "").includes("صورة"));
+          const discEl = document.getElementById("anaqaDiscountBadge");
+          const prevImg = document.getElementById("anaqaImgPreview");
+
+          if (discEl && priceInp && saleInp) {
+            const pVal = Number(priceInp.value || 0);
+            const sVal = Number(saleInp.value || 0);
+            if (pVal > 0 && sVal > 0 && sVal < pVal) {
+              const pct = Math.round(((pVal - sVal) / pVal) * 100);
+              discEl.textContent = `🏷️ نسبة التخفيض: -${pct}% (توفير ${pVal - sVal} دج)`;
+            } else {
+              discEl.textContent = "";
+            }
+          }
+
+          if (prevImg && imgInp) {
+            const src = (imgInp.value || "").trim();
+            if (src) {
+              prevImg.src = src;
+              prevImg.style.display = "block";
+            } else {
+              prevImg.style.display = "none";
+            }
+          }
+
+          // 2. إضافة زر تعديل سريع بجانب زر حذف لكل قطعة
+          const listWrap = document.getElementById("adminProductsList");
+          if (listWrap) {
+            listWrap.querySelectorAll("button").forEach((btn) => {
+              const txt = (btn.textContent || "").trim();
+              if (txt === "حذف" && btn.parentElement && !btn.parentElement.querySelector(".anaqa-edit-prod-btn")) {
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "cat-chip anaqa-edit-prod-btn";
+                editBtn.textContent = "✏️ تعديل";
+                editBtn.style.cssText = "padding:6px 10px;font-size:12px;";
+                btn.insertAdjacentElement("beforebegin", editBtn);
+              }
+            });
+          }
+        }
+
+        function renderOrdersEnhancements() {
+          const pane = document.getElementById("adminOrdersPane");
+          if (!pane) return;
+
+          const orders = getOrdersSafe();
+          const statuses = getStatuses();
+
+          let summaryBar = document.getElementById("anaqaOrdersSummaryBar");
+          if (!summaryBar) {
+            summaryBar = document.createElement("div");
+            summaryBar.id = "anaqaOrdersSummaryBar";
+            summaryBar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;";
+            pane.insertAdjacentElement("afterbegin", summaryBar);
+          }
+
+          const counts = { "جديد": 0, "قيد التأكيد": 0, "تم الشحن": 0, "ملغى": 0 };
+          orders.forEach((o, i) => {
+            const key = o && (o.id || o.orderId) ? String(o.id || o.orderId) : String(i);
+            const st = statuses[key] || "جديد";
+            if (counts[st] !== undefined) counts[st]++;
+          });
+
+          summaryBar.innerHTML = STATUS_LIST
+            .map((st) => `<span class="cat-chip" style="padding:4px 10px;font-size:11px;">${st}: <b>${counts[st] || 0}</b></span>`)
+            .join("");
+        }
+
+        document.addEventListener("click", (e) => {
+          const target = e.target;
+          if (!target) return;
+
+          if (target.closest("#tabOrdersBtn")) {
+            switchAdminPane("orders");
+            return;
+          }
+          if (target.closest("#tabProductsBtn")) {
+            switchAdminPane("products");
+            return;
+          }
+          if (target.closest("#tabMarketingBtn")) {
+            switchAdminPane("marketing");
+            return;
+          }
+          if (target.closest("#tabDeliveryBtn")) {
+            switchAdminPane("delivery");
+            return;
+          }
+
+          const szBtn = target.closest(".anaqa-sz-chip");
+          if (szBtn) {
+            const sz = szBtn.getAttribute("data-sz");
+            const pane = document.getElementById("adminProductsPane");
+            const szInp = pane && Array.from(pane.querySelectorAll("input")).find((i) => (i.placeholder || "").includes("المقاسات"));
+            if (szInp && sz) {
+              const parts = szInp.value.split(",").map((s) => s.trim()).filter(Boolean);
+              if (!parts.includes(sz)) parts.push(sz);
+              szInp.value = parts.join(", ");
+              szInp.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            return;
+          }
+
+          const clBtn = target.closest(".anaqa-cl-chip");
+          if (clBtn) {
+            const cl = clBtn.getAttribute("data-cl");
+            const pane = document.getElementById("adminProductsPane");
+            const clInp = pane && Array.from(pane.querySelectorAll("input")).find((i) => (i.placeholder || "").includes("الألوان"));
+            if (clInp && cl) {
+              const parts = clInp.value.split(",").map((s) => s.trim()).filter(Boolean);
+              if (!parts.includes(cl)) parts.push(cl);
+              clInp.value = parts.join(", ");
+              clInp.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            return;
+          }
+
+          const editBtn = target.closest(".anaqa-edit-prod-btn");
+          if (editBtn) {
+            const card = editBtn.closest("[data-id], .card, .item, li, div");
+            const prods = getProductsSafe();
+            const allEditBtns = Array.from(document.querySelectorAll(".anaqa-edit-prod-btn"));
+            const idx = allEditBtns.indexOf(editBtn);
+            const prod = prods[idx];
+            if (prod) {
+              const newPrice = prompt("تعديل السعر (دج):", prod.price || "");
+              if (newPrice !== null && newPrice.trim() !== "") {
+                prod.price = Number(newPrice) || prod.price;
+                if (typeof saveProducts === "function") saveProducts();
+                if (typeof renderProducts === "function") renderProducts();
+                if (typeof renderAdminProducts === "function") renderAdminProducts();
+                setTimeout(renderProductsEnhancements, 60);
+                if (typeof toast === "function") toast("تم تحديث سعر القطعة");
+              }
+            }
+            return;
+          }
+
+          if (target.closest("#mktCopyBtn")) {
+            const out = document.getElementById("mktPostOutput");
+            if (out && out.value) {
+              navigator.clipboard?.writeText(out.value).catch(() => {});
+              if (typeof toast === "function") toast("تم نسخ المنشور التسويقي");
+            }
+            return;
+          }
+
+          if (target.closest("#mktRefreshBtn")) {
+            renderMarketingPane();
+            return;
+          }
+
+          if (target.closest("#saveDeliveryFeesBtn")) {
+            saveWilayasFees();
+            return;
+          }
+
+          const btnTxt = (target.closest("button")?.textContent || "").trim();
+          if (btnTxt.includes("إدارة") || btnTxt.includes("حفظ القطعة")) {
+            setTimeout(() => {
+              ensureExtraPanes();
+              renderProductsEnhancements();
+              renderOrdersEnhancements();
+            }, 90);
+          }
+        }, true);
+
+        document.addEventListener("input", (e) => {
+          const t = e.target;
+          if (!t) return;
+          if (t.id === "delivSearchInput") {
+            renderDeliveryPane();
+          } else if (t.hasAttribute("data-w-idx") && t.hasAttribute("data-w-col")) {
+            const wIdx = Number(t.getAttribute("data-w-idx"));
+            const col = Number(t.getAttribute("data-w-col"));
+            if (typeof WILAYAS !== "undefined" && Array.isArray(WILAYAS[wIdx])) {
+              WILAYAS[wIdx][col] = Number(t.value || 0);
+            }
+          } else if (t.closest && t.closest("#adminProductsPane")) {
+            renderProductsEnhancements();
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "mktProductSelect") {
+            const prods = getProductsSafe();
+            const out = document.getElementById("mktPostOutput");
+            const prod = prods[Number(e.target.value || 0)];
+            if (out && prod) out.value = buildMarketingText(prod);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            loadSavedWilayas();
+            setTimeout(() => {
+              ensureExtraPanes();
+              renderProductsEnhancements();
+              renderOrdersEnhancements();
+            }, 150);
+          });
+        } else {
+          loadSavedWilayas();
+          setTimeout(() => {
+            ensureExtraPanes();
+            renderProductsEnhancements();
+            renderOrdersEnhancements();
+          }, 150);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-telegram-tab-patch">
+      (function () {
+        const TG_KEY = "anaqa_telegram_config_v1";
+
+        function getTgConfig() {
+          try {
+            return JSON.parse(localStorage.getItem(TG_KEY) || "{}") || {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function saveTgConfig(cfg) {
+          localStorage.setItem(TG_KEY, JSON.stringify(cfg));
+          window.ANAQA_TELEGRAM_CONFIG = cfg;
+        }
+
+        function ensureTelegramPane() {
+          const productsPane = document.getElementById("adminProductsPane");
+          if (!productsPane || !productsPane.parentElement) return null;
+          const parent = productsPane.parentElement;
+
+          let tgPane = document.getElementById("adminTelegramPane");
+          if (!tgPane) {
+            tgPane = document.createElement("div");
+            tgPane.id = "adminTelegramPane";
+            tgPane.style.display = "none";
+            const cfg = getTgConfig();
+            tgPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="font-weight:700;margin-bottom:8px;">📲 ربط إشعارات الطلبات عبر تليغرام</div>
+                <div style="font-size:12px;color:#4b5563;margin-bottom:10px;">أدخل Bot Token و Chat ID لاستقبال الطلبات الجديدة فور تأكيدها.</div>
+                <input type="text" class="input" id="tgBotTokenInput" placeholder="Bot Token (مثال: 123456:ABC-DEF...)" value="${String(cfg.token || "").replace(/"/g, "&quot;")}" style="margin-bottom:8px;" />
+                <input type="text" class="input" id="tgChatIdInput" placeholder="Chat ID (مثال: 987654321 أو @channel)" value="${String(cfg.chatId || "").replace(/"/g, "&quot;")}" style="margin-bottom:10px;" />
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" id="tgSaveBtn" style="flex:1;">💾 حفظ إعدادات تليغرام</button>
+                  <button type="button" class="cat-chip" id="tgTestBtn" style="padding:10px 14px;">📤 إرسال رسالة تجريبية</button>
+                </div>
+                <div id="tgStatusMsg" style="margin-top:8px;font-size:12px;color:#047857;"></div>
+              </div>
+            `;
+            parent.appendChild(tgPane);
+          }
+          return tgPane;
+        }
+
+        function showAdminTab(name) {
+          const tgPane = ensureTelegramPane();
+          const ordersPane = document.getElementById("adminOrdersPane");
+          const productsPane = document.getElementById("adminProductsPane");
+          const mktPane = document.getElementById("adminMarketingPane");
+          const delivPane = document.getElementById("adminDeliveryPane");
+
+          const map = {
+            orders: ["tabOrdersBtn", ordersPane],
+            products: ["tabProductsBtn", productsPane],
+            marketing: ["tabMarketingBtn", mktPane],
+            delivery: ["tabDeliveryBtn", delivPane],
+            telegram: ["tabTelegramBtn", tgPane]
+          };
+
+          Object.keys(map).forEach((k) => {
+            const [btnId, paneEl] = map[k];
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.toggle("active", k === name);
+            if (paneEl) paneEl.style.display = k === name ? "" : "none";
+          });
+        }
+
+        async function sendTelegramMessage(textMsg) {
+          const token = (document.getElementById("tgBotTokenInput")?.value || getTgConfig().token || "").trim();
+          const chatId = (document.getElementById("tgChatIdInput")?.value || getTgConfig().chatId || "").trim();
+          const statusEl = document.getElementById("tgStatusMsg");
+
+          if (!token || !chatId) {
+            if (statusEl) statusEl.textContent = "يرجى إدخال Bot Token و Chat ID أولاً.";
+            if (typeof toast === "function") toast("أدخل Bot Token و Chat ID أولاً");
+            return;
+          }
+
+          try {
+            const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, text: textMsg })
+            });
+            if (res.ok) {
+              if (statusEl) statusEl.textContent = "✅ تم إرسال الرسالة التجريبية بنجاح إلى تليغرام.";
+              if (typeof toast === "function") toast("تم إرسال رسالة تليغرام التجريبية");
+            } else {
+              if (statusEl) statusEl.textContent = "⚠️ تعذر الإرسال، تحقق من صحة Token و Chat ID.";
+              if (typeof toast === "function") toast("تعذر إرسال رسالة تليغرام");
+            }
+          } catch (_) {
+            if (statusEl) statusEl.textContent = "⚠️ خطأ في الاتصال بواجهة تليغرام.";
+            if (typeof toast === "function") toast("خطأ في الاتصال بتليغرام");
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          const t = e.target;
+          if (!t) return;
+
+          if (t.closest("#tabTelegramBtn")) {
+            showAdminTab("telegram");
+            return;
+          }
+          if (t.closest("#tabOrdersBtn")) {
+            showAdminTab("orders");
+            return;
+          }
+          if (t.closest("#tabProductsBtn")) {
+            showAdminTab("products");
+            return;
+          }
+          if (t.closest("#tabMarketingBtn")) {
+            showAdminTab("marketing");
+            return;
+          }
+          if (t.closest("#tabDeliveryBtn")) {
+            showAdminTab("delivery");
+            return;
+          }
+
+          if (t.closest("#tgSaveBtn")) {
+            const token = (document.getElementById("tgBotTokenInput")?.value || "").trim();
+            const chatId = (document.getElementById("tgChatIdInput")?.value || "").trim();
+            saveTgConfig({ token, chatId });
+            const statusEl = document.getElementById("tgStatusMsg");
+            if (statusEl) statusEl.textContent = "💾 تم حفظ إعدادات تليغرام محلياً.";
+            if (typeof toast === "function") toast("تم حفظ إعدادات تليغرام");
+            return;
+          }
+
+          if (t.closest("#tgTestBtn")) {
+            sendTelegramMessage("🔔 رسالة تجريبية من متجر أناقة للألبسة - الاتصال بتليغرام يعمل بنجاح.");
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            window.ANAQA_TELEGRAM_CONFIG = getTgConfig();
+            setTimeout(ensureTelegramPane, 150);
+          });
+        } else {
+          window.ANAQA_TELEGRAM_CONFIG = getTgConfig();
+          setTimeout(ensureTelegramPane, 150);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-telegram-after-products-guard">
+      (function () {
+        function placeTelegramAfterProducts() {
+          const bar = document.getElementById("anaqaAdminTabsBar");
+          const prodBtn = document.getElementById("tabProductsBtn");
+          const tgBtn = document.getElementById("tabTelegramBtn");
+          if (!bar || !prodBtn || !tgBtn) return;
+
+          bar.style.flexWrap = "nowrap";
+          bar.style.overflowX = "auto";
+          bar.style.webkitOverflowScrolling = "touch";
+          bar.style.gap = "6px";
+
+          if (prodBtn.nextElementSibling !== tgBtn) {
+            prodBtn.insertAdjacentElement("afterend", tgBtn);
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("الإدارة") || txt.includes("إدارة") || txt.includes("تليغرام")) {
+            setTimeout(placeTelegramAfterProducts, 50);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(placeTelegramAfterProducts, 100));
+        } else {
+          setTimeout(placeTelegramAfterProducts, 100);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-order-telegram-hook">
+      (function () {
+        const TG_KEY = "anaqa_telegram_config_v1";
+
+        function readConfig() {
+          try {
+            const raw = localStorage.getItem(TG_KEY);
+            if (raw) {
+              const cfg = JSON.parse(raw);
+              if (cfg && cfg.token && cfg.chatId) {
+                return {
+                  token: String(cfg.token).trim(),
+                  chatId: String(cfg.chatId).trim()
+                };
+              }
+            }
+          } catch (_) {}
+
+          const tokEl = document.getElementById("tgBotTokenInput");
+          const chatEl = document.getElementById("tgChatIdInput");
+          if (tokEl && chatEl && tokEl.value.trim() && chatEl.value.trim()) {
+            return {
+              token: tokEl.value.trim(),
+              chatId: chatEl.value.trim()
+            };
+          }
+          return null;
+        }
+
+        function buildMessage(ord) {
+          if (!ord || typeof ord !== "object") return "";
+          const itemsArr = Array.isArray(ord.items) ? ord.items : [];
+          const itemsText = itemsArr.length
+            ? itemsArr.map((it) => {
+                const name = it.name || it.title || "قطعة";
+                const qty = it.qty || it.quantity || 1;
+                const size = it.size ? ` [${it.size}]` : "";
+                const color = it.color ? ` - ${it.color}` : "";
+                const price = it.price !== undefined ? ` - ${it.price} دج` : "";
+                return `• ${name}${size}${color} (${qty})${price}`;
+              }).join("\n")
+            : "• بدون تفاصيل منتجات";
+
+          const delivLabel = ord.deliveryType === "office" || ord.deliveryType === "مكتب"
+            ? `مكتب / نقطة استلام (${ord.deliveryFee ?? 0} دج)`
+            : ord.deliveryType === "home" || ord.deliveryType === "منزل"
+              ? `للمنزل (${ord.deliveryFee ?? 0} دج)`
+              : `${ord.deliveryType || "توصيل"} (${ord.deliveryFee ?? 0} دج)`;
+
+          return [
+            "🛍️ طلب جديد — أناقة للألبسة",
+            ord.code ? `🧾 رقم الطلب: ${ord.code}` : "",
+            "📌 الحالة: جديد",
+            `👤 الاسم: ${ord.customer || "زبون"}`,
+            `📞 الهاتف: ${ord.phone || ""}`,
+            `📍 الموقع: ${ord.wilaya || ""} / ${ord.commune || ""}`,
+            `🏠 العنوان: ${ord.address || ""}`,
+            `🚚 التوصيل: ${delivLabel}`,
+            "📦 المنتجات:",
+            itemsText,
+            `💰 المجموع الكلي: ${ord.grandTotal ?? ord.itemsTotal ?? 0} دج`
+          ].filter(Boolean).join("\n");
+        }
+
+        window.sendAnaqaOrderTelegram = async function (ord) {
+          const cfg = readConfig();
+          const statusEl = document.getElementById("tgStatusMsg");
+          if (!cfg || !cfg.token || !cfg.chatId) {
+            if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على Bot Token أو Chat ID محفوظ.";
+            if (typeof toast === "function") toast("⚠️ احفظ إعدادات تليغرام أولاً");
+            return false;
+          }
+
+          const textMsg = buildMessage(ord);
+          if (!textMsg) return false;
+
+          try {
+            const url = `https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: cfg.chatId,
+                text: textMsg
+              })
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && (!data || data.ok !== false)) {
+              if (statusEl) statusEl.textContent = "✅ تم إرسال الطلبية الجديدة إلى تليغرام بنجاح.";
+              if (typeof toast === "function") toast("تم إرسال الطلبية إلى تليغرام ✅");
+              return true;
+            } else {
+              const errMsg = data && data.description ? ` (${data.description})` : "";
+              if (statusEl) statusEl.textContent = `⚠️ خطأ من تليغرام${errMsg}`;
+              if (typeof toast === "function") toast(`⚠️ تليغرام: ${data?.description || res.status}`);
+              return false;
+            }
+          } catch (err) {
+            if (statusEl) statusEl.textContent = `⚠️ تعذر الاتصال بتليغرام: ${err && err.message ? err.message : "خطأ شبكة"}`;
+            if (typeof toast === "function") toast("⚠️ تعذر الاتصال بتليغرام");
+            return false;
+          }
+        };
+      })();
+    </script>
+
+
+    <script id="anaqa-admin-btn-visibility">
+      (function () {
+        function hideAdminInCustomerView() {
+          const isAdminPage = (window.location.pathname || "").toLowerCase().includes("admin.html") || true;
+          const btn = document.getElementById("openAdminBtn");
+          const modal = document.getElementById("adminModal");
+
+          if (!isAdminPage) {
+            if (btn) btn.style.display = "none";
+            if (modal) modal.classList.remove("open");
+          } else {
+            if (btn) btn.style.display = "";
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            hideAdminInCustomerView();
+            setTimeout(hideAdminInCustomerView, 200);
+          });
+        } else {
+          hideAdminInCustomerView();
+          setTimeout(hideAdminInCustomerView, 200);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-admin-page-boot">
+      (function () {
+        window.__ANAQA_ADMIN_PAGE__ = true;
+        function openAdminAutomatically() {
+          const btn = document.getElementById("openAdminBtn");
+          const modal = document.getElementById("adminModal");
+          if (btn) {
+            btn.style.display = "";
+            btn.click();
+          } else if (modal) {
+            modal.classList.add("open");
+          }
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(openAdminAutomatically, 180));
+        } else {
+          setTimeout(openAdminAutomatically, 180);
+        }
+      })();
+    </script>
+
+</body>
+</html>
