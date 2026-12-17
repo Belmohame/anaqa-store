@@ -1183,8 +1183,12 @@
       };
 
       STATE.orders.unshift(order);
+      const __anaqaOrderCopy = { ...order, items: [...order.items] };
       STATE.cart = [];
       saveAll();
+      if (typeof window.sendAnaqaOrderTelegram === "function") {
+        window.sendAnaqaOrderTelegram(__anaqaOrderCopy);
+      }
       updateCartBar();
       document.getElementById("cartModal").classList.remove("open");
       toast("تم تسجيل طلبك بنجاح في أناقة للألبسة ✅");
@@ -3808,255 +3812,104 @@
     <script id="anaqa-order-telegram-hook">
       (function () {
         const TG_KEY = "anaqa_telegram_config_v1";
-        const SENT_KEY = "anaqa_tg_dispatched_ids_v1";
-        let knownOrderIds = new Set();
-        let watchedOrdersArray = null;
 
-        function getTgConfig() {
+        function readConfig() {
           try {
             const raw = localStorage.getItem(TG_KEY);
             if (raw) {
               const cfg = JSON.parse(raw);
               if (cfg && cfg.token && cfg.chatId) {
-                return { token: String(cfg.token).trim(), chatId: String(cfg.chatId).trim() };
+                return {
+                  token: String(cfg.token).trim(),
+                  chatId: String(cfg.chatId).trim()
+                };
               }
             }
           } catch (_) {}
-          const tInp = document.getElementById("tgBotTokenInput");
-          const cInp = document.getElementById("tgChatIdInput");
-          if (tInp && cInp && tInp.value.trim() && cInp.value.trim()) {
-            return { token: tInp.value.trim(), chatId: cInp.value.trim() };
+
+          const tokEl = document.getElementById("tgBotTokenInput");
+          const chatEl = document.getElementById("tgChatIdInput");
+          if (tokEl && chatEl && tokEl.value.trim() && chatEl.value.trim()) {
+            return {
+              token: tokEl.value.trim(),
+              chatId: chatEl.value.trim()
+            };
           }
           return null;
         }
 
-        function getSentIds() {
-          try {
-            return new Set(JSON.parse(localStorage.getItem(SENT_KEY) || "[]"));
-          } catch (_) {
-            return new Set();
-          }
-        }
-
-        function markSentId(id) {
-          if (!id) return;
-          try {
-            const arr = Array.from(getSentIds());
-            if (!arr.includes(String(id))) {
-              arr.push(String(id));
-              if (arr.length > 300) arr.shift();
-              localStorage.setItem(SENT_KEY, JSON.stringify(arr));
-            }
-          } catch (_) {}
-        }
-
-        function getOrderUniqueKey(ord) {
+        function buildMessage(ord) {
           if (!ord || typeof ord !== "object") return "";
-          if (ord.id) return String(ord.id);
-          const phone = ord.phone || ord.customerPhone || "";
-          const name = ord.customerName || ord.name || "";
-          const total = ord.total || ord.totalPrice || "";
-          const created = ord.createdAt || ord.date || "";
-          return `${name}|${phone}|${total}|${created}`;
-        }
+          const itemsArr = Array.isArray(ord.items) ? ord.items : [];
+          const itemsText = itemsArr.length
+            ? itemsArr.map((it) => {
+                const name = it.name || it.title || "قطعة";
+                const qty = it.qty || it.quantity || 1;
+                const size = it.size ? ` [${it.size}]` : "";
+                const color = it.color ? ` - ${it.color}` : "";
+                const price = it.price !== undefined ? ` - ${it.price} دج` : "";
+                return `• ${name}${size}${color} (${qty})${price}`;
+              }).join("
+")
+            : "• بدون تفاصيل منتجات";
 
-        function formatAnaqaOrderMessage(ord) {
-          const id = ord.id || ord.orderId || "";
-          const status = ord.status || "جديد";
-          const customer = ord.customerName || ord.name || (document.getElementById("custName")?.value || "").trim() || "زبون";
-          const phone = ord.phone || ord.customerPhone || (document.getElementById("custPhone")?.value || "").trim() || "";
-          const wilaya = ord.wilaya || "";
-          const commune = ord.commune || "";
-          const address = ord.address || "";
-          const deliveryType = ord.deliveryType || ord.deliveryMethod || "";
-          const deliveryFee = ord.deliveryFee ?? ord.shippingFee ?? "";
-          const total = ord.total ?? ord.totalPrice ?? "";
-
-          const locationParts = [wilaya, commune].filter(Boolean);
-          const locationLine = locationParts.join(" / ");
-
-          const deliveryLine = deliveryType
-            ? (deliveryFee !== "" && deliveryFee !== undefined ? `${deliveryType} (${deliveryFee} دج)` : deliveryType)
-            : (deliveryFee !== "" && deliveryFee !== undefined ? `${deliveryFee} دج` : "");
-
-          let itemLines = [];
-          if (Array.isArray(ord.items) && ord.items.length) {
-            itemLines = ord.items.map((it) => {
-              if (typeof it === "string") return `• ${it}`;
-              const title = it.name || it.title || "قطعة";
-              const qty = it.qty || it.quantity || 1;
-              const size = it.size ? ` [${it.size}]` : "";
-              const color = it.color ? ` - ${it.color}` : "";
-              const price = it.price ? ` - ${it.price} دج` : "";
-              return `• ${title}${size}${color} (${qty})${price}`;
-            });
-          } else if (typeof ord.itemsText === "string" && ord.itemsText.trim()) {
-            itemLines = ord.itemsText.trim().split("
-").map((l) => l.trim().startsWith("•") ? l.trim() : `• ${l.trim()}`);
-          }
+          const delivLabel = ord.deliveryType === "office" || ord.deliveryType === "مكتب"
+            ? `مكتب / نقطة استلام (${ord.deliveryFee ?? 0} دج)`
+            : ord.deliveryType === "home" || ord.deliveryType === "منزل"
+              ? `للمنزل (${ord.deliveryFee ?? 0} دج)`
+              : `${ord.deliveryType || "توصيل"} (${ord.deliveryFee ?? 0} دج)`;
 
           return [
             "🛍️ طلب جديد — أناقة للألبسة",
-            id ? `🧾 رقم الطلب: ${id}` : "",
-            `📌 الحالة: ${status}`,
-            `👤 الاسم: ${customer}`,
-            phone ? `📞 الهاتف: ${phone}` : "",
-            locationLine ? `📍 الموقع: ${locationLine}` : "",
-            address ? `🏠 العنوان: ${address}` : "",
-            deliveryLine ? `🚚 التوصيل: ${deliveryLine}` : "",
-            itemLines.length ? "📦 المنتجات:
-" + itemLines.join("
-") : "",
-            total !== "" && total !== undefined ? `💰 المجموع الكلي: ${total} دج` : ""
+            ord.code ? `🧾 رقم الطلب: ${ord.code}` : "",
+            "📌 الحالة: جديد",
+            `👤 الاسم: ${ord.customer || "زبون"}`,
+            `📞 الهاتف: ${ord.phone || ""}`,
+            `📍 الموقع: ${ord.wilaya || ""} / ${ord.commune || ""}`,
+            `🏠 العنوان: ${ord.address || ""}`,
+            `🚚 التوصيل: ${delivLabel}`,
+            "📦 المنتجات:",
+            itemsText,
+            `💰 المجموع الكلي: ${ord.grandTotal ?? ord.itemsTotal ?? 0} دج`
           ].filter(Boolean).join("
 ");
         }
 
-        async function sendOrderNotification(ord, forceResend) {
-          const cfg = getTgConfig();
-          const statusBox = document.getElementById("tgStatusMsg");
+        window.sendAnaqaOrderTelegram = async function (ord) {
+          const cfg = readConfig();
+          const statusEl = document.getElementById("tgStatusMsg");
           if (!cfg || !cfg.token || !cfg.chatId) {
-            if (statusBox) statusBox.textContent = "⚠️ يرجى حفظ Bot Token و Chat ID في تبويب تليغرام.";
+            if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على Bot Token أو Chat ID محفوظ.";
             return false;
           }
 
-          const key = getOrderUniqueKey(ord);
-          const sentIds = getSentIds();
-          if (!forceResend && key && sentIds.has(key)) {
-            return true;
-          }
-
-          const message = formatAnaqaOrderMessage(ord);
-          if (!message.trim()) return false;
+          const textMsg = buildMessage(ord);
+          if (!textMsg) return false;
 
           try {
-            const url = `https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`;
-            const res = await fetch(url, {
+            const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              keepalive: true,
               body: JSON.stringify({
                 chat_id: cfg.chatId,
-                text: message
+                text: textMsg
               })
             });
-            const data = await res.json().catch(() => null);
-            if (res.ok && (!data || data.ok !== false)) {
-              markSentId(key);
-              if (statusBox) statusBox.textContent = "✅ تم إرسال تفاصيل الطلبية الجديدة إلى تليغرام.";
+            const data = await resp.json().catch(() => null);
+            if (resp.ok && (!data || data.ok !== false)) {
+              if (statusEl) statusEl.textContent = "✅ تم إرسال الطلبية الجديدة إلى تليغرام بنجاح.";
               return true;
             } else {
-              const desc = data && data.description ? ` (${data.description})` : "";
-              if (statusBox) statusBox.textContent = `⚠️ تعذر إرسال الطلبية إلى تليغرام${desc}`;
+              const errMsg = data && data.description ? ` (${data.description})` : "";
+              if (statusEl) statusEl.textContent = `⚠️ خطأ من تليغرام عند إرسال الطلبية${errMsg}`;
               return false;
             }
           } catch (_) {
-            if (statusBox) statusBox.textContent = "⚠️ فشل الاتصال بواجهة تليغرام أثناء إرسال الطلبية.";
+            if (statusEl) statusEl.textContent = "⚠️ تعذر الاتصال بواجهة تليغرام لإرسال الطلبية.";
             return false;
           }
-        }
-
-        function wrapOrdersArray(arr) {
-          if (!Array.isArray(arr) || arr === watchedOrdersArray) return;
-          watchedOrdersArray = arr;
-          arr.forEach((o) => {
-            const k = getOrderUniqueKey(o);
-            if (k) knownOrderIds.add(k);
-          });
-
-          const origUnshift = arr.unshift.bind(arr);
-          const origPush = arr.push.bind(arr);
-
-          arr.unshift = function (...items) {
-            const res = origUnshift(...items);
-            items.forEach((item) => {
-              const k = getOrderUniqueKey(item);
-              if (!knownOrderIds.has(k)) {
-                if (k) knownOrderIds.add(k);
-                sendOrderNotification(item, false);
-              }
-            });
-            return res;
-          };
-
-          arr.push = function (...items) {
-            const res = origPush(...items);
-            items.forEach((item) => {
-              const k = getOrderUniqueKey(item);
-              if (!knownOrderIds.has(k)) {
-                if (k) knownOrderIds.add(k);
-                sendOrderNotification(item, false);
-              }
-            });
-            return res;
-          };
-        }
-
-        function attachOrderTelegramButtons() {
-          const ordersPane = document.getElementById("adminOrdersPane");
-          if (!ordersPane || typeof STATE === "undefined" || !Array.isArray(STATE.orders)) return;
-          const printBtns = Array.from(ordersPane.querySelectorAll("button")).filter((b) =>
-            (b.textContent || "").includes("طباعة الفاتورة")
-          );
-          printBtns.forEach((pBtn, idx) => {
-            if (pBtn.parentElement && !pBtn.parentElement.querySelector(".anaqa-tg-send-btn")) {
-              const sendBtn = document.createElement("button");
-              sendBtn.type = "button";
-              sendBtn.className = "cat-chip anaqa-tg-send-btn";
-              sendBtn.textContent = "📲 إرسال لتليغرام";
-              sendBtn.style.cssText = "padding:8px 12px;font-size:12px;";
-              sendBtn.setAttribute("data-ord-index", String(idx));
-              pBtn.insertAdjacentElement("afterend", sendBtn);
-            }
-          });
-        }
-
-        document.addEventListener("click", (e) => {
-          const btn = e.target && e.target.closest("button");
-          if (!btn) return;
-
-          if (btn.closest(".anaqa-tg-send-btn")) {
-            const idx = Number(btn.getAttribute("data-ord-index") || 0);
-            if (typeof STATE !== "undefined" && Array.isArray(STATE.orders) && STATE.orders[idx]) {
-              sendOrderNotification(STATE.orders[idx], true);
-            }
-            return;
-          }
-
-          const txt = (btn.textContent || "").trim();
-          if (txt.includes("تأكيد الطلب") || btn.id === "submitOrderBtn") {
-            setTimeout(() => {
-              if (typeof STATE !== "undefined" && Array.isArray(STATE.orders) && STATE.orders.length) {
-                const newest = STATE.orders[0];
-                const k = getOrderUniqueKey(newest);
-                if (!getSentIds().has(k)) {
-                  sendOrderNotification(newest, false);
-                }
-              }
-              attachOrderTelegramButtons();
-            }, 200);
-          } else if (txt.includes("الطلبات") || txt.includes("الإدارة")) {
-            setTimeout(attachOrderTelegramButtons, 120);
-          }
-        }, true);
-
-        const watcherInterval = setInterval(() => {
-          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) {
-            wrapOrdersArray(STATE.orders);
-            attachOrderTelegramButtons();
-          }
-        }, 400);
-
-        setTimeout(() => clearInterval(watcherInterval), 120000);
-
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", () => {
-            if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) wrapOrdersArray(STATE.orders);
-            setTimeout(attachOrderTelegramButtons, 200);
-          });
-        } else {
-          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) wrapOrdersArray(STATE.orders);
-          setTimeout(attachOrderTelegramButtons, 200);
-        }
+        };
       })();
     </script>
 
