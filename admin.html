@@ -1220,12 +1220,15 @@
       const discount = Number(document.getElementById("newDiscount").value || 0);
       const sizes = document.getElementById("newSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       const colors = document.getElementById("newColors").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
-      const pickedSrc = (window.__anaqaPickedImg || "").trim();
+      const pickedList = Array.isArray(window.__anaqaPickedImgs) ? [...window.__anaqaPickedImgs] : [];
+      const pickedSrc = (pickedList[0] || window.__anaqaPickedImg || "").trim();
       const prevEl = document.getElementById("newImgPreview");
       const prevSrc = (prevEl && prevEl.getAttribute("src")) ? prevEl.getAttribute("src").trim() : "";
       const rawImgVal = document.getElementById("newImg").value.trim();
       const validDirectUrl = (rawImgVal.startsWith("http://") || rawImgVal.startsWith("https://") || rawImgVal.startsWith("data:image/")) ? rawImgVal : "";
-      const img = pickedSrc || ((prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : "") || validDirectUrl || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80";
+      const fallbackImg = "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80";
+      const img = pickedSrc || ((prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : "") || validDirectUrl || fallbackImg;
+      const galleryImages = Array.from(new Set([...pickedList, img].filter(Boolean)));
       const desc = document.getElementById("newDesc").value.trim();
 
       if (!name || price <= 0) return toast("أدخل اسم القطعة والسعر");
@@ -1240,8 +1243,10 @@
         colors: colors.length ? colors : ["أسود", "أبيض"],
         badge: "جديد",
         img,
+        images: galleryImages,
         desc
       });
+      window.__anaqaPickedImgs = [];
 
       saveAll();
       renderProducts();
@@ -1267,22 +1272,61 @@
         const prevImg = document.getElementById("newImgPreview");
         if (!fileInp || !urlInp) return;
 
+        fileInp.setAttribute("multiple", "multiple");
+        window.__anaqaPickedImgs = window.__anaqaPickedImgs || [];
         window.__anaqaPickedImg = "";
+
+        function renderMultiThumbs() {
+          if (!prevWrap) return;
+          let strip = document.getElementById("anaqaPickedThumbsRow");
+          if (!strip) {
+            strip = document.createElement("div");
+            strip.id = "anaqaPickedThumbsRow";
+            strip.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:100%;";
+            prevWrap.appendChild(strip);
+          }
+          strip.innerHTML = "";
+          const list = Array.isArray(window.__anaqaPickedImgs) ? window.__anaqaPickedImgs : [];
+          list.forEach((src, i) => {
+            const item = document.createElement("div");
+            item.style.cssText = "position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;border:1px solid #d4d4d8;";
+            const im = document.createElement("img");
+            im.src = src;
+            im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+            const rm = document.createElement("button");
+            rm.type = "button";
+            rm.textContent = "×";
+            rm.style.cssText = "position:absolute;top:2px;right:2px;width:16px;height:16px;border:none;border-radius:50%;background:rgba(159,18,57,0.9);color:#fff;font-size:11px;line-height:1;padding:0;cursor:pointer;";
+            rm.addEventListener("click", () => {
+              window.__anaqaPickedImgs.splice(i, 1);
+              window.__anaqaPickedImg = window.__anaqaPickedImgs[0] || "";
+              showPreview(window.__anaqaPickedImg);
+            });
+            item.appendChild(im);
+            item.appendChild(rm);
+            strip.appendChild(item);
+          });
+        }
 
         function showPreview(src) {
           if (!prevWrap || !prevImg) return;
-          if (src) {
-            prevImg.src = src;
+          const list = Array.isArray(window.__anaqaPickedImgs) ? window.__anaqaPickedImgs : [];
+          const activeSrc = src || list[0] || "";
+          if (activeSrc) {
+            prevImg.src = activeSrc;
             prevWrap.style.display = "flex";
           } else {
             prevImg.removeAttribute("src");
-            prevWrap.style.display = "none";
+            prevWrap.style.display = list.length ? "flex" : "none";
           }
+          renderMultiThumbs();
         }
 
         urlInp.addEventListener("input", () => {
           const v = urlInp.value.trim();
-          if (!v.startsWith("data:image/")) window.__anaqaPickedImg = "";
+          if (!v.startsWith("data:image/")) {
+            window.__anaqaPickedImg = "";
+          }
           if (v && (v.startsWith("http://") || v.startsWith("https://") || v.startsWith("data:image/"))) {
             showPreview(v);
           } else {
@@ -1290,35 +1334,49 @@
           }
         });
 
-        fileInp.addEventListener("change", () => {
-          const f = fileInp.files && fileInp.files[0];
-          if (!f) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              const maxSide = 720;
-              let w = img.width, h = img.height;
-              if (w > h && w > maxSide) {
-                h = Math.round((h * maxSide) / w);
-                w = maxSide;
-              } else if (h > maxSide) {
-                w = Math.round((w * maxSide) / h);
-                h = maxSide;
-              }
-              const canvas = document.createElement("canvas");
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, w, h);
-              const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-              window.__anaqaPickedImg = dataUrl;
-              urlInp.value = "صورة من الهاتف (" + f.name + ")";
-              showPreview(dataUrl);
+        function compressOneFile(f) {
+          return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const maxSide = 720;
+                let w = img.width, h = img.height;
+                if (w > h && w > maxSide) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else if (h > maxSide) {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.72));
+              };
+              img.onerror = () => resolve("");
+              img.src = reader.result;
             };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(f);
+            reader.onerror = () => resolve("");
+            reader.readAsDataURL(f);
+          });
+        }
+
+        fileInp.addEventListener("change", async () => {
+          const files = Array.from((fileInp.files) || []);
+          if (!files.length) return;
+          if (!Array.isArray(window.__anaqaPickedImgs)) window.__anaqaPickedImgs = [];
+          for (const f of files) {
+            const dataUrl = await compressOneFile(f);
+            if (dataUrl && !window.__anaqaPickedImgs.includes(dataUrl)) {
+              window.__anaqaPickedImgs.push(dataUrl);
+            }
+          }
+          window.__anaqaPickedImg = window.__anaqaPickedImgs[0] || "";
+          urlInp.value = `صور من الهاتف (${window.__anaqaPickedImgs.length})`;
+          showPreview(window.__anaqaPickedImg);
         });
       })();
     </script>
