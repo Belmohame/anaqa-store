@@ -596,9 +596,11 @@
         <button type="button" class="close-btn" data-close="adminModal">✕</button>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;" id="anaqaAdminTabsBar">
         <button type="button" class="cat-chip active" id="tabOrdersBtn">📋 الطلبات (<span id="ordersCountBadge">0</span>)</button>
         <button type="button" class="cat-chip" id="tabProductsBtn">👗 إدارة الألبسة</button>
+        <button type="button" class="cat-chip" id="tabMarketingBtn">📣 التسويق</button>
+        <button type="button" class="cat-chip" id="tabDeliveryBtn">🚚 التوصيل</button>
       </div>
 
       <div id="adminOrdersPane"></div>
@@ -3162,6 +3164,453 @@
           document.addEventListener("DOMContentLoaded", () => setTimeout(purgeAutoDropdownsAndKeepManual, 120));
         } else {
           setTimeout(purgeAutoDropdownsAndKeepManual, 120);
+        }
+      })();
+    </script>
+
+
+    <script id="anaqa-admin-suite-v1">
+      (function () {
+        const STATUS_KEY = "anaqa_order_statuses_v1";
+        const DELIV_KEY = "anaqa_custom_wilayas_v1";
+        const STATUS_LIST = ["جديد", "قيد التأكيد", "تم الشحن", "ملغى"];
+
+        function getStatuses() {
+          try {
+            return JSON.parse(localStorage.getItem(STATUS_KEY) || "{}") || {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function setStatus(orderId, status) {
+          const map = getStatuses();
+          map[String(orderId)] = status;
+          localStorage.setItem(STATUS_KEY, JSON.stringify(map));
+          renderOrdersEnhancements();
+        }
+
+        function loadSavedWilayas() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(DELIV_KEY) || "null");
+            if (Array.isArray(saved) && saved.length && typeof WILAYAS !== "undefined" && Array.isArray(WILAYAS)) {
+              for (let i = 0; i < saved.length; i++) {
+                if (Array.isArray(saved[i]) && saved[i].length >= 3) {
+                  WILAYAS[i] = saved[i];
+                }
+              }
+              if (typeof populateWilayas === "function") {
+                const sel = document.getElementById("custWilaya");
+                const cur = sel ? sel.value : "15";
+                populateWilayas();
+                if (sel && cur !== "") sel.value = cur;
+              }
+            }
+          } catch (_) {}
+        }
+
+        function saveWilayasFees() {
+          if (typeof WILAYAS === "undefined" || !Array.isArray(WILAYAS)) return;
+          localStorage.setItem(DELIV_KEY, JSON.stringify(WILAYAS));
+          if (typeof renderCartAndTotals === "function") renderCartAndTotals();
+          if (typeof toast === "function") toast("تم حفظ أسعار التوصيل بنجاح");
+        }
+
+        function getProductsSafe() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
+          if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+          return [];
+        }
+
+        function getOrdersSafe() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) return STATE.orders;
+          if (Array.isArray(window.ORDERS)) return window.ORDERS;
+          return [];
+        }
+
+        function ensureExtraPanes() {
+          const productsPane = document.getElementById("adminProductsPane");
+          if (!productsPane || !productsPane.parentElement) return null;
+          const parent = productsPane.parentElement;
+
+          let mktPane = document.getElementById("adminMarketingPane");
+          if (!mktPane) {
+            mktPane = document.createElement("div");
+            mktPane.id = "adminMarketingPane";
+            mktPane.style.display = "none";
+            mktPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="font-weight:700;margin-bottom:8px;">📣 مولّد منشورات التسويق السريع</div>
+                <label style="display:block;font-size:12px;margin-bottom:4px;color:#4b5563;">اختر القطعة</label>
+                <select class="select" id="mktProductSelect" style="margin-bottom:10px;"></select>
+                <textarea id="mktPostOutput" rows="7" style="width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;margin-bottom:10px;"></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" id="mktCopyBtn" style="flex:1;">📋 نسخ المنشور</button>
+                  <button type="button" class="cat-chip" id="mktRefreshBtn">🔄 تحديث النص</button>
+                </div>
+              </div>
+            `;
+            parent.appendChild(mktPane);
+          }
+
+          let delivPane = document.getElementById("adminDeliveryPane");
+          if (!delivPane) {
+            delivPane = document.createElement("div");
+            delivPane.id = "adminDeliveryPane";
+            delivPane.style.display = "none";
+            delivPane.innerHTML = `
+              <div class="card" style="padding:12px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                  <div style="font-weight:700;">🚚 أسعار التوصيل (المكتب / المنزل)</div>
+                  <button type="button" class="btn-primary" id="saveDeliveryFeesBtn" style="padding:8px 14px;font-size:12px;">💾 حفظ الأسعار</button>
+                </div>
+                <input type="text" class="input" id="delivSearchInput" placeholder="ابحث باسم الولاية أو رقمها..." style="margin-bottom:10px;" />
+                <div id="delivFeesList" style="max-height:340px;overflow-y:auto;display:grid;gap:8px;"></div>
+              </div>
+            `;
+            parent.appendChild(delivPane);
+          }
+
+          return { mktPane, delivPane };
+        }
+
+        function switchAdminPane(target) {
+          const panes = ensureExtraPanes();
+          const ordersPane = document.getElementById("adminOrdersPane");
+          const productsPane = document.getElementById("adminProductsPane");
+          const mktPane = panes ? panes.mktPane : null;
+          const delivPane = panes ? panes.delivPane : null;
+
+          const btns = {
+            orders: document.getElementById("tabOrdersBtn"),
+            products: document.getElementById("tabProductsBtn"),
+            marketing: document.getElementById("tabMarketingBtn"),
+            delivery: document.getElementById("tabDeliveryBtn")
+          };
+
+          Object.keys(btns).forEach((k) => {
+            if (btns[k]) btns[k].classList.toggle("active", k === target);
+          });
+
+          if (ordersPane) ordersPane.style.display = target === "orders" ? "" : "none";
+          if (productsPane) productsPane.style.display = target === "products" ? "" : "none";
+          if (mktPane) mktPane.style.display = target === "marketing" ? "" : "none";
+          if (delivPane) delivPane.style.display = target === "delivery" ? "" : "none";
+
+          if (target === "orders") setTimeout(renderOrdersEnhancements, 40);
+          if (target === "products") setTimeout(renderProductsEnhancements, 40);
+          if (target === "marketing") setTimeout(renderMarketingPane, 40);
+          if (target === "delivery") setTimeout(renderDeliveryPane, 40);
+        }
+
+        function buildMarketingText(prod) {
+          if (!prod) return "";
+          const name = prod.name || prod.title || "قطعة مميزة";
+          const cat = prod.category || prod.cat || "";
+          const price = prod.salePrice || prod.discountPrice || prod.price || "";
+          const origPrice = prod.price || "";
+          const sizes = Array.isArray(prod.sizes) ? prod.sizes.join(" - ") : (prod.sizes || "");
+          const colors = Array.isArray(prod.colors) ? prod.colors.join(" - ") : (prod.colors || "");
+          const desc = prod.desc || prod.description || "";
+
+          const lines = [
+            "✨ " + name + (cat ? " (" + cat + ")" : ""),
+            origPrice && price && String(price) !== String(origPrice)
+              ? "💰 السعر: " + price + " دج (بدلاً من " + origPrice + " دج)"
+              : (price ? "💰 السعر: " + price + " دج" : ""),
+            sizes ? "📏 المقاسات المتوفرة: " + sizes : "",
+            colors ? "🎨 الألوان: " + colors : "",
+            desc ? "🧵 التفاصيل: " + desc : "",
+            "🚚 توصيل متوفر للمكتب والمنزل لجميع الولايات"
+          ].filter(Boolean);
+          return lines.join("\n");
+        }
+
+        function renderMarketingPane() {
+          const sel = document.getElementById("mktProductSelect");
+          const out = document.getElementById("mktPostOutput");
+          if (!sel || !out) return;
+          const prods = getProductsSafe();
+          if (!prods.length) {
+            sel.innerHTML = '<option value="">لا توجد قطع مضافة بعد</option>';
+            out.value = "";
+            return;
+          }
+          const prevVal = sel.value;
+          sel.innerHTML = prods
+            .map((pItem, idx) => `<option value="${idx}">${pItem.name || pItem.title || ("قطعة #" + (idx + 1))}</option>`)
+            .join("");
+          const idx = prevVal !== "" && prods[Number(prevVal)] ? Number(prevVal) : 0;
+          sel.value = String(idx);
+          out.value = buildMarketingText(prods[idx]);
+        }
+
+        function renderDeliveryPane() {
+          const listEl = document.getElementById("delivFeesList");
+          const searchEl = document.getElementById("delivSearchInput");
+          if (!listEl || typeof WILAYAS === "undefined" || !Array.isArray(WILAYAS)) return;
+          const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+
+          listEl.innerHTML = WILAYAS
+            .map((w, idx) => {
+              const name = String(w[0] || "");
+              if (q && !name.toLowerCase().includes(q)) return "";
+              const desk = Number(w[1] || 0);
+              const home = Number(w[2] || 0);
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;flex-wrap:wrap;">
+                  <div style="font-weight:700;font-size:13px;min-width:110px;">${name}</div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <label style="font-size:11px;color:#4b5563;">مكتب:</label>
+                    <input type="number" data-w-idx="${idx}" data-w-col="1" value="${desk}" style="width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;" />
+                    <label style="font-size:11px;color:#4b5563;">منزل:</label>
+                    <input type="number" data-w-idx="${idx}" data-w-col="2" value="${home}" style="width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;" />
+                  </div>
+                </div>
+              `;
+            })
+            .filter(Boolean)
+            .join("");
+        }
+
+        function renderProductsEnhancements() {
+          const pane = document.getElementById("adminProductsPane");
+          if (!pane) return;
+
+          // 1. أزرار سريعة للمقاسات والألوان + نسبة التخفيض + معاينة الصورة
+          const addBtn = document.getElementById("addProdBtn");
+          if (addBtn && !document.getElementById("anaqaQuickProdHelpers")) {
+            const helperBox = document.createElement("div");
+            helperBox.id = "anaqaQuickProdHelpers";
+            helperBox.style.cssText = "margin-bottom:10px;padding:10px;border:1px dashed #d1d5db;border-radius:12px;background:#fafafa;font-size:12px;";
+            helperBox.innerHTML = `
+              <div style="margin-bottom:6px;font-weight:700;">⚡ مقاسات سريعة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${["S", "M", "L", "XL", "XXL", "Standard"].map(sz => `<button type="button" class="cat-chip anaqa-sz-chip" data-sz="${sz}" style="padding:4px 10px;font-size:11px;">${sz}</button>`).join("")}
+              </div>
+              <div style="margin-bottom:6px;font-weight:700;">🎨 ألوان سريعة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${["أسود", "أبيض", "بيج", "وردي", "أزرق", "عنابي"].map(cl => `<button type="button" class="cat-chip anaqa-cl-chip" data-cl="${cl}" style="padding:4px 10px;font-size:11px;">${cl}</button>`).join("")}
+              </div>
+              <div id="anaqaDiscountBadge" style="font-weight:700;color:#9f1239;margin-bottom:6px;"></div>
+              <img id="anaqaImgPreview" alt="" style="display:none;max-width:110px;max-height:110px;border-radius:10px;object-fit:cover;border:1px solid #e5e7eb;" />
+            `;
+            addBtn.insertAdjacentElement("beforebegin", helperBox);
+          }
+
+          // تحديث نسبة التخفيض ومعاينة الصورة
+          const inputs = Array.from(pane.querySelectorAll("input"));
+          const priceInp = inputs.find((i) => (i.placeholder || "").includes("السعر (دج)"));
+          const saleInp = inputs.find((i) => (i.placeholder || "").includes("التخفيض"));
+          const imgInp = inputs.find((i) => (i.placeholder || "").includes("صورة"));
+          const discEl = document.getElementById("anaqaDiscountBadge");
+          const prevImg = document.getElementById("anaqaImgPreview");
+
+          if (discEl && priceInp && saleInp) {
+            const pVal = Number(priceInp.value || 0);
+            const sVal = Number(saleInp.value || 0);
+            if (pVal > 0 && sVal > 0 && sVal < pVal) {
+              const pct = Math.round(((pVal - sVal) / pVal) * 100);
+              discEl.textContent = `🏷️ نسبة التخفيض: -${pct}% (توفير ${pVal - sVal} دج)`;
+            } else {
+              discEl.textContent = "";
+            }
+          }
+
+          if (prevImg && imgInp) {
+            const src = (imgInp.value || "").trim();
+            if (src) {
+              prevImg.src = src;
+              prevImg.style.display = "block";
+            } else {
+              prevImg.style.display = "none";
+            }
+          }
+
+          // 2. إضافة زر تعديل سريع بجانب زر حذف لكل قطعة
+          const listWrap = document.getElementById("adminProductsList");
+          if (listWrap) {
+            listWrap.querySelectorAll("button").forEach((btn) => {
+              const txt = (btn.textContent || "").trim();
+              if (txt === "حذف" && btn.parentElement && !btn.parentElement.querySelector(".anaqa-edit-prod-btn")) {
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "cat-chip anaqa-edit-prod-btn";
+                editBtn.textContent = "✏️ تعديل";
+                editBtn.style.cssText = "padding:6px 10px;font-size:12px;";
+                btn.insertAdjacentElement("beforebegin", editBtn);
+              }
+            });
+          }
+        }
+
+        function renderOrdersEnhancements() {
+          const pane = document.getElementById("adminOrdersPane");
+          if (!pane) return;
+
+          const orders = getOrdersSafe();
+          const statuses = getStatuses();
+
+          let summaryBar = document.getElementById("anaqaOrdersSummaryBar");
+          if (!summaryBar) {
+            summaryBar = document.createElement("div");
+            summaryBar.id = "anaqaOrdersSummaryBar";
+            summaryBar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;";
+            pane.insertAdjacentElement("afterbegin", summaryBar);
+          }
+
+          const counts = { "جديد": 0, "قيد التأكيد": 0, "تم الشحن": 0, "ملغى": 0 };
+          orders.forEach((o, i) => {
+            const key = o && (o.id || o.orderId) ? String(o.id || o.orderId) : String(i);
+            const st = statuses[key] || "جديد";
+            if (counts[st] !== undefined) counts[st]++;
+          });
+
+          summaryBar.innerHTML = STATUS_LIST
+            .map((st) => `<span class="cat-chip" style="padding:4px 10px;font-size:11px;">${st}: <b>${counts[st] || 0}</b></span>`)
+            .join("");
+        }
+
+        document.addEventListener("click", (e) => {
+          const target = e.target;
+          if (!target) return;
+
+          if (target.closest("#tabOrdersBtn")) {
+            switchAdminPane("orders");
+            return;
+          }
+          if (target.closest("#tabProductsBtn")) {
+            switchAdminPane("products");
+            return;
+          }
+          if (target.closest("#tabMarketingBtn")) {
+            switchAdminPane("marketing");
+            return;
+          }
+          if (target.closest("#tabDeliveryBtn")) {
+            switchAdminPane("delivery");
+            return;
+          }
+
+          const szBtn = target.closest(".anaqa-sz-chip");
+          if (szBtn) {
+            const sz = szBtn.getAttribute("data-sz");
+            const pane = document.getElementById("adminProductsPane");
+            const szInp = pane && Array.from(pane.querySelectorAll("input")).find((i) => (i.placeholder || "").includes("المقاسات"));
+            if (szInp && sz) {
+              const parts = szInp.value.split(",").map((s) => s.trim()).filter(Boolean);
+              if (!parts.includes(sz)) parts.push(sz);
+              szInp.value = parts.join(", ");
+              szInp.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            return;
+          }
+
+          const clBtn = target.closest(".anaqa-cl-chip");
+          if (clBtn) {
+            const cl = clBtn.getAttribute("data-cl");
+            const pane = document.getElementById("adminProductsPane");
+            const clInp = pane && Array.from(pane.querySelectorAll("input")).find((i) => (i.placeholder || "").includes("الألوان"));
+            if (clInp && cl) {
+              const parts = clInp.value.split(",").map((s) => s.trim()).filter(Boolean);
+              if (!parts.includes(cl)) parts.push(cl);
+              clInp.value = parts.join(", ");
+              clInp.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            return;
+          }
+
+          const editBtn = target.closest(".anaqa-edit-prod-btn");
+          if (editBtn) {
+            const card = editBtn.closest("[data-id], .card, .item, li, div");
+            const prods = getProductsSafe();
+            const allEditBtns = Array.from(document.querySelectorAll(".anaqa-edit-prod-btn"));
+            const idx = allEditBtns.indexOf(editBtn);
+            const prod = prods[idx];
+            if (prod) {
+              const newPrice = prompt("تعديل السعر (دج):", prod.price || "");
+              if (newPrice !== null && newPrice.trim() !== "") {
+                prod.price = Number(newPrice) || prod.price;
+                if (typeof saveProducts === "function") saveProducts();
+                if (typeof renderProducts === "function") renderProducts();
+                if (typeof renderAdminProducts === "function") renderAdminProducts();
+                setTimeout(renderProductsEnhancements, 60);
+                if (typeof toast === "function") toast("تم تحديث سعر القطعة");
+              }
+            }
+            return;
+          }
+
+          if (target.closest("#mktCopyBtn")) {
+            const out = document.getElementById("mktPostOutput");
+            if (out && out.value) {
+              navigator.clipboard?.writeText(out.value).catch(() => {});
+              if (typeof toast === "function") toast("تم نسخ المنشور التسويقي");
+            }
+            return;
+          }
+
+          if (target.closest("#mktRefreshBtn")) {
+            renderMarketingPane();
+            return;
+          }
+
+          if (target.closest("#saveDeliveryFeesBtn")) {
+            saveWilayasFees();
+            return;
+          }
+
+          const btnTxt = (target.closest("button")?.textContent || "").trim();
+          if (btnTxt.includes("إدارة") || btnTxt.includes("حفظ القطعة")) {
+            setTimeout(() => {
+              ensureExtraPanes();
+              renderProductsEnhancements();
+              renderOrdersEnhancements();
+            }, 90);
+          }
+        }, true);
+
+        document.addEventListener("input", (e) => {
+          const t = e.target;
+          if (!t) return;
+          if (t.id === "delivSearchInput") {
+            renderDeliveryPane();
+          } else if (t.hasAttribute("data-w-idx") && t.hasAttribute("data-w-col")) {
+            const wIdx = Number(t.getAttribute("data-w-idx"));
+            const col = Number(t.getAttribute("data-w-col"));
+            if (typeof WILAYAS !== "undefined" && Array.isArray(WILAYAS[wIdx])) {
+              WILAYAS[wIdx][col] = Number(t.value || 0);
+            }
+          } else if (t.closest && t.closest("#adminProductsPane")) {
+            renderProductsEnhancements();
+          }
+        }, true);
+
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.id === "mktProductSelect") {
+            const prods = getProductsSafe();
+            const out = document.getElementById("mktPostOutput");
+            const prod = prods[Number(e.target.value || 0)];
+            if (out && prod) out.value = buildMarketingText(prod);
+          }
+        }, true);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => {
+            loadSavedWilayas();
+            setTimeout(() => {
+              ensureExtraPanes();
+              renderProductsEnhancements();
+              renderOrdersEnhancements();
+            }, 150);
+          });
+        } else {
+          loadSavedWilayas();
+          setTimeout(() => {
+            ensureExtraPanes();
+            renderProductsEnhancements();
+            renderOrdersEnhancements();
+          }, 150);
         }
       })();
     </script>
