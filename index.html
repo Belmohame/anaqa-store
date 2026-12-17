@@ -1175,11 +1175,12 @@
       const discount = Number(document.getElementById("newDiscount").value || 0);
       const sizes = document.getElementById("newSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       const colors = document.getElementById("newColors").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const pickedSrc = (window.__anaqaPickedImg || "").trim();
       const prevEl = document.getElementById("newImgPreview");
       const prevSrc = (prevEl && prevEl.getAttribute("src")) ? prevEl.getAttribute("src").trim() : "";
       const rawImgVal = document.getElementById("newImg").value.trim();
       const validDirectUrl = (rawImgVal.startsWith("http://") || rawImgVal.startsWith("https://") || rawImgVal.startsWith("data:image/")) ? rawImgVal : "";
-      const img = (prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : (validDirectUrl || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80");
+      const img = pickedSrc || ((prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : "") || validDirectUrl || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80";
       const desc = document.getElementById("newDesc").value.trim();
 
       if (!name || price <= 0) return toast("أدخل اسم القطعة والسعر");
@@ -1212,5 +1213,70 @@
     renderProducts();
     updateCartBar();
   </script>
+
+    <script>
+      (function () {
+        const fileInp = document.getElementById("newImgFile");
+        const urlInp = document.getElementById("newImg");
+        const prevWrap = document.getElementById("newImgPreviewWrap");
+        const prevImg = document.getElementById("newImgPreview");
+        if (!fileInp || !urlInp) return;
+
+        window.__anaqaPickedImg = "";
+
+        function showPreview(src) {
+          if (!prevWrap || !prevImg) return;
+          if (src) {
+            prevImg.src = src;
+            prevWrap.style.display = "flex";
+          } else {
+            prevImg.removeAttribute("src");
+            prevWrap.style.display = "none";
+          }
+        }
+
+        urlInp.addEventListener("input", () => {
+          const v = urlInp.value.trim();
+          if (!v.startsWith("data:image/")) window.__anaqaPickedImg = "";
+          if (v && (v.startsWith("http://") || v.startsWith("https://") || v.startsWith("data:image/"))) {
+            showPreview(v);
+          } else {
+            showPreview("");
+          }
+        });
+
+        fileInp.addEventListener("change", () => {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 720;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSide) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else if (h > maxSide) {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+              window.__anaqaPickedImg = dataUrl;
+              urlInp.value = "صورة من الهاتف (" + f.name + ")";
+              showPreview(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(f);
+        });
+      })();
+    </script>
+
 </body>
 </html>
