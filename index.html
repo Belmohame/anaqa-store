@@ -3804,5 +3804,142 @@
       })();
     </script>
 
+
+    <script id="anaqa-order-telegram-hook">
+      (function () {
+        const TG_KEY = "anaqa_telegram_config_v1";
+        const SENT_KEY = "anaqa_tg_sent_orders_v1";
+
+        function readTgCfg() {
+          try {
+            const raw = localStorage.getItem(TG_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.token && parsed.chatId) return parsed;
+            }
+          } catch (_) {}
+          if (window.ANAQA_TELEGRAM_CONFIG && window.ANAQA_TELEGRAM_CONFIG.token && window.ANAQA_TELEGRAM_CONFIG.chatId) {
+            return window.ANAQA_TELEGRAM_CONFIG;
+          }
+          const tEl = document.getElementById("tgBotTokenInput");
+          const cEl = document.getElementById("tgChatIdInput");
+          if (tEl && cEl && tEl.value.trim() && cEl.value.trim()) {
+            return { token: tEl.value.trim(), chatId: cEl.value.trim() };
+          }
+          return null;
+        }
+
+        function markSent(fingerprint) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(SENT_KEY) || "[]");
+            if (arr.includes(fingerprint)) return false;
+            arr.push(fingerprint);
+            if (arr.length > 100) arr.shift();
+            localStorage.setItem(SENT_KEY, JSON.stringify(arr));
+            return true;
+          } catch (_) {
+            return true;
+          }
+        }
+
+        function collectOrderSummary() {
+          const name = (document.getElementById("custName")?.value || "").trim();
+          const phone = (document.getElementById("custPhone")?.value || "").trim();
+          const wilayaSel = document.getElementById("custWilaya");
+          const wilayaText = wilayaSel && wilayaSel.options[wilayaSel.selectedIndex]
+            ? wilayaSel.options[wilayaSel.selectedIndex].textContent.trim()
+            : (wilayaSel?.value || "");
+
+          const daira = (document.getElementById("custDairaInput")?.value || "").trim();
+          const baladia = (document.getElementById("custBaladiaInput")?.value || "").trim();
+          const commune = (document.getElementById("custCommune")?.value || [daira, baladia].filter(Boolean).join(" - ")).trim();
+          const address = (document.getElementById("custAddress")?.value || "").trim();
+
+          const activeDelivBtn = Array.from(document.querySelectorAll("button")).find(
+            (b) => (b.textContent || "").includes("توصيل") && (b.classList.contains("active") || b.getAttribute("aria-pressed") === "true" || getComputedStyle(b).borderColor.includes("159, 18, 57"))
+          );
+          const deliveryType = activeDelivBtn ? activeDelivBtn.textContent.trim() : "";
+
+          let itemsLines = [];
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.cart) && STATE.cart.length) {
+            itemsLines = STATE.cart.map((it) => {
+              const title = it.name || it.title || "قطعة";
+              const qty = it.qty || it.quantity || 1;
+              const size = it.size ? ` [${it.size}]` : "";
+              const color = it.color ? ` - ${it.color}` : "";
+              const price = it.price ? ` (${it.price} دج)` : "";
+              return `• ${title}${size}${color} × ${qty}${price}`;
+            });
+          }
+
+          const totalText = Array.from(document.querySelectorAll("*"))
+            .map((el) => (el.textContent || "").trim())
+            .find((t) => t.startsWith("الإجمالي الكلي:") || t.includes("دج") && t.length < 30 && /\d/.test(t));
+
+          const ordersArr = (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) ? STATE.orders : [];
+          const latestOrder = ordersArr.length ? ordersArr[0] : null;
+
+          const lines = [
+            "🛍️ طلب جديد من متجر أناقة للألبسة",
+            latestOrder?.id ? `🧾 رقم الطلب: ${latestOrder.id}` : "",
+            name || latestOrder?.customerName ? `👤 الزبون: ${name || latestOrder.customerName}` : "",
+            phone || latestOrder?.phone ? `📞 الهاتف: ${phone || latestOrder.phone}` : "",
+            wilayaText || latestOrder?.wilaya ? `🗺️ الولاية: ${wilayaText || latestOrder.wilaya}` : "",
+            (daira || baladia || commune || latestOrder?.commune)
+              ? `📍 الدائرة / البلدية: ${[daira, baladia].filter(Boolean).join(" - ") || commune || latestOrder?.commune}`
+              : "",
+            address || latestOrder?.address ? `🏠 العنوان: ${address || latestOrder.address}` : "",
+            deliveryType || latestOrder?.deliveryType ? `🚚 التوصيل: ${deliveryType || latestOrder.deliveryType}` : "",
+            itemsLines.length ? "👗 المنتجات:
+" + itemsLines.join("
+") : "",
+            latestOrder?.total ? `💳 الإجمالي الكلي: ${latestOrder.total} دج` : (totalText ? `💳 ${totalText}` : "")
+          ].filter(Boolean);
+
+          const msg = lines.join("
+");
+          const fp = `${phone || latestOrder?.phone || ""}|${name || latestOrder?.customerName || ""}|${latestOrder?.id || itemsLines.join(",")}|${latestOrder?.total || totalText || ""}`;
+          return { msg, fp };
+        }
+
+        async function dispatchOrderToTelegram() {
+          const cfg = readTgCfg();
+          if (!cfg || !cfg.token || !cfg.chatId) return;
+
+          const { msg, fp } = collectOrderSummary();
+          if (!msg.includes("الزبون") && !msg.includes("الهاتف") && !msg.includes("المنتجات")) return;
+          if (!markSent(fp)) return;
+
+          try {
+            await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.token.trim())}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              keepalive: true,
+              body: JSON.stringify({
+                chat_id: cfg.chatId.trim(),
+                text: msg
+              })
+            });
+          } catch (_) {}
+        }
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("تأكيد الطلب")) {
+            dispatchOrderToTelegram();
+            setTimeout(dispatchOrderToTelegram, 250);
+            setTimeout(dispatchOrderToTelegram, 700);
+          }
+        }, true);
+
+        document.addEventListener("submit", () => {
+          dispatchOrderToTelegram();
+          setTimeout(dispatchOrderToTelegram, 250);
+        }, true);
+      })();
+    </script>
+
 </body>
 </html>
