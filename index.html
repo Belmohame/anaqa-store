@@ -1175,7 +1175,11 @@
       const discount = Number(document.getElementById("newDiscount").value || 0);
       const sizes = document.getElementById("newSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       const colors = document.getElementById("newColors").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
-      const img = document.getElementById("newImg").value.trim() || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=700&q=80";
+      const prevEl = document.getElementById("newImgPreview");
+      const prevSrc = (prevEl && prevEl.getAttribute("src")) ? prevEl.getAttribute("src").trim() : "";
+      const rawImgVal = document.getElementById("newImg").value.trim();
+      const validDirectUrl = (rawImgVal.startsWith("http://") || rawImgVal.startsWith("https://") || rawImgVal.startsWith("data:image/")) ? rawImgVal : "";
+      const img = (prevSrc && (prevSrc.startsWith("data:image/") || prevSrc.startsWith("http"))) ? prevSrc : (validDirectUrl || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80");
       const desc = document.getElementById("newDesc").value.trim();
 
       if (!name || price <= 0) return toast("أدخل اسم القطعة والسعر");
@@ -1196,6 +1200,10 @@
       saveAll();
       renderProducts();
       renderAdmin();
+      document.getElementById("newImg").value = "";
+      if (document.getElementById("newImgFile")) document.getElementById("newImgFile").value = "";
+      if (prevEl) prevEl.removeAttribute("src");
+      if (document.getElementById("newImgPreviewWrap")) document.getElementById("newImgPreviewWrap").style.display = "none";
       toast("تمت إضافة قطعة الألبسة بنجاح");
     });
 
