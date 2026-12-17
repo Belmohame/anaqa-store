@@ -516,7 +516,10 @@
       <div style="font-size:12px;color:#52525b;font-weight:700;">سلة المشتريات (<span id="cartCount">0</span>)</div>
       <div style="font-size:16px;font-weight:900;" id="cartSubtotal">0 دج</div>
     </div>
-    <button type="button" class="cart-bar-btn" id="openCartBtn">إتمام الطلب</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button type="button" class="cart-bar-btn" id="openCartBtn">إتمام الطلب</button>
+  <button type="button" id="clearCartBtn" onclick="clearAnaqaCart()" style="padding:10px 14px;border-radius:12px;border:1px solid #d4d4d8;background:#ffffff;color:#b91c1c;font-weight:700;font-size:13px;cursor:pointer;">إفراغ السلة</button>
+</div>
   </div>
 
   <!-- نافذة تفاصيل القطعة -->
@@ -1308,6 +1311,22 @@
           reader.readAsDataURL(f);
         });
       })();
+    </script>
+
+
+    <script>
+      function clearAnaqaCart() {
+        if (!Array.isArray(STATE.cart) || !STATE.cart.length) {
+          if (typeof toast === "function") toast("السلة فارغة بالفعل");
+          return;
+        }
+        if (!confirm("هل تريد إفراغ سلة المشتريات بالكامل؟")) return;
+        STATE.cart = [];
+        if (typeof saveAll === "function") saveAll();
+        if (typeof updateCartBar === "function") updateCartBar();
+        if (typeof renderCart === "function") renderCart();
+        if (typeof toast === "function") toast("تم إفراغ السلة");
+      }
     </script>
 
 </body>
