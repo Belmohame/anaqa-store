@@ -1320,7 +1320,6 @@
           if (typeof toast === "function") toast("السلة فارغة بالفعل");
           return;
         }
-        if (!confirm("هل تريد إفراغ سلة المشتريات بالكامل؟")) return;
         STATE.cart = [];
         if (typeof saveAll === "function") saveAll();
         if (typeof updateCartBar === "function") updateCartBar();
