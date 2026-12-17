@@ -1162,7 +1162,7 @@
       const address = document.getElementById("custAddress").value.trim();
 
       if (!customer) return toast("أدخل اسم الزبون");
-      if (!/^0[567]\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
+      if (!/^(?:05|06|07)\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
       if (!commune || !address) return toast("أدخل البلدية والعنوان");
 
       const itemsTotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -1497,7 +1497,7 @@
             if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
             inp.focus();
             if (typeof toast === "function") {
-              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 05 أو 06 أو 07 ويتكون من 10 أرقام");
             }
           }
         }, true);
@@ -1598,7 +1598,7 @@
             const inp = getCustPhone();
             if (inp) inp.focus();
             if (typeof toast === "function") {
-              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 05 أو 06 أو 07 ويتكون من 10 أرقام");
             }
           }
         }, true);
