@@ -3849,8 +3849,7 @@
                 const color = it.color ? ` - ${it.color}` : "";
                 const price = it.price !== undefined ? ` - ${it.price} دج` : "";
                 return `• ${name}${size}${color} (${qty})${price}`;
-              }).join("
-")
+              }).join("\n")
             : "• بدون تفاصيل منتجات";
 
           const delivLabel = ord.deliveryType === "office" || ord.deliveryType === "مكتب"
@@ -3871,8 +3870,7 @@
             "📦 المنتجات:",
             itemsText,
             `💰 المجموع الكلي: ${ord.grandTotal ?? ord.itemsTotal ?? 0} دج`
-          ].filter(Boolean).join("
-");
+          ].filter(Boolean).join("\n");
         }
 
         window.sendAnaqaOrderTelegram = async function (ord) {
@@ -3880,6 +3878,7 @@
           const statusEl = document.getElementById("tgStatusMsg");
           if (!cfg || !cfg.token || !cfg.chatId) {
             if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على Bot Token أو Chat ID محفوظ.";
+            if (typeof toast === "function") toast("⚠️ احفظ إعدادات تليغرام أولاً");
             return false;
           }
 
@@ -3887,26 +3886,29 @@
           if (!textMsg) return false;
 
           try {
-            const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`, {
+            const url = `https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`;
+            const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              keepalive: true,
               body: JSON.stringify({
                 chat_id: cfg.chatId,
                 text: textMsg
               })
             });
-            const data = await resp.json().catch(() => null);
-            if (resp.ok && (!data || data.ok !== false)) {
+            const data = await res.json().catch(() => null);
+            if (res.ok && (!data || data.ok !== false)) {
               if (statusEl) statusEl.textContent = "✅ تم إرسال الطلبية الجديدة إلى تليغرام بنجاح.";
+              if (typeof toast === "function") toast("تم إرسال الطلبية إلى تليغرام ✅");
               return true;
             } else {
               const errMsg = data && data.description ? ` (${data.description})` : "";
-              if (statusEl) statusEl.textContent = `⚠️ خطأ من تليغرام عند إرسال الطلبية${errMsg}`;
+              if (statusEl) statusEl.textContent = `⚠️ خطأ من تليغرام${errMsg}`;
+              if (typeof toast === "function") toast(`⚠️ تليغرام: ${data?.description || res.status}`);
               return false;
             }
-          } catch (_) {
-            if (statusEl) statusEl.textContent = "⚠️ تعذر الاتصال بواجهة تليغرام لإرسال الطلبية.";
+          } catch (err) {
+            if (statusEl) statusEl.textContent = `⚠️ تعذر الاتصال بتليغرام: ${err && err.message ? err.message : "خطأ شبكة"}`;
+            if (typeof toast === "function") toast("⚠️ تعذر الاتصال بتليغرام");
             return false;
           }
         };
