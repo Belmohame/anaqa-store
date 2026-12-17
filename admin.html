@@ -4015,118 +4015,110 @@
           return out;
         }
 
-        function findProductForElement(el) {
-          if (typeof STATE === "undefined" || !Array.isArray(STATE.products) || !el) return null;
-          var card = el.closest(".product-card, .prod-card, .card, article, .modal, [role='dialog'], div");
-          if (!card) return null;
-
-          var titleEl = card.querySelector("h2, h3, h4, .prod-title, .title");
-          var titleTxt = titleEl ? (titleEl.textContent || "").trim() : "";
-          if (titleTxt) {
+        function findProdForFrontImg(imgEl) {
+          if (typeof STATE === "undefined" || !Array.isArray(STATE.products) || !imgEl) return null;
+          if (imgEl.src) {
             for (var i = 0; i < STATE.products.length; i++) {
-              var pName = String((STATE.products[i] && (STATE.products[i].name || STATE.products[i].title)) || "").trim();
-              if (pName && (titleTxt === pName || titleTxt.indexOf(pName) !== -1)) {
+              var imgs = getProdImages(STATE.products[i]);
+              if (imgs.length > 1 && imgs.indexOf(imgEl.src) !== -1) {
                 return STATE.products[i];
               }
             }
           }
-
-          var imgEl = card.querySelector("img");
-          if (imgEl && imgEl.src) {
+          var container = imgEl.parentElement;
+          for (var step = 0; step < 5 && container; step++) {
+            var txt = (container.textContent || "");
             for (var j = 0; j < STATE.products.length; j++) {
-              var imgs = getProdImages(STATE.products[j]);
-              if (imgs.indexOf(imgEl.src) !== -1) {
-                return STATE.products[j];
+              var pr = STATE.products[j];
+              var pImgs2 = getProdImages(pr);
+              var pName = String((pr && (pr.name || pr.title)) || "").trim();
+              if (pImgs2.length > 1 && pName && txt.indexOf(pName) !== -1) {
+                return pr;
               }
             }
+            container = container.parentElement;
           }
           return null;
         }
 
-        function buildThumbRow(imgs, mainImg, sizePx, className) {
-          var strip = document.createElement("div");
-          strip.className = className;
-          strip.style.cssText = "display:flex;align-items:center;gap:6px;padding:6px 8px 2px;overflow-x:auto;";
-
-          for (var i = 0; i < imgs.length; i++) {
-            (function (src, idx) {
-              var btn = document.createElement("button");
-              btn.type = "button";
-              btn.setAttribute("aria-label", "صورة " + (idx + 1));
-              btn.style.cssText = [
-                "width:" + sizePx + "px;height:" + sizePx + "px;padding:0;border-radius:7px;",
-                "overflow:hidden;flex-shrink:0;cursor:pointer;background:#fff;",
-                "border:" + (mainImg.src === src ? "2px solid #9f1239" : "1px solid #d4d4d8") + ";"
-              ].join("");
-
-              var im = document.createElement("img");
-              im.src = src;
-              im.alt = "صورة " + (idx + 1);
-              im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
-
-              btn.appendChild(im);
-              btn.addEventListener("click", function (ev) {
-                ev.preventDefault();
-                ev.stopPropagation();
-                if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
-                mainImg.src = src;
-                var btns = strip.querySelectorAll("button");
-                for (var b = 0; b < btns.length; b++) {
-                  btns[b].style.border = b === idx ? "2px solid #9f1239" : "1px solid #d4d4d8";
-                }
-              });
-              strip.appendChild(btn);
-            })(imgs[i], i);
-          }
-          return strip;
-        }
-
-        function renderAllMultiImageStrips() {
+        function renderFrontCardThumbs() {
           if (typeof STATE === "undefined" || !Array.isArray(STATE.products)) return;
           var adminModal = document.getElementById("adminModal");
+          var imgs = document.querySelectorAll("img");
 
-          // 1. البطاقات الأمامية
-          var allImgs = document.querySelectorAll("img");
-          for (var i = 0; i < allImgs.length; i++) {
-            var imgEl = allImgs[i];
+          for (var i = 0; i < imgs.length; i++) {
+            var imgEl = imgs[i];
             if (adminModal && adminModal.contains(imgEl)) continue;
-            var insideDialog = imgEl.closest(".modal, [role='dialog']");
-            var card = insideDialog || imgEl.closest(".product-card, .prod-card, .card, article, div");
-            if (!card) continue;
+            if (imgEl.closest(".modal, [role='dialog']")) continue;
+            if (imgEl.closest(".anaqa-front-card-strip, .anaqa-dialog-thumbs")) continue;
 
-            var matchedProd = findProductForElement(imgEl);
-            if (!matchedProd) continue;
-            var imgs = getProdImages(matchedProd);
-            if (imgs.length <= 1) continue;
+            var prod = findProdForFrontImg(imgEl);
+            if (!prod) continue;
+            var pImgs = getProdImages(prod);
+            if (pImgs.length <= 1) continue;
 
-            var stripClass = insideDialog ? "anaqa-dialog-thumbs" : "anaqa-front-thumbs";
-            var existing = card.querySelector("." + stripClass);
-            if (existing) existing.remove();
+            var parent = imgEl.parentElement;
+            if (!parent) continue;
+            var oldStrip = parent.querySelector(".anaqa-front-card-strip");
+            if (oldStrip) oldStrip.remove();
 
-            var row = buildThumbRow(imgs, imgEl, insideDialog ? 52 : 36, stripClass);
-            imgEl.insertAdjacentElement("afterend", row);
+            var strip = document.createElement("div");
+            strip.className = "anaqa-front-card-strip";
+            strip.style.cssText = "display:flex;align-items:center;gap:6px;padding:6px 6px 2px;overflow-x:auto;";
+
+            for (var k = 0; k < pImgs.length; k++) {
+              (function (src, idx) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.setAttribute("aria-label", "صورة " + (idx + 1));
+                btn.style.cssText = [
+                  "width:34px;height:34px;padding:0;border-radius:7px;overflow:hidden;",
+                  "flex-shrink:0;cursor:pointer;background:#fff;",
+                  "border:" + (imgEl.src === src ? "2px solid #9f1239" : "1px solid #d4d4d8") + ";"
+                ].join("");
+
+                var th = document.createElement("img");
+                th.src = src;
+                th.alt = "صورة " + (idx + 1);
+                th.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+
+                btn.appendChild(th);
+                btn.addEventListener("click", function (ev) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+                  imgEl.src = src;
+                  var allBtns = strip.querySelectorAll("button");
+                  for (var b = 0; b < allBtns.length; b++) {
+                    allBtns[b].style.border = b === idx ? "2px solid #9f1239" : "1px solid #d4d4d8";
+                  }
+                });
+                strip.appendChild(btn);
+              })(pImgs[k], k);
+            }
+
+            imgEl.insertAdjacentElement("afterend", strip);
           }
         }
 
         if (typeof window.renderProducts === "function") {
-          var origRender = window.renderProducts;
+          var origRenderProducts = window.renderProducts;
           window.renderProducts = function () {
-            var res = origRender.apply(this, arguments);
-            setTimeout(renderAllMultiImageStrips, 50);
+            var res = origRenderProducts.apply(this, arguments);
+            setTimeout(renderFrontCardThumbs, 50);
+            setTimeout(renderFrontCardThumbs, 220);
             return res;
           };
         }
 
-        document.addEventListener("click", function () {
-          setTimeout(renderAllMultiImageStrips, 80);
-        }, true);
-
         if (document.readyState === "loading") {
           document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(renderAllMultiImageStrips, 120);
+            setTimeout(renderFrontCardThumbs, 120);
+            setTimeout(renderFrontCardThumbs, 350);
           });
         } else {
-          setTimeout(renderAllMultiImageStrips, 120);
+          setTimeout(renderFrontCardThumbs, 120);
+          setTimeout(renderFrontCardThumbs, 350);
         }
       })();
     </script>
