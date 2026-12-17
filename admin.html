@@ -4670,6 +4670,210 @@
     </script>
 
 
+    <script id="anaqa-cloud-sync-engine">
+      (function () {
+        var DB_URL_KEY = "anaqa_firebase_db_url_v1";
+
+        function cleanDbUrl(raw) {
+          if (!raw) return "";
+          return String(raw).trim().replace(/\/+$/, "").replace(/\.json$/i, "");
+        }
+
+        function getDbUrl() {
+          return cleanDbUrl(localStorage.getItem(DB_URL_KEY) || "");
+        }
+
+        function getOrdersArr() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.orders)) return STATE.orders;
+          if (typeof orders !== "undefined" && Array.isArray(orders)) return orders;
+          return [];
+        }
+
+        function setOrdersArr(arr) {
+          if (!Array.isArray(arr)) return;
+          if (typeof STATE !== "undefined") STATE.orders = arr;
+          try {
+            if (typeof saveAll === "function") saveAll();
+          } catch (_) {}
+        }
+
+        function cloudPushOrders() {
+          var base = getDbUrl();
+          if (!base || typeof fetch !== "function") return Promise.resolve(false);
+          var list = getOrdersArr();
+          return fetch(base + "/anaqa_store/orders.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(list)
+          })
+            .then(function (r) { return r.ok; })
+            .catch(function () { return false; });
+        }
+
+        function cloudPullOrders() {
+          var base = getDbUrl();
+          if (!base || typeof fetch !== "function") return Promise.resolve(null);
+          return fetch(base + "/anaqa_store/orders.json")
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data) return null;
+              var arr = Array.isArray(data)
+                ? data.filter(Boolean)
+                : Object.keys(data).map(function (k) { return data[k]; }).filter(Boolean);
+              return arr;
+            })
+            .catch(function () { return null; });
+        }
+
+        function syncOrdersBidirectional(pushFirst) {
+          var base = getDbUrl();
+          if (!base) return;
+          if (pushFirst) {
+            cloudPushOrders().then(function () {
+              return cloudPullOrders();
+            }).then(function (remoteArr) {
+              if (Array.isArray(remoteArr) && remoteArr.length) {
+                setOrdersArr(remoteArr);
+                if (typeof renderAdmin === "function") {
+                  try { renderAdmin(); } catch (_) {}
+                }
+              }
+            });
+          } else {
+            cloudPullOrders().then(function (remoteArr) {
+              if (Array.isArray(remoteArr) && remoteArr.length) {
+                var localArr = getOrdersArr();
+                if (JSON.stringify(localArr) !== JSON.stringify(remoteArr)) {
+                  setOrdersArr(remoteArr);
+                  if (typeof renderAdmin === "function") {
+                    try { renderAdmin(); } catch (_) {}
+                  }
+                }
+              }
+            });
+          }
+        }
+
+        function mountCloudBox() {
+          var modal = document.getElementById("adminModal");
+          if (!modal || document.getElementById("anaqaCloudSyncBox")) return;
+
+          var box = document.createElement("div");
+          box.id = "anaqaCloudSyncBox";
+          box.style.cssText = [
+            "margin:10px 14px;padding:10px 12px;border-radius:12px;",
+            "border:1px solid #d4d4d8;background:#f8fafc;",
+            "display:flex;flex-direction:column;gap:8px;"
+          ].join("");
+
+          var title = document.createElement("div");
+          title.textContent = "☁️ المزامنة السحابية للطلبات والحالات (Firebase Realtime DB)";
+          title.style.cssText = "font-size:12px;font-weight:700;color:#0f172a;";
+
+          var inp = document.createElement("input");
+          inp.type = "url";
+          inp.id = "anaqaFirebaseUrlInput";
+          inp.placeholder = "https://your-project-default-rtdb.firebaseio.com";
+          inp.value = getDbUrl();
+          inp.style.cssText = [
+            "width:100%;padding:8px 10px;border-radius:8px;",
+            "border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;box-sizing:border-box;"
+          ].join("");
+
+          var btnRow = document.createElement("div");
+          btnRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.textContent = "حفظ ومزامنة الآن";
+          saveBtn.style.cssText = [
+            "padding:7px 12px;border-radius:8px;border:none;",
+            "background:#0f172a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;"
+          ].join("");
+
+          var statusSpan = document.createElement("span");
+          statusSpan.style.cssText = "font-size:11px;color:#475569;align-self:center;";
+          statusSpan.textContent = getDbUrl() ? "متصل بالسحابة" : "غير مضبوط بعد";
+
+          saveBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var cleaned = cleanDbUrl(inp.value);
+            if (!cleaned) {
+              localStorage.removeItem(DB_URL_KEY);
+              statusSpan.textContent = "تم فصل السحابة";
+              if (typeof toast === "function") toast("تم مسح رابط قاعدة البيانات");
+              return;
+            }
+            localStorage.setItem(DB_URL_KEY, cleaned);
+            inp.value = cleaned;
+            statusSpan.textContent = "جاري المزامنة...";
+            syncOrdersBidirectional(true);
+            setTimeout(function () {
+              statusSpan.textContent = "تمت المزامنة ✅";
+              if (typeof toast === "function") toast("تم حفظ رابط المزامنة السحابية ✅");
+            }, 600);
+          });
+
+          btnRow.appendChild(saveBtn);
+          btnRow.appendChild(statusSpan);
+          box.appendChild(title);
+          box.appendChild(inp);
+          box.appendChild(btnRow);
+
+          var tickerBox = document.getElementById("anaqaTickerAdminBox");
+          if (tickerBox && tickerBox.parentElement) {
+            tickerBox.insertAdjacentElement("afterend", box);
+          } else {
+            modal.insertBefore(box, modal.firstChild);
+          }
+        }
+
+        // دفع أي تحديث للطلبات إلى السحابة عند حفظ الحالة أو إنشاء طلب جديد
+        document.addEventListener("click", function (ev) {
+          var t = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+          if (!t) return;
+          var txt = (t.textContent || "").trim();
+          if (
+            txt.indexOf("تأكيد الطلب") !== -1 ||
+            txt.indexOf("تم الشحن") !== -1 ||
+            txt.indexOf("إلغاء") !== -1 ||
+            txt.indexOf("إلغاء الطلب") !== -1 ||
+            txt.indexOf("تأكيد الطلب") !== -1 ||
+            txt.indexOf("إرسال الطلب") !== -1 ||
+            txt.indexOf("إتمام الطلب") !== -1
+          ) {
+            setTimeout(function () {
+              cloudPushOrders();
+            }, 220);
+          }
+          setTimeout(mountCloudBox, 120);
+        }, true);
+
+        // سحب التحديثات من السحابة دورياً كل 12 ثانية بهدوء
+        setInterval(function () {
+          if (getDbUrl()) {
+            syncOrdersBidirectional(false);
+          }
+        }, 12000);
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(function () {
+              mountCloudBox();
+              if (getDbUrl()) syncOrdersBidirectional(false);
+            }, 160);
+          });
+        } else {
+          setTimeout(function () {
+            mountCloudBox();
+            if (getDbUrl()) syncOrdersBidirectional(false);
+          }, 160);
+        }
+      })();
+    </script>
+
+
     <script id="anaqa-admin-page-boot">
       (function () {
         window.__ANAQA_ADMIN_PAGE__ = true;
