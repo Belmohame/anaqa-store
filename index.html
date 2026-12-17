@@ -3943,5 +3943,303 @@
       })();
     </script>
 
+
+    <script id="anaqa-full-product-edit">
+      (function () {
+        let editingIndex = null;
+        let editingProductId = null;
+
+        function findField(selectors) {
+          for (const sel of selectors) {
+            const el = document.querySelector(sel);
+            if (el) return el;
+          }
+          return null;
+        }
+
+        function findAllInputsInProductsPane() {
+          const pane = document.getElementById("adminProductsPane") || document.getElementById("adminModal") || document;
+          return Array.from(pane.querySelectorAll("input, select, textarea"));
+        }
+
+        function locateProductFormFields() {
+          const fields = findAllInputsInProductsPane();
+
+          const nameEl = findField(["#prodName", "#newProdName", "#editProdName", "#itemName", "#nameInput"]);
+          const catEl = findField(["#prodCat", "#newProdCat", "#editProdCat", "#itemCat", "#categorySelect"]);
+          const priceEl = findField(["#prodPrice", "#newProdPrice", "#editProdPrice", "#itemPrice", "#priceInput"]);
+          const saleEl = findField(["#prodSalePrice", "#prodDiscount", "#discountPrice", "#salePrice", "#newProdSale"]);
+          const sizesEl = findField(["#prodSizes", "#newProdSizes", "#sizesInput", "#itemSizes"]);
+          const colorsEl = findField(["#prodColors", "#newProdColors", "#colorsInput", "#itemColors"]);
+          const imgEl = findField(["#prodImg", "#prodImage", "#newProdImg", "#imageUrlInput", "#itemImage"]);
+          const descEl = findField(["#prodDesc", "#newProdDesc", "#descInput", "#itemDesc"]);
+
+          const mapped = {
+            name: nameEl || fields.find((f) => /اسم|القطعة|المنتج|العنوان/i.test(f.placeholder || f.name || f.id || "") && f.tagName === "INPUT") || null,
+            cat: catEl || fields.find((f) => f.tagName === "SELECT") || null,
+            price: priceEl || fields.find((f) => /السعر \(دج\)|^السعر$/i.test((f.placeholder || "").trim())) || null,
+            sale: saleEl || fields.find((f) => /تخفيض|خصم/i.test(f.placeholder || f.id || "")) || null,
+            sizes: sizesEl || fields.find((f) => /مقاسات|S, M/i.test(f.placeholder || f.id || "")) || null,
+            colors: colorsEl || fields.find((f) => /ألوان|أسود/i.test(f.placeholder || f.id || "")) || null,
+            img: imgEl || fields.find((f) => /صورة|رابط|http/i.test(f.placeholder || f.id || "")) || null,
+            desc: descEl || fields.find((f) => f.tagName === "TEXTAREA") || null
+          };
+
+          const saveBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+            (b.textContent || "").includes("حفظ القطعة في المتجر")
+          ) || null;
+
+          return { ...mapped, saveBtn };
+        }
+
+        function setFieldValue(el, val) {
+          if (!el) return;
+          if (el.tagName === "SELECT") {
+            const target = String(val || "").trim();
+            const opts = Array.from(el.options || []);
+            const exact = opts.find((o) => o.value === target || (o.textContent || "").trim() === target);
+            const partial = opts.find((o) => target && ((o.textContent || "").includes(target) || target.includes((o.textContent || "").trim())));
+            if (exact) el.value = exact.value;
+            else if (partial) el.value = partial.value;
+          } else {
+            el.value = val !== undefined && val !== null ? String(val) : "";
+          }
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        function getProductsArray() {
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
+          if (typeof STATE !== "undefined" && Array.isArray(STATE.items)) return STATE.items;
+          if (typeof products !== "undefined" && Array.isArray(products)) return products;
+          return null;
+        }
+
+        function persistProductsChanges() {
+          try {
+            if (typeof saveAll === "function") saveAll();
+            else if (typeof saveState === "function") saveState();
+          } catch (_) {}
+
+          try {
+            const arr = getProductsArray();
+            if (arr && typeof STORAGE_KEYS !== "undefined" && STORAGE_KEYS.products) {
+              localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(arr));
+            }
+          } catch (_) {}
+
+          try {
+            if (typeof renderAdmin === "function") renderAdmin();
+            if (typeof renderProducts === "function") renderProducts();
+            else if (typeof renderCatalog === "function") renderCatalog();
+          } catch (_) {}
+        }
+
+        function ensureCancelEditButton(saveBtn) {
+          if (!saveBtn || !saveBtn.parentElement) return;
+          let cancelBtn = document.getElementById("anaqaCancelEditProdBtn");
+          if (!cancelBtn) {
+            cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.id = "anaqaCancelEditProdBtn";
+            cancelBtn.className = "cat-chip";
+            cancelBtn.textContent = "✖ إلغاء التعديل";
+            cancelBtn.style.cssText = "padding:8px 12px;font-size:12px;margin-top:6px;display:none;";
+            cancelBtn.addEventListener("click", () => {
+              resetEditMode(true);
+            });
+            saveBtn.insertAdjacentElement("afterend", cancelBtn);
+          }
+          cancelBtn.style.display = editingIndex !== null ? "inline-flex" : "none";
+        }
+
+        function resetEditMode(clearFields) {
+          editingIndex = null;
+          editingProductId = null;
+          const f = locateProductFormFields();
+          if (f.saveBtn) {
+            if (f.saveBtn.dataset.origLabel) {
+              f.saveBtn.textContent = f.saveBtn.dataset.origLabel;
+            } else {
+              f.saveBtn.textContent = "حفظ القطعة في المتجر";
+            }
+          }
+          ensureCancelEditButton(f.saveBtn);
+          if (clearFields) {
+            [f.name, f.sale, f.sizes, f.colors, f.img, f.desc].forEach((el) => {
+              if (el) setFieldValue(el, "");
+            });
+            if (f.price) setFieldValue(f.price, "");
+          }
+        }
+
+        function startFullEdit(idx) {
+          const arr = getProductsArray();
+          if (!arr || idx < 0 || idx >= arr.length) return;
+          const prod = arr[idx];
+          if (!prod) return;
+
+          editingIndex = idx;
+          editingProductId = prod.id ?? prod._id ?? null;
+
+          const f = locateProductFormFields();
+          if (f.saveBtn && !f.saveBtn.dataset.origLabel) {
+            f.saveBtn.dataset.origLabel = (f.saveBtn.textContent || "حفظ القطعة في المتجر").trim();
+          }
+
+          setFieldValue(f.name, prod.name ?? prod.title ?? "");
+          setFieldValue(f.cat, prod.category ?? prod.cat ?? "");
+          setFieldValue(f.price, prod.price ?? "");
+          setFieldValue(f.sale, prod.salePrice ?? prod.discountPrice ?? prod.oldPrice ?? "");
+          setFieldValue(
+            f.sizes,
+            Array.isArray(prod.sizes) ? prod.sizes.join(", ") : (prod.sizes ?? "")
+          );
+          setFieldValue(
+            f.colors,
+            Array.isArray(prod.colors) ? prod.colors.join(", ") : (prod.colors ?? "")
+          );
+          setFieldValue(f.img, prod.image ?? prod.img ?? prod.photo ?? "");
+          setFieldValue(f.desc, prod.description ?? prod.desc ?? "");
+
+          if (f.saveBtn) {
+            f.saveBtn.textContent = "💾 تحديث جميع بيانات القطعة";
+          }
+          ensureCancelEditButton(f.saveBtn);
+
+          const scrollTarget = f.name || f.cat || f.price || f.saveBtn;
+          if (scrollTarget && typeof scrollTarget.scrollIntoView === "function") {
+            scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          if (typeof toast === "function") {
+            toast(`تم تحميل بيانات «${prod.name || prod.title || "القطعة"}» للتعديل الكلي`);
+          }
+        }
+
+        function applyFullProductUpdate(e) {
+          if (editingIndex === null) return;
+          const arr = getProductsArray();
+          if (!arr) return;
+
+          const targetIdx = editingProductId !== null
+            ? arr.findIndex((item) => item && (item.id === editingProductId || item._id === editingProductId))
+            : editingIndex;
+
+          const finalIdx = targetIdx >= 0 ? targetIdx : editingIndex;
+          if (!arr[finalIdx]) return;
+
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+          }
+
+          const f = locateProductFormFields();
+          const current = arr[finalIdx];
+
+          const newName = f.name ? f.name.value.trim() : (current.name ?? current.title ?? "");
+          const newCat = f.cat ? f.cat.value : (current.category ?? current.cat ?? "");
+          const rawPrice = f.price ? f.price.value.trim() : "";
+          const newPrice = rawPrice !== "" ? Number(rawPrice) : (current.price ?? 0);
+
+          const rawSale = f.sale ? f.sale.value.trim() : "";
+          const newSale = rawSale !== "" ? Number(rawSale) : null;
+
+          const rawSizes = f.sizes ? f.sizes.value.trim() : "";
+          const newSizes = rawSizes
+            ? rawSizes.split(/[,،]/).map((s) => s.trim()).filter(Boolean)
+            : (Array.isArray(current.sizes) ? current.sizes : []);
+
+          const rawColors = f.colors ? f.colors.value.trim() : "";
+          const newColors = rawColors
+            ? rawColors.split(/[,،]/).map((c) => c.trim()).filter(Boolean)
+            : (Array.isArray(current.colors) ? current.colors : []);
+
+          const newImg = f.img && f.img.value.trim() ? f.img.value.trim() : (current.image ?? current.img ?? current.photo ?? "");
+          const newDesc = f.desc ? f.desc.value.trim() : (current.description ?? current.desc ?? "");
+
+          const updated = {
+            ...current,
+            name: newName || current.name || "قطعة",
+            title: newName || current.title || current.name || "قطعة",
+            category: newCat || current.category || current.cat || "",
+            cat: newCat || current.cat || current.category || "",
+            price: Number.isFinite(newPrice) ? newPrice : (current.price ?? 0),
+            salePrice: newSale,
+            discountPrice: newSale,
+            sizes: newSizes,
+            colors: newColors,
+            image: newImg,
+            img: newImg,
+            description: newDesc,
+            desc: newDesc
+          };
+
+          arr[finalIdx] = updated;
+          resetEditMode(true);
+          persistProductsChanges();
+
+          if (typeof toast === "function") {
+            toast("تم حفظ التعديل الكلي للقطعة بنجاح ✅");
+          }
+        }
+
+        // اعتراض نافذة prompt القديمة الخاصة بتعديل السعر فقط وتحويلها للتعديل الكلي
+        const nativePrompt = window.prompt ? window.prompt.bind(window) : null;
+        if (nativePrompt) {
+          window.prompt = function (message, defaultValue) {
+            const msgStr = String(message || "");
+            if (msgStr.includes("تعديل السعر") || msgStr.includes("السعر")) {
+              const arr = getProductsArray();
+              if (arr && arr.length) {
+                const matchedIdx = arr.findIndex((pItem) => pItem && String(pItem.price) === String(defaultValue || "").trim());
+                setTimeout(() => startFullEdit(matchedIdx >= 0 ? matchedIdx : 0), 30);
+              }
+              return null;
+            }
+            return nativePrompt(message, defaultValue);
+          };
+        }
+
+        // التقاط النقر على زر تعديل بجانب المنتجات في إدارة الألبسة
+        document.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest("button");
+          if (!btn) return;
+          const txt = (btn.textContent || "").trim();
+
+          if (txt.includes("تعديل") && !txt.includes("إلغاء التعديل") && !txt.includes("تحديث جميع بيانات القطعة")) {
+            const pane = document.getElementById("adminProductsPane") || document.getElementById("adminModal");
+            if (pane && pane.contains(btn)) {
+              const card = btn.closest("[data-prod-index], [data-index], .prod-row, .admin-prod-item, .card, li, tr, div");
+              let idx = -1;
+              if (card && card.dataset && (card.dataset.prodIndex !== undefined || card.dataset.index !== undefined)) {
+                idx = Number(card.dataset.prodIndex ?? card.dataset.index);
+              }
+              if (idx < 0) {
+                const editBtnsInPane = Array.from(pane.querySelectorAll("button")).filter((b) =>
+                  (b.textContent || "").trim().includes("تعديل")
+                );
+                idx = editBtnsInPane.indexOf(btn);
+              }
+              const arr = getProductsArray();
+              if (arr && idx >= 0 && idx < arr.length) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+                startFullEdit(idx);
+              }
+            }
+            return;
+          }
+
+          if (txt.includes("حفظ القطعة في المتجر") || txt.includes("تحديث جميع بيانات القطعة")) {
+            if (editingIndex !== null) {
+              applyFullProductUpdate(e);
+            }
+          }
+        }, true);
+      })();
+    </script>
+
 </body>
 </html>
