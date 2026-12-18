@@ -4897,90 +4897,102 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-orders-clean-v9">
-  .anaqa-hide-v9 { display: none !important; }
-  .anaqa-order-row-v9 {
+<style id="anaqa-orders-polish-v10">
+  .anaqa-hide-v10 {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    position: static !important;
+  }
+  .anaqa-order-row-v10 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 8px !important;
-    margin-top: 10px !important;
+    margin-top: 12px !important;
     width: 100% !important;
+    box-sizing: border-box !important;
   }
-  .anaqa-order-row-v9 > button,
-  .anaqa-order-row-v9 > a {
+  .anaqa-order-row-v10 > button,
+  .anaqa-order-row-v10 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
-    padding: 0 8px !important;
-    border-radius: 10px !important;
-    font-size: 12px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 10px !important;
+    border-radius: 12px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
     white-space: nowrap !important;
     writing-mode: horizontal-tb !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
+    gap: 6px !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+  .anaqa-order-row-v10 > button i,
+  .anaqa-order-row-v10 > a i {
+    flex: 0 0 auto !important;
+    font-size: 12px !important;
   }
 </style>
-<script id="anaqa-orders-clean-v9">
+<script id="anaqa-orders-polish-v10">
 (function () {
   function norm(s) {
     return String(s || "").replace(/\s+/g, " ").trim();
   }
 
-  function cleanOrdersView() {
-    // التأكد أننا داخل لوحة الإدارة (وليس واجهة المتجر الرئيسية)
+  function isUnwantedOrderControl(t) {
+    if (/^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t)) return true;
+    if (t.indexOf("الحالة الحالية") !== -1) return true;
+    if (t.indexOf("تأكيد الطلب") !== -1) return true;
+    if (t.indexOf("تم الشحن") !== -1) return true;
+    if (t === "إلغاء" || t === "✕ إلغاء" || t.indexOf("إلغاء الطلب") !== -1) return true;
+    return false;
+  }
+
+  function polishOrders() {
     var ordersTab = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer');
     var root = ordersTab || document.body;
 
-    // 1. إخفاء العدادات العلوية للطلبات فقط
-    document.querySelectorAll("button, span, div, p, strong, a").forEach(function (el) {
-      if (el.closest("#anaqa-orders-clean-v9")) return;
-      if (el.querySelector("button, a, input, select")) return;
-      var t = norm(el.textContent);
-      if (/^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t)) {
-        (el.closest("button, a") || el).classList.add("anaqa-hide-v9");
-      }
-    });
-
-    // 2. إخفاء الحالة الحالية وأزرار تأكيد الطلب / تم الشحن / إلغاء داخل بطاقات الطلبات
+    // 1. إخفاء العدادات وأزرار الحالة/الإلغاء داخل لوحة الطلبات فقط
     root.querySelectorAll("button, a, span, div, p, strong").forEach(function (el) {
-      if (el.closest("#anaqa-orders-clean-v9")) return;
+      if (el.closest("#anaqa-orders-polish-v10")) return;
       if (el.querySelector("button, a, input, select")) return;
       var t = norm(el.textContent);
-      if (
-        t.indexOf("الحالة الحالية") !== -1 ||
-        t.indexOf("تأكيد الطلب") !== -1 ||
-        t.indexOf("تم الشحن") !== -1 ||
-        t === "إلغاء" ||
-        t.indexOf("إلغاء الطلب") !== -1
-      ) {
-        var target = el.closest("button, a") || el;
-        if (target && !target.closest("#ordersTab, .modal-card") || t.indexOf("الحالة الحالية") !== -1 || t.indexOf("تأكيد الطلب") !== -1 || t.indexOf("تم الشحن") !== -1 || t === "إلغاء") {
-          target.classList.add("anaqa-hide-v9");
+      if (!isUnwantedOrderControl(t)) return;
+      var target = el.closest("button, a") || el;
+      target.classList.add("anaqa-hide-v10");
+      if (target.parentElement && target.parentElement.children.length === 1 && target.parentElement !== root) {
+        var p = target.parentElement;
+        var pTxt = norm(p.textContent);
+        if (isUnwantedOrderControl(pTxt) && p.offsetWidth < 140) {
+          p.classList.add("anaqa-hide-v10");
         }
       }
     });
 
-    // 3. تجميع الأزرار الثلاثة المتبقية داخل كل بطاقة طلب في صف واحد فقط (دون لمس أي أزرار خارج البطاقة)
+    // 2. ترتيب الأزرار الثلاثة المتبقية داخل كل بطاقة طلب: واتساب، حذف، طباعة الفاتورة
     var cards = new Set();
     root.querySelectorAll("button, a").forEach(function (btn) {
-      if (btn.classList.contains("anaqa-hide-v9")) return;
+      if (btn.classList.contains("anaqa-hide-v10")) return;
       var t = norm(btn.textContent);
       if (t.indexOf("واتساب") !== -1 || t.indexOf("طباعة") !== -1 || t === "حذف") {
         var p = btn.parentElement;
         var depth = 0;
-        while (p && p !== document.body && depth < 5) {
-          var hasPrint = p.textContent.indexOf("طباعة") !== -1;
-          var hasDel = /حذف/.test(p.textContent) || p.textContent.indexOf("حذف") !== -1;
-          if (hasPrint && hasDel && p.querySelectorAll("button, a").length >= 2 && p.querySelectorAll("button, a").length <= 12) {
+        while (p && p !== document.body && depth < 6) {
+          var txt = norm(p.textContent);
+          if (txt.indexOf("طباعة") !== -1 && txt.indexOf("حذف") !== -1) {
             cards.add(p);
             break;
           }
@@ -4991,26 +5003,24 @@
     });
 
     cards.forEach(function (card) {
-      var keep = [];
-      var seen = {};
+      var pick = { wa: null, del: null, print: null };
       card.querySelectorAll("button, a").forEach(function (btn) {
-        if (btn.classList.contains("anaqa-hide-v9")) return;
+        if (btn.classList.contains("anaqa-hide-v10")) return;
         var t = norm(btn.textContent);
-        var key = t.indexOf("واتساب") !== -1 ? "wa"
-                : (t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1) ? "print"
-                : (t === "حذف") ? "del" : "";
-        if (!key || seen[key]) return;
-        seen[key] = true;
-        keep.push(btn);
+        if (t.indexOf("واتساب") !== -1 && !pick.wa) pick.wa = btn;
+        else if (t === "حذف" && !pick.del) pick.del = btn;
+        else if ((t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1) && !pick.print) pick.print = btn;
       });
-      if (keep.length >= 2) {
-        var row = card.querySelector(".anaqa-order-row-v9");
+
+      var ordered = [pick.wa, pick.del, pick.print].filter(Boolean);
+      if (ordered.length >= 2) {
+        var row = card.querySelector(".anaqa-order-row-v10");
         if (!row) {
           row = document.createElement("div");
-          row.className = "anaqa-order-row-v9";
-          keep[0].parentNode.insertBefore(row, keep[0]);
+          row.className = "anaqa-order-row-v10";
+          ordered[0].parentNode.insertBefore(row, ordered[0]);
         }
-        keep.forEach(function (b) {
+        ordered.forEach(function (b) {
           if (b.parentElement !== row) row.appendChild(b);
         });
       }
@@ -5018,11 +5028,11 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", cleanOrdersView);
+    document.addEventListener("DOMContentLoaded", polishOrders);
   } else {
-    cleanOrdersView();
+    polishOrders();
   }
-  setInterval(cleanOrdersView, 800);
+  setInterval(polishOrders, 800);
 })();
 </script>
 </body>
