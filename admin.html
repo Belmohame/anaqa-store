@@ -5298,5 +5298,198 @@
   }, true);
 })();
 </script>
+<script id="anaqa-edit-full-product-v1">
+(function () {
+  if (window.__anaqaEditFullProductV1) return;
+  window.__anaqaEditFullProductV1 = true;
+
+  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+  let editingProduct = null;
+  let originalSaveBtnText = "";
+  let cancelBtn = null;
+
+  function cleanPriceNum(raw) {
+    const n = Number(String(raw ?? "").replace(/[^0-9.]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function getProductStorageKeys() {
+    return Object.keys(localStorage || {}).filter(k => /product|item|catalog|anaqa_prod/i.test(k));
+  }
+
+  function findProductInStorage(titleHint, priceHint) {
+    const tNorm = norm(titleHint).replace(/\s*\([^)]*\)\s*$/, "");
+    for (const k of getProductStorageKeys()) {
+      let parsed = null;
+      try { parsed = JSON.parse(localStorage.getItem(k)); } catch (_) { continue; }
+      if (Array.isArray(parsed)) {
+        const idx = parsed.findIndex(p => p && norm(p.name || p.title || "") === tNorm);
+        if (idx >= 0) return { key: k, container: parsed, index: idx, item: parsed[idx], isArray: true };
+      } else if (parsed && typeof parsed === "object") {
+        const list = Array.isArray(parsed.products) ? parsed.products : (Array.isArray(parsed.items) ? parsed.items : null);
+        if (list) {
+          const idx = list.findIndex(p => p && norm(p.name || p.title || "") === tNorm);
+          if (idx >= 0) return { key: k, container: parsed, listRef: list, index: idx, item: list[idx], isArray: false };
+        }
+      }
+    }
+    return { key: null, item: { name: tNorm, price: cleanPriceNum(priceHint) } };
+  }
+
+  function getRtdbBaseUrl() {
+    const input = document.querySelector("#adminModal input[value*='firebasedatabase.app'], #adminModal input[placeholder*='firebase' i]");
+    let url = norm(input ? (input.value || input.placeholder) : "");
+    if (!url) {
+      const txt = norm((document.getElementById("adminModal") || {}).innerText || "");
+      const m = txt.match(/[a-z0-9-]+-rtdb\.[a-z0-9-]+\.firebasedatabase\.app/i);
+      if (m) url = "https://" + m[0];
+    }
+    if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+    return url.replace(/\/+$/, "");
+  }
+
+  function findFormControls() {
+    const modal = document.getElementById("adminModal") || document.body;
+    const inputs = Array.from(modal.querySelectorAll("input, textarea, select"));
+    const byPh = ph => inputs.find(el => (el.placeholder || "").includes(ph));
+    return {
+      modal,
+      nameEl: byPh("اسم") || inputs.find(el => el.type === "text" && !/مقاس|لون|صورة|رابط/i.test(el.placeholder || "")),
+      catEl: modal.querySelector("select") || byPh("قسم") || byPh("فئة"),
+      priceEl: inputs.find(el => el.type === "number" || (el.placeholder || "").includes("السعر")),
+      sizesEl: byPh("المقاسات") || byPh("S, M"),
+      colorsEl: byPh("الألوان") || byPh("أسود"),
+      imgEl: byPh("صورة") || byPh("رابط"),
+      saveBtn: Array.from(modal.querySelectorAll("button")).find(b => norm(b.textContent).includes("حفظ القطعة"))
+    };
+  }
+
+  function setVal(el, val) {
+    if (!el) return;
+    el.value = val ?? "";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function ensureCancelButton(saveBtn) {
+    if (!saveBtn || cancelBtn) return;
+    cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "إلغاء التعديل";
+    cancelBtn.style.cssText = "margin-top:8px;width:100%;padding:10px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;cursor:pointer;";
+    cancelBtn.addEventListener("click", resetEditMode);
+    saveBtn.insertAdjacentElement("afterend", cancelBtn);
+  }
+
+  function resetEditMode() {
+    editingProduct = null;
+    const { saveBtn } = findFormControls();
+    if (saveBtn && originalSaveBtnText) saveBtn.textContent = originalSaveBtnText;
+    if (cancelBtn && cancelBtn.parentNode) {
+      cancelBtn.parentNode.removeChild(cancelBtn);
+      cancelBtn = null;
+    }
+  }
+
+  function openFullEditFromRow(editBtn) {
+    const row = editBtn.closest("tr, .card, .item, li, div") || editBtn.parentElement;
+    const rowText = norm(row ? row.innerText : "");
+    const priceMatch = rowText.match(/([0-9][0-9\s.,]*)\s*دج/);
+    const titlePart = rowText.replace(/تعديل|حذف/g, "").replace(/[0-9][0-9\s.,]*\s*دج.*/, "").trim();
+
+    const found = findProductInStorage(titlePart, priceMatch ? priceMatch[1] : "");
+    const item = found.item || {};
+    editingProduct = {
+      ...found,
+      id: item.id || item.key || item.code || "",
+      rawItem: item
+    };
+
+    const ctrls = findFormControls();
+    setVal(ctrls.nameEl, item.name || item.title || titlePart.replace(/\s*\([^)]*\)\s*$/, ""));
+    if (ctrls.catEl && (item.category || item.cat)) {
+      setVal(ctrls.catEl, item.category || item.cat);
+    }
+    setVal(ctrls.priceEl, item.price ?? (priceMatch ? cleanPriceNum(priceMatch[1]) : ""));
+    setVal(ctrls.sizesEl, Array.isArray(item.sizes) ? item.sizes.join(", ") : (item.sizes || ""));
+    setVal(ctrls.colorsEl, Array.isArray(item.colors) ? item.colors.join(", ") : (item.colors || ""));
+    setVal(ctrls.imgEl, item.image || item.img || item.photo || "");
+
+    if (ctrls.saveBtn) {
+      if (!originalSaveBtnText) originalSaveBtnText = ctrls.saveBtn.textContent;
+      ctrls.saveBtn.textContent = "تحديث القطعة بالكامل";
+      ensureCancelButton(ctrls.saveBtn);
+      ctrls.saveBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  async function persistFullProduct(e) {
+    if (!editingProduct) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const ctrls = findFormControls();
+    const updatedItem = {
+      ...(editingProduct.rawItem || {}),
+      name: norm(ctrls.nameEl ? ctrls.nameEl.value : "") || editingProduct.rawItem?.name || "",
+      category: ctrls.catEl ? norm(ctrls.catEl.value) : (editingProduct.rawItem?.category || ""),
+      price: cleanPriceNum(ctrls.priceEl ? ctrls.priceEl.value : editingProduct.rawItem?.price),
+      sizes: norm(ctrls.sizesEl ? ctrls.sizesEl.value : "").split(/[,،]/).map(s => s.trim()).filter(Boolean),
+      colors: norm(ctrls.colorsEl ? ctrls.colorsEl.value : "").split(/[,،]/).map(s => s.trim()).filter(Boolean),
+      image: norm(ctrls.imgEl ? ctrls.imgEl.value : "") || editingProduct.rawItem?.image || "",
+      updatedAt: new Date().toISOString()
+    };
+
+    if (editingProduct.key && editingProduct.container) {
+      if (editingProduct.isArray) {
+        editingProduct.container[editingProduct.index] = updatedItem;
+        localStorage.setItem(editingProduct.key, JSON.stringify(editingProduct.container));
+      } else if (editingProduct.listRef) {
+        editingProduct.listRef[editingProduct.index] = updatedItem;
+        localStorage.setItem(editingProduct.key, JSON.stringify(editingProduct.container));
+      }
+    }
+
+    const base = getRtdbBaseUrl();
+    const prodId = updatedItem.id || updatedItem.key;
+    if (base && prodId) {
+      try {
+        await fetch(`${base}/products/${encodeURIComponent(prodId)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedItem)
+        });
+      } catch (_) {}
+    }
+
+    resetEditMode();
+    if (typeof window.renderAdminProducts === "function") window.renderAdminProducts();
+    if (typeof window.renderProducts === "function") window.renderProducts();
+    alert("تم تحديث بيانات القطعة بالكامل");
+  }
+
+  // اعتراض النقر على زر "تعديل" داخل إدارة المنتجات لمنع prompt السعر فقط
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.closest("#adminModal")) return;
+    const txt = norm(btn.textContent);
+    if (txt === "تعديل" || (txt.includes("تعديل") && !txt.includes("إلغاء"))) {
+      const inOrders = !!btn.closest('[class*="order"]');
+      if (inOrders) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openFullEditFromRow(btn);
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.closest("#adminModal")) return;
+    if (norm(btn.textContent).includes("تحديث القطعة بالكامل")) {
+      persistFullProduct(e);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
