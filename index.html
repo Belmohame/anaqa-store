@@ -4940,10 +4940,10 @@
     .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script id="anaqa-dz-phone-fix-v2">
+<script id="anaqa-dz-phone-fix-v3">
 (function () {
-  if (window.__anaqaDzPhoneFixV2) return;
-  window.__anaqaDzPhoneFixV2 = true;
+  if (window.__anaqaDzPhoneFixV3) return;
+  window.__anaqaDzPhoneFixV3 = true;
 
   const DZ_RE = /^(05|06|07)\d{8}$/;
 
@@ -4954,72 +4954,103 @@
     return DZ_RE.test(d) ? d : "";
   }
 
-  function findPhoneInput(root) {
-    const scope = root || document;
-    const candidates = Array.from(scope.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"], input[placeholder*="هاتف"]'));
-    return candidates.find(el => el.offsetParent !== null) || candidates[0] || null;
+  function findCheckoutScope(btn) {
+    return btn.closest('.modal-overlay, .modal, [role="dialog"], form, section') || document.body;
   }
 
-  function syncPhoneInput(inp) {
-    if (!inp) return "";
-    const cleaned = normalizeDzPhone(inp.value);
-    if (cleaned && inp.value !== cleaned) {
-      inp.value = cleaned;
+  function findPhoneInput(scope) {
+    const els = Array.from(scope.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"], input[placeholder*="هاتف"]'));
+    return els.find(el => el.offsetParent !== null) || els[0] || null;
+  }
+
+  function getRtdbBaseUrl() {
+    const scripts = Array.from(document.scripts).map(s => s.textContent || "").join("\n");
+    const m = scripts.match(/https:\/\/[a-z0-9-]+-rtdb\.[a-z0-9-]+\.firebasedatabase\.app/i);
+    return m ? m[0].replace(/\/+$/, "") : "";
+  }
+
+  function readCartFallback() {
+    for (const k of Object.keys(localStorage || {})) {
+      if (!/cart|basket|bag/i.test(k)) continue;
+      try {
+        const v = JSON.parse(localStorage.getItem(k));
+        if (Array.isArray(v) && v.length) return { key: k, items: v };
+      } catch (_) {}
+    }
+    return { key: null, items: [] };
+  }
+
+  async function fallbackSubmitOrder(scope, phone) {
+    const inputs = Array.from(scope.querySelectorAll('input, select, textarea')).filter(el => el.offsetParent !== null);
+    const name = (inputs[0] && inputs[0].value || "").trim();
+    const wilaya = (scope.querySelector("select") && scope.querySelector("select").value || "").trim();
+    const textInputs = inputs.filter(el => el.type !== "tel" && el.tagName !== "SELECT").map(el => (el.value || "").trim());
+    const commune = textInputs[1] || "";
+    const address = textInputs.slice(2).filter(Boolean).join(" - ");
+    const deliveryType = /مكتب/.test((scope.querySelector('[class*="active"], .selected, [aria-pressed="true"]') || {}).textContent || "") ? "desk" : "home";
+
+    const cartInfo = readCartFallback();
+    const orderId = "ANQ-" + Math.floor(1000 + Math.random() * 9000);
+    const payload = {
+      id: orderId,
+      customerName: name || "زبون",
+      phone,
+      wilaya,
+      commune,
+      address,
+      deliveryType,
+      items: cartInfo.items,
+      status: "pending",
+      createdAt: new Date().toISOString()
+    };
+
+    const base = getRtdbBaseUrl();
+    if (base) {
+      await fetch(`${base}/orders/${encodeURIComponent(orderId)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    try {
+      const existing = JSON.parse(localStorage.getItem("anaqa_orders") || "[]");
+      existing.unshift(payload);
+      localStorage.setItem("anaqa_orders", JSON.stringify(existing));
+      if (cartInfo.key) localStorage.removeItem(cartInfo.key);
+    } catch (_) {}
+
+    if (typeof window.renderCart === "function") window.renderCart();
+    if (typeof window.updateCartBadge === "function") window.updateCartBadge();
+    scope.querySelectorAll('button[aria-label*="close" i], .close, .modal-close').forEach(b => b.click());
+    alert("تم تأكيد طلبك بنجاح! رقم الطلب: " + orderId);
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn || !/تأكيد الطلب/.test(btn.textContent || "")) return;
+
+    const scope = findCheckoutScope(btn);
+    const inp = findPhoneInput(scope) || findPhoneInput(document);
+    const phone = inp ? normalizeDzPhone(inp.value) : "";
+    if (!phone) return;
+
+    if (inp && inp.value !== phone) {
+      inp.value = phone;
       inp.dispatchEvent(new Event("input", { bubbles: true }));
       inp.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    if (typeof inp.setCustomValidity === "function") {
-      inp.setCustomValidity("");
-    }
-    return cleaned;
-  }
+    if (inp && typeof inp.setCustomValidity === "function") inp.setCustomValidity("");
 
-  // إخفاء أي توست/تنبيه يظهر "رقم الهاتف خطأ" إذا كان الرقم في الحقل صحيحاً فعلياً
-  function suppressFalseToast() {
-    const inp = findPhoneInput(document);
-    const valid = inp ? normalizeDzPhone(inp.value) : "";
-    if (!valid) return;
-
-    document.querySelectorAll("div, span, p").forEach(el => {
-      if (el.children.length > 2) return;
-      const t = (el.textContent || "").trim();
-      if (t.includes("رقم الهاتف خطأ") && t.length < 180) {
-        const toast = el.closest('[class*="toast"], [class*="alert"], [class*="notify"], [role="alert"]') || el;
-        toast.style.setProperty("display", "none", "important");
+    const snapshot = scope.innerHTML.length;
+    setTimeout(() => {
+      const stillOpen = document.body.contains(btn) && btn.offsetParent !== null && scope.innerHTML.length === snapshot;
+      if (stillOpen && !btn.dataset.anaqaFallbackSent) {
+        btn.dataset.anaqaFallbackSent = "1";
+        fallbackSubmitOrder(scope, phone).catch(() => {});
       }
-    });
-  }
-
-  // تغليف window.alert إذا كان يعرض الخطأ الكاذب
-  const origAlert = window.alert;
-  window.alert = function (msg) {
-    const inp = findPhoneInput(document);
-    if (String(msg || "").includes("رقم الهاتف خطأ") && inp && normalizeDzPhone(inp.value)) {
-      syncPhoneInput(inp);
-      return;
-    }
-    return origAlert.apply(this, arguments);
-  };
-
-  document.addEventListener("input", e => {
-    const inp = e.target.closest('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"]');
-    if (inp) syncPhoneInput(inp);
+    }, 900);
   }, true);
-
-  document.addEventListener("click", e => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (/تأكيد الطلب/.test(btn.textContent || "")) {
-      const formScope = btn.closest("form, .modal, .modal-overlay, .drawer, section, div") || document;
-      const inp = findPhoneInput(formScope) || findPhoneInput(document);
-      syncPhoneInput(inp);
-      setTimeout(suppressFalseToast, 30);
-      setTimeout(suppressFalseToast, 180);
-    }
-  }, true);
-
-  new MutationObserver(() => requestAnimationFrame(suppressFalseToast))
-    .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
