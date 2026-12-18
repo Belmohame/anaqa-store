@@ -759,10 +759,69 @@
       delivType: "desk"
     };
 
+    let __anaqaSyncTimer = null;
+    function getFirebaseBaseUrl() {
+      try {
+        const saved = (localStorage.getItem("anaqa_firebase_db_url_v1") || "").trim();
+        const base = saved || "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
+        return base.replace(/\/+$/, "");
+      } catch (_) {
+        return "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
+      }
+    }
+
+    async function syncProductsToFirebase(list) {
+      try {
+        const base = getFirebaseBaseUrl();
+        const arr = Array.isArray(list) ? list.filter(Boolean) : [];
+        const ts = Date.now();
+        const delKey = "anaqa_products_deleted_at_v1";
+        let prevDel = 0;
+        try { prevDel = Number(localStorage.getItem(delKey) || "0") || 0; } catch (_) {}
+        const lastDeletedAt = arr.length === 0 ? ts : prevDel;
+        if (arr.length === 0) {
+          try { localStorage.setItem(delKey, String(ts)); } catch (_) {}
+        }
+        const syncPayload = {
+          initialized: true,
+          deletedAll: arr.length === 0,
+          lastDeletedAt,
+          updatedAt: ts,
+          items: arr,
+        };
+        await fetch(base + "/anaqa_store/productsSync.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(syncPayload),
+        });
+
+        const mapObj = {};
+        arr.forEach((item, idx) => {
+          if (!item || typeof item !== "object") return;
+          const id = String(item.id || ("prod-" + ts + "-" + idx));
+          mapObj[id] = Object.assign({}, item, { id });
+        });
+        await fetch(base + "/products.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.keys(mapObj).length ? mapObj : null),
+        });
+      } catch (_) {}
+    }
+
+    function scheduleProductsSync() {
+      clearTimeout(__anaqaSyncTimer);
+      const snapshot = Array.isArray(STATE.products) ? STATE.products.slice() : [];
+      __anaqaSyncTimer = setTimeout(() => {
+        syncProductsToFirebase(snapshot);
+      }, 250);
+    }
+
     function saveAll() {
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(STATE.products));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(STATE.orders));
       localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(STATE.cart));
+      scheduleProductsSync();
     }
 
     function fmt(n) {
