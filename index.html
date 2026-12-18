@@ -5392,6 +5392,7 @@
     rerenderAll();
   }
 
+  window.__anaqaCloudLastDeletedAt = window.__anaqaCloudLastDeletedAt || 0;
   async function pushProducts(list, isMutation) {
     const base = getDbBase();
     if (!base) return false;
@@ -5404,7 +5405,13 @@
     }
     try { localStorage.setItem(META_KEY, "1"); } catch (_) {}
 
-    const payload = { initialized: true, deletedAll: arr.length === 0, updatedAt: ts, items: arr };
+    const isDefaultSeed = arr.length > 0 && arr.every(p => /^fsh-[1-6]$/.test(String(p && p.id || "")));
+    if (isDefaultSeed && window.__anaqaCloudLastDeletedAt > 0) {
+      return false;
+    }
+    const lastDeletedAt = arr.length === 0 ? ts : Math.max(window.__anaqaCloudLastDeletedAt || 0, Number(localStorage.getItem(DEL_KEY) || 0) || 0);
+    window.__anaqaCloudLastDeletedAt = lastDeletedAt;
+    const payload = { initialized: true, deletedAll: arr.length === 0, lastDeletedAt, updatedAt: ts, items: arr };
     try {
       const r1 = await fetch(base + "/anaqa_store/productsSync.json", {
         method: "PUT",
@@ -5441,6 +5448,13 @@
       if (!parsed || !Array.isArray(parsed.items)) return;
 
       const remoteTs = Number(parsed.updatedAt || 0);
+      const remoteDelAt = Number(parsed.lastDeletedAt || (parsed.deletedAll ? remoteTs : 0) || 0);
+      window.__anaqaCloudLastDeletedAt = Math.max(window.__anaqaCloudLastDeletedAt || 0, remoteDelAt);
+      if (remoteDelAt > lastLocalEditAt && parsed.items.length === 0) {
+        lastLocalEditAt = remoteDelAt;
+        applyProducts([], remoteTs);
+        return;
+      }
       // إذا كان الحذف/التعديل المحلي أحدث من السحابة بوضوح، لا تسترجع القديم
       if (!force && lastLocalEditAt > remoteTs + 1500) {
         await pushProducts(getLocalProducts(), false);
