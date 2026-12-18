@@ -4875,5 +4875,24 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
+<style id="anaqa-hide-track-v1">
+  .anaqa-hide-track-box { display: none !important; }
+</style>
+<script id="anaqa-hide-track-v1">
+(function () {
+  function hideTrack() {
+    document.querySelectorAll("section, div, form, aside, .card, .box").forEach(el => {
+      if (el.id === "adminModal" || el.closest("#adminModal")) return;
+      const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if ((t.includes("تتبع طلبي") || t.includes("إلغاء الطلب") || t.includes("حالة الطلب ()")) && t.length < 260) {
+        el.classList.add("anaqa-hide-track-box");
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideTrack);
+  else hideTrack();
+  new MutationObserver(hideTrack).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
