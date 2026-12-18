@@ -1152,10 +1152,21 @@
       renderCartModal();
     });
 
+    
+      function normalizeDzPhoneValue(raw) {
+        const mapAr = s => String(s || "")
+          .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+          .replace(/[۰-۹]/g, d => "0123456789"["۰-۹".indexOf(d)]);
+        let digits = mapAr(raw).replace(/\D+/g, "");
+        if (digits.startsWith("00213") && digits.length === 14) digits = "0" + digits.slice(5);
+        else if (digits.startsWith("213") && digits.length === 12) digits = "0" + digits.slice(3);
+        return digits;
+      }
+
     document.getElementById("submitOrderBtn").addEventListener("click", () => {
       if (!STATE.cart.length) return toast("السلة فارغة");
       const customer = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
+      const phone = normalizeDzPhoneValue(document.getElementById("custPhone").value);
       const wIdx = Number(document.getElementById("custWilaya").value || 15);
       const wilaya = WILAYAS[wIdx][0];
       const commune = document.getElementById("custCommune").value.trim();
@@ -1492,6 +1503,13 @@
           const inp = findPhoneInput();
           if (!inp) return;
           if (!checkPhoneInput(true)) {
+          const __rawPhoneEl = document.getElementById("custPhone");
+          const __normPhone = __rawPhoneEl ? normalizeDzPhoneValue(__rawPhoneEl.value) : "";
+          if (/^(05|06|07)\d{8}$/.test(__normPhone)) {
+            if (__rawPhoneEl && __rawPhoneEl.value !== __normPhone) __rawPhoneEl.value = __normPhone;
+            return;
+          }
+
             e.preventDefault();
             e.stopPropagation();
             if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
@@ -1590,6 +1608,13 @@
           if (!isOrderBtn) return;
 
           if (!validateCustPhone(true)) {
+          const __rawPhoneEl = document.getElementById("custPhone");
+          const __normPhone = __rawPhoneEl ? normalizeDzPhoneValue(__rawPhoneEl.value) : "";
+          if (/^(05|06|07)\d{8}$/.test(__normPhone)) {
+            if (__rawPhoneEl && __rawPhoneEl.value !== __normPhone) __rawPhoneEl.value = __normPhone;
+            return;
+          }
+
             e.preventDefault();
             e.stopPropagation();
             if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
