@@ -5073,10 +5073,10 @@
   }
 })();
 </script>
-<script id="anaqa-wa-invoice-v24">
+<script id="anaqa-wa-invoice-v25">
 (function () {
-  if (window.__anaqaWaInvoiceV24) return;
-  window.__anaqaWaInvoiceV24 = true;
+  if (window.__anaqaWaInvoiceV25) return;
+  window.__anaqaWaInvoiceV25 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
   let lastTriggerBtn = null;
@@ -5087,72 +5087,188 @@
     return /^(05|06|07)\d{8}$/.test(d) ? d : "";
   }
 
-  function extractOrderData(triggerEl) {
-    const card = triggerEl
+  function fmtDzd(val) {
+    const n = Number(String(val ?? "").replace(/[^0-9.]/g, ""));
+    if (!Number.isFinite(n) || n === 0) return "";
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " دج";
+  }
+
+  function findOrderInStorage(phone, totalNum, orderIdHint) {
+    try {
+      const keys = Object.keys(localStorage || {});
+      for (const k of keys) {
+        if (!/order|cmd|anaqa|cart|invoice/i.test(k)) continue;
+        let parsed = null;
+        try { parsed = JSON.parse(localStorage.getItem(k)); } catch (_) { continue; }
+        const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.orders) ? parsed.orders : null);
+        if (!list) continue;
+        for (const o of list) {
+          if (!o || typeof o !== "object") continue;
+          const p = cleanDzPhone(o.phone || o.mobile || o.tel || o.customerPhone || "");
+          const oid = String(o.id || o.orderId || o.code || o.ref || "");
+          const tot = Number(String(o.total ?? o.grandTotal ?? o.finalTotal ?? "").replace(/[^0-9.]/g, ""));
+          if ((phone && p === phone) || (orderIdHint && oid && orderIdHint.includes(oid)) || (totalNum && tot && tot === totalNum)) {
+            return o;
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function extractFromDom(triggerEl) {
+    let card = triggerEl
       ? (triggerEl.closest('[class*="order"], .card, .item, li') || triggerEl.parentElement)
-      : document.querySelector("#adminModal [class*='order'], #adminModal .card");
-    const rawText = card ? card.innerText : "";
+      : null;
+
+    // الصعود إذا كانت البطاقة لا تحتوي على اسم/عنوان/منتجات
+    let hops = 0;
+    while (card && card.id !== "adminModal" && hops < 4) {
+      const t = card.innerText || "";
+      if (t.includes("دج") && (t.includes("05") || t.includes("06") || t.includes("07"))) break;
+      card = card.parentElement;
+      hops++;
+    }
+    if (!card) card = document.querySelector("#adminModal");
+
+    const rawText = card ? (card.innerText || "") : "";
     const text = norm(rawText);
 
     const phoneMatch = text.match(/\b0[567]\d{8}\b/);
     const phone = phoneMatch ? phoneMatch[0] : "";
 
-    const totalMatch = text.match(/(\d[\d\s.,]*)\s*دج/);
-    const total = totalMatch ? norm(totalMatch[1]) + " دج" : "حسب الفاتورة";
-
-    const idMatch = text.match(/(?:ORD-[A-Z0-9]+|#\d+|طلب\s*رقم\s*[:：]?\s*\S+)/i);
-    const orderId = idMatch
-      ? norm(idMatch[0].replace(/^طلب\s*رقم\s*[:：]?\s*/i, ""))
-      : ("ORD-" + Date.now().toString().slice(-6));
-
     const nameMatch = text.match(/([\u0600-\u06FFa-zA-Z\s]{2,30})\s*[—\-]\s*0[567]\d{8}/);
-    const customerName = nameMatch ? norm(nameMatch[1]) : "الزبون";
+    const customerName = nameMatch ? norm(nameMatch[1]) : "";
+
+    const idMatch = text.match(/\bORD-[A-Z0-9]+\b/i);
+    const orderId = idMatch ? idMatch[0].toUpperCase() : "";
 
     const lines = rawText.split(/\n+/).map(norm).filter(Boolean);
-    const items = lines.filter(l => l.startsWith("•") || l.startsWith("-") || l.includes("×"));
-    const deliveryLine = lines.find(l => l.includes("توصيل") || l.includes("مكتب") || l.includes("منزل")) || "حسب اختيار الزبون";
-    const addressLine = lines.find(l => l.includes("عين الدفلى") || l.includes("الجزائر") || l.includes("شارع") || l.includes("حي") || l.includes("عنوان")) || "حسب العنوان المسجل";
+
+    // استخراج المنتجات مع أسعارها
+    const itemLines = lines.filter(l =>
+      (l.startsWith("•") || l.startsWith("-") || l.includes("×") || l.includes("x")) &&
+      !l.includes("منزل:") && !l.includes("مكتب:") && !l.includes("توصيل")
+    );
+
+    // استخراج سعر التوصيل والمجموع
+    let deliveryFee = "";
+    let deliveryMode = "";
+    const delMatch = text.match(/(منزل|مكتب|توصيل)[^)\n]*?[:：]?\s*([0-9][0-9\s.,]*\s*دج)/i);
+    if (delMatch) {
+      deliveryMode = delMatch[1];
+      deliveryFee = norm(delMatch[2]);
+    }
+
+    const totalMatches = [...text.matchAll(/([0-9][0-9\s.,]*)\s*دج/g)].map(m => ({
+      str: norm(m[1]) + " دج",
+      num: Number(m[1].replace(/[^0-9]/g, ""))
+    }));
+    const finalTotalObj = totalMatches.length ? totalMatches[0] : null;
+
+    // استخراج العنوان
+    const addressLine = lines.find(l =>
+      !l.includes("دج") &&
+      !l.includes("05") && !l.includes("06") && !l.includes("07") &&
+      (l.includes("/") || l.includes("حي") || l.includes("شارع") || l.includes("عين") || l.includes("الجزائر") || l.includes("عنوان"))
+    ) || lines.find(l => l.includes("منزل:") || l.includes("مكتب:")) || "";
 
     return {
-      orderId,
-      customerName,
+      card,
       phone,
-      items: items.length ? items : ["• تفاصيل الطلب مسجلة في لوحة الإدارة"],
-      total,
-      delivery: deliveryLine,
+      customerName,
+      orderId,
+      itemLines,
+      deliveryMode,
+      deliveryFee,
+      finalTotal: finalTotalObj ? finalTotalObj.str : "",
+      finalTotalNum: finalTotalObj ? finalTotalObj.num : 0,
       address: addressLine
     };
   }
 
-  function buildInvoiceMessage(d) {
+  function buildFullInvoice(triggerEl, fallbackPhone) {
+    const dom = extractFromDom(triggerEl);
+    const phone = cleanDzPhone(dom.phone) || cleanDzPhone(fallbackPhone);
+    const stored = findOrderInStorage(phone, dom.finalTotalNum, dom.orderId);
+
+    const name = norm(
+      (stored && (stored.customerName || stored.name || stored.fullName || stored.client)) ||
+      dom.customerName ||
+      "الزبون"
+    );
+
+    const oid = norm(
+      (stored && (stored.id || stored.orderId || stored.code || stored.ref)) ||
+      dom.orderId ||
+      ("ORD-" + Date.now().toString().slice(-6))
+    );
+
+    // قائمة المنتجات + أسعارها
+    let productsText = "";
+    if (stored && Array.isArray(stored.items || stored.products || stored.cart) && (stored.items || stored.products || stored.cart).length) {
+      const arr = stored.items || stored.products || stored.cart;
+      productsText = arr.map(it => {
+        if (typeof it === "string") return "• " + norm(it);
+        const title = norm(it.name || it.title || it.productName || "منتج");
+        const variant = it.size || it.color || it.variant ? ` [${norm([it.size, it.color, it.variant].filter(Boolean).join(" - "))}]` : "";
+        const qty = Number(it.qty || it.quantity || 1);
+        const price = fmtDzd(it.price || it.unitPrice || it.total);
+        return `• ${title}${variant} × ${qty}${price ? ` (${price})` : ""}`;
+      }).join("\n");
+    } else if (dom.itemLines.length) {
+      productsText = dom.itemLines.map(l => l.startsWith("•") ? l : "• " + l).join("\n");
+    } else {
+      productsText = "• راجع تفاصيل المنتجات في لوحة الإدارة";
+    }
+
+    // سعر التوصيل
+    const storedDelFee = stored ? fmtDzd(stored.deliveryPrice ?? stored.shippingPrice ?? stored.deliveryFee ?? stored.shipping) : "";
+    const storedDelType = stored ? norm(stored.deliveryType || stored.deliveryMode || stored.shippingType || "") : "";
+    const deliveryText = (storedDelType || dom.deliveryMode)
+      ? `${storedDelType || dom.deliveryMode}${storedDelFee || dom.deliveryFee ? ` — ${storedDelFee || dom.deliveryFee}` : ""}`
+      : (storedDelFee || dom.deliveryFee || "مشمول / حسب الولاية");
+
+    // السعر النهائي
+    const storedTotal = stored ? fmtDzd(stored.total ?? stored.grandTotal ?? stored.finalTotal) : "";
+    const totalText = storedTotal || dom.finalTotal || "يُحدّد عند التأكيد";
+
+    // العنوان
+    const addressText = norm(
+      (stored && (stored.address || stored.fullAddress || [stored.wilaya, stored.commune, stored.street].filter(Boolean).join(" - "))) ||
+      dom.address ||
+      "حسب العنوان المسجل في الطلب"
+    );
+
     return [
-      "✨ *أناقة للألبسة* ✨",
+      "✨ *أهلاً بك في أناقة للألبسة* ✨",
+      `يا مرحباً *${name}*، اختيارك يشرّفنا وذوقك راقٍ جداً!`,
       "",
-      "مرحباً " + d.customerName + "،",
-      "يسعدنا إخبارك باستلام طلبك رقم *" + d.orderId + "*.",
+      `🧾 *رقم الطلب:* ${oid}`,
+      phone ? `📞 *الهاتف:* ${phone}` : "",
       "",
-      "📦 *المنتجات:*",
-      d.items.map(i => i.startsWith("•") ? i : "• " + i).join("\n"),
+      "🛍️ *مشترياتك وأسعارها:*",
+      productsText,
       "",
-      "💰 *المجموع:* " + d.total,
-      "🚚 *التوصيل:* " + d.delivery,
-      "📍 *العنوان:* " + d.address,
+      `🚚 *التوصيل:* ${deliveryText}`,
+      `💳 *السعر النهائي:* *${totalText}*`,
+      `📍 *العنوان:* ${addressText}`,
       "",
-      "سنتواصل معك لتأكيد التفاصيل وموعد التوصيل.",
-      "شكراً لاختيارك *أناقة للألبسة* 🤍"
-    ].join("\n");
+      "سيتواصل معك فريقنا قريباً لتأكيد الطلب وتحديد موعد الاستلام.",
+      "شكراً لثقتك بـ *أناقة للألبسة* 🤍"
+    ].filter(line => line !== "").join("\n");
   }
 
   function rewriteWaUrl(urlStr) {
     if (!urlStr || !/wa\.me|whatsapp\.com/i.test(urlStr)) return urlStr;
     try {
       const u = new URL(urlStr);
-      const txt = decodeURIComponent(u.searchParams.get("text") || "");
-      if (txt && !txt.includes("تحديث الطلب رقم")) return urlStr;
-      const d = extractOrderData(lastTriggerBtn);
-      const dzPhone = cleanDzPhone(d.phone) || cleanDzPhone(u.pathname.replace(/\D+/g, ""));
+      const fallbackPhone = cleanDzPhone(u.pathname.replace(/\D+/g, ""));
+      const invoiceMsg = buildFullInvoice(lastTriggerBtn, fallbackPhone);
+      const dom = extractFromDom(lastTriggerBtn);
+      const dzPhone = cleanDzPhone(dom.phone) || fallbackPhone;
       if (dzPhone) u.pathname = "/213" + dzPhone.slice(1);
-      u.searchParams.set("text", buildInvoiceMessage(d));
+      u.searchParams.set("text", invoiceMsg);
       return u.toString();
     } catch (_) {
       return urlStr;
