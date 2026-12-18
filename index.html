@@ -605,6 +605,14 @@
     opacity: 1 !important;
   }
 </style>
+<style id="anaqa-tg-inputs-ltr">
+  #tgBotTokenInput, #tgChatIdInput,
+  input[id*="Token" i], input[id*="ChatId" i] {
+    direction: ltr !important;
+    unicode-bidi: plaintext !important;
+    text-align: left !important;
+  }
+</style>
 </head>
 <body>
   <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨</div>
@@ -5179,6 +5187,47 @@
     if (changed) saveSeen([...seen]);
   }
   setInterval(notifyNewOrders, 4000);
+})();
+</script>
+<script id="anaqa-tg-token-unreverse">
+(function () {
+  function unreverseToken(tok) {
+    tok = String(tok || "").trim();
+    if (/^[A-Za-z0-9_-]+:\d{6,15}$/.test(tok)) {
+      const parts = tok.split(":");
+      return parts[1] + ":" + parts[0];
+    }
+    return tok;
+  }
+  const origFetch = window.fetch;
+  if (typeof origFetch === "function" && !origFetch.__anaqaTgFixed) {
+    window.fetch = function (input, init) {
+      try {
+        let url = typeof input === "string" ? input : (input && input.url) || "";
+        const m = url.match(/^(https:\/\/api\.telegram\.org\/bot)([^/]+)(\/.+)$/);
+        if (m) {
+          const decoded = decodeURIComponent(m[2]);
+          const fixed = unreverseToken(decoded);
+          if (fixed !== decoded) {
+            const newUrl = m[1] + encodeURIComponent(fixed) + m[3];
+            if (typeof input === "string") input = newUrl;
+            else input = new Request(newUrl, input);
+          }
+        }
+      } catch (_) {}
+      return origFetch.call(this, input, init);
+    };
+    window.fetch.__anaqaTgFixed = true;
+  }
+  const inp = document.getElementById("tgBotTokenInput");
+  if (inp && !inp.dataset.ltrFix) {
+    inp.dataset.ltrFix = "1";
+    inp.setAttribute("dir", "ltr");
+    inp.addEventListener("blur", () => {
+      const fixed = unreverseToken(inp.value);
+      if (fixed !== inp.value) inp.value = fixed;
+    });
+  }
 })();
 </script>
 </body>
