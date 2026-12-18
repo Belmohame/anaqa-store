@@ -4897,44 +4897,132 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-safe-v8">
-  .anaqa-hide-v8 { display: none !important; }
-  [class*="order"] button,
-  [class*="order"] a.btn {
-    writing-mode: horizontal-tb !important;
+<style id="anaqa-orders-clean-v9">
+  .anaqa-hide-v9 { display: none !important; }
+  .anaqa-order-row-v9 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+    width: 100% !important;
+  }
+  .anaqa-order-row-v9 > button,
+  .anaqa-order-row-v9 > a {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
     white-space: nowrap !important;
+    writing-mode: horizontal-tb !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 </style>
-<script id="anaqa-safe-v8">
+<script id="anaqa-orders-clean-v9">
 (function () {
   function norm(s) {
     return String(s || "").replace(/\s+/g, " ").trim();
   }
-  function hideOrderStatusOnly() {
-    var hasOrdersTab = Array.from(document.querySelectorAll("button, a, h1, h2, h3")).some(function (el) {
-      return norm(el.textContent).indexOf("الطلبات") !== -1;
-    });
-    if (!hasOrdersTab) return;
 
-    document.querySelectorAll("button, a, span, div, p, strong").forEach(function (el) {
-      if (el.closest("#anaqa-safe-v8")) return;
+  function cleanOrdersView() {
+    // التأكد أننا داخل لوحة الإدارة (وليس واجهة المتجر الرئيسية)
+    var ordersTab = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer');
+    var root = ordersTab || document.body;
+
+    // 1. إخفاء العدادات العلوية للطلبات فقط
+    document.querySelectorAll("button, span, div, p, strong, a").forEach(function (el) {
+      if (el.closest("#anaqa-orders-clean-v9")) return;
+      if (el.querySelector("button, a, input, select")) return;
+      var t = norm(el.textContent);
+      if (/^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t)) {
+        (el.closest("button, a") || el).classList.add("anaqa-hide-v9");
+      }
+    });
+
+    // 2. إخفاء الحالة الحالية وأزرار تأكيد الطلب / تم الشحن / إلغاء داخل بطاقات الطلبات
+    root.querySelectorAll("button, a, span, div, p, strong").forEach(function (el) {
+      if (el.closest("#anaqa-orders-clean-v9")) return;
       if (el.querySelector("button, a, input, select")) return;
       var t = norm(el.textContent);
       if (
-        /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*:\s*\d+$/.test(t) ||
         t.indexOf("الحالة الحالية") !== -1 ||
-        t === "تأكيد الطلب" || t === "تم الشحن" || t === "إلغاء" || t === "إلغاء الطلب"
+        t.indexOf("تأكيد الطلب") !== -1 ||
+        t.indexOf("تم الشحن") !== -1 ||
+        t === "إلغاء" ||
+        t.indexOf("إلغاء الطلب") !== -1
       ) {
-        (el.closest("button, a") || el).classList.add("anaqa-hide-v8");
+        var target = el.closest("button, a") || el;
+        if (target && !target.closest("#ordersTab, .modal-card") || t.indexOf("الحالة الحالية") !== -1 || t.indexOf("تأكيد الطلب") !== -1 || t.indexOf("تم الشحن") !== -1 || t === "إلغاء") {
+          target.classList.add("anaqa-hide-v9");
+        }
+      }
+    });
+
+    // 3. تجميع الأزرار الثلاثة المتبقية داخل كل بطاقة طلب في صف واحد فقط (دون لمس أي أزرار خارج البطاقة)
+    var cards = new Set();
+    root.querySelectorAll("button, a").forEach(function (btn) {
+      if (btn.classList.contains("anaqa-hide-v9")) return;
+      var t = norm(btn.textContent);
+      if (t.indexOf("واتساب") !== -1 || t.indexOf("طباعة") !== -1 || t === "حذف") {
+        var p = btn.parentElement;
+        var depth = 0;
+        while (p && p !== document.body && depth < 5) {
+          var hasPrint = p.textContent.indexOf("طباعة") !== -1;
+          var hasDel = /حذف/.test(p.textContent) || p.textContent.indexOf("حذف") !== -1;
+          if (hasPrint && hasDel && p.querySelectorAll("button, a").length >= 2 && p.querySelectorAll("button, a").length <= 12) {
+            cards.add(p);
+            break;
+          }
+          p = p.parentElement;
+          depth++;
+        }
+      }
+    });
+
+    cards.forEach(function (card) {
+      var keep = [];
+      var seen = {};
+      card.querySelectorAll("button, a").forEach(function (btn) {
+        if (btn.classList.contains("anaqa-hide-v9")) return;
+        var t = norm(btn.textContent);
+        var key = t.indexOf("واتساب") !== -1 ? "wa"
+                : (t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1) ? "print"
+                : (t === "حذف") ? "del" : "";
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        keep.push(btn);
+      });
+      if (keep.length >= 2) {
+        var row = card.querySelector(".anaqa-order-row-v9");
+        if (!row) {
+          row = document.createElement("div");
+          row.className = "anaqa-order-row-v9";
+          keep[0].parentNode.insertBefore(row, keep[0]);
+        }
+        keep.forEach(function (b) {
+          if (b.parentElement !== row) row.appendChild(b);
+        });
       }
     });
   }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideOrderStatusOnly);
+    document.addEventListener("DOMContentLoaded", cleanOrdersView);
   } else {
-    hideOrderStatusOnly();
+    cleanOrdersView();
   }
-  setInterval(hideOrderStatusOnly, 1200);
+  setInterval(cleanOrdersView, 800);
 })();
 </script>
 </body>
