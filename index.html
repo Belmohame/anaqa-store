@@ -5385,7 +5385,7 @@
         body: JSON.stringify(arr)
       });
       if (res.ok) {
-        lastCloudSig = JSON.stringify(arr.map(p => [p && p.id, p && p.name, p && p.price, p && p.img]));
+        lastCloudSig = JSON.stringify(arr.map(p => [p && p.id, p && p.name, p && p.price, p && (p.img || (Array.isArray(p.images) && p.images[0]) || '')]));
         return true;
       }
     } catch (_) {}
@@ -5413,7 +5413,7 @@
       const remote = normalizeProducts(JSON.parse(txt));
       if (!remote.length) return;
 
-      const sig = JSON.stringify(remote.map(p => [p && p.id, p && p.name, p && p.price, p && p.img]));
+      const sig = JSON.stringify(remote.map(p => [p && p.id, p && p.name, p && p.price, p && (p.img || (Array.isArray(p.images) && p.images[0]) || '')]));
       if (sig === lastCloudSig) return;
       lastCloudSig = sig;
 
@@ -5440,6 +5440,7 @@
 
   window.__anaqaPushProducts = pushProductsToCloud;
   window.__anaqaPullProducts = pullProductsFromCloud;
+  window.__anaqaForcePullProducts = pullProductsFromCloud;
 
   setTimeout(pullProductsFromCloud, 800);
   setInterval(pullProductsFromCloud, 15000);
