@@ -4899,34 +4899,27 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-orders-clean-v16">
-  .anaqa-hide-v16,
-  .anaqa-empty-v16 {
+<style id="anaqa-orders-reset-v17">
+  .anaqa-hide-status-v17 {
     display: none !important;
   }
-  .anaqa-bar-v16 {
-    position: static !important;
+  .anaqa-actions-row-v17 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    align-items: stretch !important;
+    align-items: center !important;
     gap: 8px !important;
     width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    margin: 12px 0 0 0 !important;
-    padding: 10px 0 0 0 !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
     border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
     box-sizing: border-box !important;
-    background: transparent !important;
   }
-  .anaqa-bar-v16 > button,
-  .anaqa-bar-v16 > a {
-    position: static !important;
+  .anaqa-actions-row-v17 > button,
+  .anaqa-actions-row-v17 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    height: 42px !important;
+    height: 40px !important;
     padding: 0 8px !important;
     margin: 0 !important;
     border-radius: 10px !important;
@@ -4943,114 +4936,66 @@
     text-overflow: ellipsis !important;
     box-sizing: border-box !important;
   }
-  .anaqa-wa-v16    { background: #16a34a !important; color: #fff !important; border: none !important; }
-  .anaqa-del-v16   { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fecaca !important; }
-  .anaqa-print-v16 { background: #111827 !important; color: #fff !important; border: none !important; }
 </style>
-<script id="anaqa-orders-clean-v16">
+<script id="anaqa-orders-reset-v17">
 (function () {
-  if (window.__anaqaV16Installed) return;
-  window.__anaqaV16Installed = true;
+  if (window.__anaqaResetV17) return;
+  window.__anaqaResetV17 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-  const isHidden = t => (
+  const isStatusHide = t => (
     /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t) ||
     t.includes("الحالة الحالية") ||
-    t.includes("تأكيد الطلب") ||
-    t.includes("تم الشحن") ||
-    t === "إلغاء" || t === "✕ إلغاء" ||
-    (t.includes("إلغاء") && t.length <= 12)
+    t === "تأكيد الطلب" ||
+    t === "تم الشحن" ||
+    t === "إلغاء" ||
+    t === "✕ إلغاء"
   );
-  const kindOf = t => {
-    if (t.includes("واتساب")) return "wa";
-    if (t === "حذف" || (t.includes("حذف") && t.length <= 8)) return "del";
-    if (t.includes("طباعة") || t.includes("الفاتورة")) return "print";
-    return "";
-  };
+  const isKeepBtn = t => (
+    t.includes("واتساب") ||
+    t === "حذف" ||
+    t.includes("طباعة") ||
+    t.includes("الفاتورة")
+  );
 
-  let timer = null, busy = false;
-  function cleanOrders() {
-    if (busy) return;
-    busy = true;
-    try {
-      const root = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer') || document.body;
+  function applyOnce() {
+    const root = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer') || document.body;
 
-      root.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
-        if (el.closest("#anaqa-orders-clean-v16") || el.classList.contains("anaqa-bar-v16")) return;
-        if (el.querySelector("button, a, input, select")) return;
-        const t = norm(el.textContent);
-        if (isHidden(t)) (el.closest("button, a") || el).classList.add("anaqa-hide-v16");
+    root.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
+      if (el.closest("#anaqa-orders-reset-v17")) return;
+      if (el.querySelector("button, a, input, select")) return;
+      const t = norm(el.textContent);
+      if (isStatusHide(t)) {
+        (el.closest("button, a") || el).classList.add("anaqa-hide-status-v17");
+      }
+    });
+
+    const rows = new Set();
+    root.querySelectorAll("button, a").forEach(btn => {
+      if (btn.classList.contains("anaqa-hide-status-v17")) return;
+      if (!isKeepBtn(norm(btn.textContent))) return;
+      const p = btn.parentElement;
+      if (p && p !== document.body) rows.add(p);
+    });
+
+    rows.forEach(row => {
+      const kept = Array.from(row.children).filter(el => {
+        if (el.classList.contains("anaqa-hide-status-v17")) return false;
+        return (el.tagName === "BUTTON" || el.tagName === "A") && isKeepBtn(norm(el.textContent));
       });
-
-      // استهداف أقرب بطاقة طلب حقيقية تحتوي على رقم هاتف أو "دج"
-      const cards = new Set();
-      root.querySelectorAll("button, a").forEach(btn => {
-        if (btn.classList.contains("anaqa-hide-v16") || !kindOf(norm(btn.textContent))) return;
-        let p = btn.parentElement, d = 0;
-        while (p && p !== document.body && d < 6) {
-          const txt = norm(p.textContent);
-          if (txt.includes("دج") && txt.includes("واتساب") && txt.includes("حذف") && txt.includes("طباعة")) {
-            cards.add(p);
-            break;
-          }
-          p = p.parentElement; d++;
-        }
-      });
-
-      cards.forEach(card => {
-        // إزالة أي أشرطة قديمة مكررة داخل البطاقة
-        card.querySelectorAll(".anaqa-bar-v15, .anaqa-bar-v16").forEach((b, idx) => {
-          if (idx > 0) b.remove();
-        });
-
-        card.querySelectorAll("hr, div, p, span").forEach(el => {
-          if (el.closest(".anaqa-bar-v16") || el.querySelector("button, a, input, select")) return;
-          if (norm(el.textContent) === "" && el.offsetHeight <= 40) {
-            el.classList.add("anaqa-empty-v16");
-          }
-        });
-
-        const picked = { wa: null, del: null, print: null };
-        card.querySelectorAll("button, a").forEach(btn => {
-          if (btn.classList.contains("anaqa-hide-v16")) return;
-          const k = kindOf(norm(btn.textContent));
-          if (!k) return;
-          if (!picked[k]) picked[k] = btn;
-          else btn.classList.add("anaqa-hide-v16");
-        });
-
-        let bar = card.querySelector(":scope > .anaqa-bar-v16");
-        if (!bar) {
-          bar = document.createElement("div");
-          bar.className = "anaqa-bar-v16";
-          card.appendChild(bar);
-        }
-
-        [["wa", "anaqa-wa-v16"], ["del", "anaqa-del-v16"], ["print", "anaqa-print-v16"]].forEach(([k, cls]) => {
-          const btn = picked[k];
-          if (!btn) return;
-          btn.classList.remove("anaqa-hide-v16");
-          btn.classList.add(cls);
-          if (btn.parentElement !== bar) bar.appendChild(btn);
-        });
-      });
-    } finally {
-      busy = false;
-    }
+      if (kept.length >= 2) {
+        row.classList.add("anaqa-actions-row-v17");
+        kept.forEach(b => b.classList.remove("anaqa-hide-status-v17"));
+      }
+    });
   }
-
-  const schedule = () => {
-    clearTimeout(timer);
-    timer = setTimeout(cleanOrders, 150);
-  };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", cleanOrders);
+    document.addEventListener("DOMContentLoaded", applyOnce);
   } else {
-    cleanOrders();
+    applyOnce();
   }
-  const target = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer') || document.body;
-  new MutationObserver(schedule).observe(target, { childList: true, subtree: true });
+  setTimeout(applyOnce, 600);
 })();
 </script>
 </body>
