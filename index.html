@@ -5123,38 +5123,6 @@
   setTimeout(dedupeSubBrand, 800);
 })();
 </script>
-<script id="anaqa-telegram-dedupe-guard">
-(function () {
-  const orig = window.sendAnaqaOrderTelegram;
-  if (typeof orig !== "function" || orig.__anaqaGuarded) return;
-  const sentKey = "anaqa_tg_sent_codes_v1";
-  function getSent() {
-    try { return JSON.parse(localStorage.getItem(sentKey) || "[]"); } catch (_) { return []; }
-  }
-  function markSent(code) {
-    try {
-      const arr = getSent();
-      if (code && !arr.includes(code)) {
-        arr.push(code);
-        localStorage.setItem(sentKey, JSON.stringify(arr.slice(-200)));
-      }
-    } catch (_) {}
-  }
-  const wrapped = async function (order) {
-    const code = order && (order.code || order.id);
-    if (code && getSent().includes(code)) return;
-    try {
-      const res = await orig.apply(this, arguments);
-      markSent(code);
-      return res;
-    } catch (err) {
-      console.warn("Telegram notify error:", err);
-    }
-  };
-  wrapped.__anaqaGuarded = true;
-  window.sendAnaqaOrderTelegram = wrapped;
-})();
-</script>
 <script id="anaqa-tg-token-unreverse">
 (function () {
   function unreverseToken(tok) {
