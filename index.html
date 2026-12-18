@@ -5485,9 +5485,8 @@
       const remoteDelAt = Number((parsed && (parsed.lastDeletedAt || (parsed.deletedAll ? remoteTs : 0))) || 0);
       window.__anaqaCloudLastDeletedAt = Math.max(window.__anaqaCloudLastDeletedAt || 0, remoteDelAt);
 
-      // إذا وُجدت منتجات في /products.json ولم تكن محذوفة بعد remoteDelAt، اعتمدها وادمجها
-      const freshLegacy = legacyItems.filter(it => Number(it.updatedAt || it.createdAt || 0) >= remoteDelAt || !remoteDelAt);
-      const effectiveItems = syncItems.length > 0 ? syncItems : (freshLegacy.length > 0 ? freshLegacy : (parsed && parsed.deletedAll ? [] : legacyItems));
+      // إذا وُجدت منتجات فعلية في /products.json فاعتمدها وادمجها وألغِ حجب deletedAll القديم
+      const effectiveItems = syncItems.length > 0 ? syncItems : (legacyItems.length > 0 ? legacyItems : []);
 
       if (!parsed && effectiveItems.length === 0) return;
 
