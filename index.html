@@ -5398,7 +5398,7 @@
     }
     try { localStorage.setItem(META_KEY, "1"); } catch (_) {}
 
-    const payload = { initialized: true, updatedAt, items: arr };
+    const payload = { initialized: true, deletedAll: arr.length === 0, updatedAt, items: arr };
     try {
       const r1 = await fetch(base + "/anaqa_store/productsSync.json", {
         method: "PUT",
@@ -5409,7 +5409,7 @@
       const r2 = await fetch(base + "/anaqa_store/products.json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(arr.length ? arr : null),
+        body: JSON.stringify(arr.length ? arr : []),
         keepalive: true
       });
       if (r1.ok || r2.ok) {
@@ -5450,7 +5450,7 @@
         const txt = await resSync.text();
         if (txt && txt.trim() !== "null") {
           const parsed = JSON.parse(txt);
-          if (parsed && parsed.initialized && Array.isArray(parsed.items)) {
+          if (parsed && (parsed.initialized || parsed.deletedAll) && Array.isArray(parsed.items)) {
             const remoteTs = Number(parsed.updatedAt || 0);
             // إذا كان التعديل/الحذف المحلي أحدث من السحابة، ادفع المحلي ولا تسترجع القديم
             if (lastLocalEditAt > remoteTs + 500) {
@@ -5512,5 +5512,44 @@
   setInterval(() => pullProductsNow(false), 5000);
 })();
 </script>
+
+<script id="anaqa-delete-hard-sync">
+(function () {
+  const DB_DEFAULT = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
+  const PROD_KEY = "anaqa_fashion_products_v1";
+  const DEL_KEY = "anaqa_products_deleted_at_v1";
+  function dbBase() {
+    const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
+    const u = (inp && inp.value ? inp.value.trim() : DB_DEFAULT).replace(/\.json$/i, "").replace(/\/+$/, "");
+    return u || DB_DEFAULT;
+  }
+  async function syncNow(items) {
+    const arr = Array.isArray(items) ? items : (typeof STATE !== "undefined" && Array.isArray(STATE.products) ? STATE.products : []);
+    const ts = Date.now();
+    try { localStorage.setItem(DEL_KEY, String(ts)); localStorage.setItem(PROD_KEY, JSON.stringify(arr)); } catch (_) {}
+    const base = dbBase();
+    await fetch(base + "/anaqa_store/productsSync.json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initialized: true, deletedAll: arr.length === 0, updatedAt: ts, items: arr }),
+      keepalive: true
+    }).catch(() => null);
+    await fetch(base + "/anaqa_store/products.json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(arr),
+      keepalive: true
+    }).catch(() => null);
+  }
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-del-prod], [id*='delProd' i], [id*='deleteProd' i], .del-prod-btn") : null;
+    if (!btn) return;
+    setTimeout(() => syncNow(), 60);
+    setTimeout(() => syncNow(), 400);
+  }, true);
+  window.__anaqaSyncProductsHard = syncNow;
+})();
+</script>
+
 </body>
 </html>
