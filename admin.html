@@ -1116,8 +1116,18 @@
           printOrderInvoice(STATE.orders[Number(b.dataset.printOrd)]);
         }));
         ordersPane.querySelectorAll("[data-del-ord]").forEach(b => b.addEventListener("click", () => {
-          STATE.orders.splice(Number(b.dataset.delOrd), 1);
-          saveAll(); renderAdmin(); toast("تم حذف الطلب");
+          const idx = Number(b.dataset.delOrd);
+          const removed = STATE.orders[idx];
+          if (removed && typeof window.__anaqaMarkOrderDeleted === "function") {
+            window.__anaqaMarkOrderDeleted(removed);
+          }
+          STATE.orders.splice(idx, 1);
+          saveAll();
+          if (typeof cloudPushOrders === "function") {
+            try { cloudPushOrders(); } catch (_) {}
+          }
+          renderAdmin();
+          toast("تم حذف الطلب");
         }));
       }
 
@@ -4755,14 +4765,51 @@
           } catch (_) {}
         }
 
+                var ANAQA_DELETED_ORDERS_KEY = "anaqa_deleted_order_keys_v1";
+        function getOrderKey(ord) {
+          if (!ord || typeof ord !== "object") return "";
+          if (ord.id) return String(ord.id);
+          if (ord.orderId) return String(ord.orderId);
+          return [ord.phone || "", ord.customer || "", ord.createdAt || ord.date || "", ord.grandTotal || ""].join("|");
+        }
+        function getDeletedOrdersMap() {
+          try {
+            var raw = JSON.parse(localStorage.getItem(ANAQA_DELETED_ORDERS_KEY) || "{}");
+            return raw && typeof raw === "object" ? raw : {};
+          } catch (_) {
+            return {};
+          }
+        }
+        function markOrderDeleted(ord) {
+          var key = getOrderKey(ord);
+          if (!key) return;
+          var map = getDeletedOrdersMap();
+          map[key] = Date.now();
+          try { localStorage.setItem(ANAQA_DELETED_ORDERS_KEY, JSON.stringify(map)); } catch (_) {}
+        }
+        window.__anaqaMarkOrderDeleted = markOrderDeleted;
+
+        function filterDeletedOrders(arr) {
+          if (!Array.isArray(arr)) return [];
+          var delMap = getDeletedOrdersMap();
+          var keys = Object.keys(delMap);
+          if (!keys.length) return arr.filter(Boolean);
+          return arr.filter(function (ord) {
+            if (!ord) return false;
+            var k = getOrderKey(ord);
+            return !k || !delMap[k];
+          });
+        }
+
         function cloudPushOrders() {
           var base = getDbUrl();
           if (!base || typeof fetch !== "function") return Promise.resolve(false);
-          var list = getOrdersArr();
+          var list = filterDeletedOrders(getOrdersArr());
+          var payload = list.length ? list : null;
           return fetch(base + "/anaqa_store/orders.json", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(list)
+            body: JSON.stringify(payload)
           })
             .then(function (r) { return r.ok; })
             .catch(function () { return false; });
@@ -4771,14 +4818,14 @@
         function cloudPullOrders() {
           var base = getDbUrl();
           if (!base || typeof fetch !== "function") return Promise.resolve(null);
-          return fetch(base + "/anaqa_store/orders.json")
+          return fetch(base + "/anaqa_store/orders.json?t=" + Date.now(), { cache: "no-store" })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
-              if (!data) return null;
+              if (data === null || data === undefined) return [];
               var arr = Array.isArray(data)
                 ? data.filter(Boolean)
                 : Object.keys(data).map(function (k) { return data[k]; }).filter(Boolean);
-              return arr;
+              return filterDeletedOrders(arr);
             })
             .catch(function () { return null; });
         }
@@ -4790,7 +4837,7 @@
             cloudPushOrders().then(function () {
               return cloudPullOrders();
             }).then(function (remoteArr) {
-              if (Array.isArray(remoteArr) && remoteArr.length) {
+              if (Array.isArray(remoteArr)) {
                 setOrdersArr(remoteArr);
                 if (typeof renderAdmin === "function") {
                   try { renderAdmin(); } catch (_) {}
@@ -4799,8 +4846,8 @@
             });
           } else {
             cloudPullOrders().then(function (remoteArr) {
-              if (Array.isArray(remoteArr) && remoteArr.length) {
-                var localArr = getOrdersArr();
+              if (Array.isArray(remoteArr)) {
+                var localArr = filterDeletedOrders(getOrdersArr());
                 if (JSON.stringify(localArr) !== JSON.stringify(remoteArr)) {
                   setOrdersArr(remoteArr);
                   if (typeof renderAdmin === "function") {
