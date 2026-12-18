@@ -5085,27 +5085,29 @@
 </script>
 <script id="anaqa-hero-subbrand-sync">
 (function () {
-  const TEXT = '𓆩 𝑪𝒐𝒖𝒕𝒖𝒓𝒆 𝑰𝒔𝒚 𝑭𝒍𝒐𝒖𝒓 𓆪';
-  function placeSubBrand() {
-    const h1 = document.querySelector(".hero h1, .hero-card h1, .banner h1, header h1, h1");
-    if (!h1) return;
-    let el = document.getElementById("anaqaHeroSubbrand");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "anaqaHeroSubbrand";
-      el.className = "anaqa-hero-subbrand";
-      el.textContent = TEXT;
-      h1.insertAdjacentElement("afterend", el);
-    } else if (el.textContent !== TEXT) {
-      el.textContent = TEXT;
-    }
+  const TARGET = "Couture Isy Flour";
+  function dedupeSubBrand() {
+    const matches = [];
+    document.querySelectorAll("header *, .brand-header *, .store-header *, body *").forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf(TARGET) !== -1) {
+        if (!el.closest("script, style")) matches.push(el);
+      }
+    });
+    matches.slice(1).forEach(function (el) {
+      el.remove();
+    });
+    const extraById = document.querySelectorAll("#anaqaHeroSubbrand");
+    extraById.forEach(function (el, idx) {
+      if (idx > 0) el.remove();
+    });
   }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", placeSubBrand);
+    document.addEventListener("DOMContentLoaded", dedupeSubBrand);
   } else {
-    placeSubBrand();
+    dedupeSubBrand();
   }
-  setTimeout(placeSubBrand, 300);
+  setTimeout(dedupeSubBrand, 200);
+  setTimeout(dedupeSubBrand, 800);
 })();
 </script>
 </body>
