@@ -5073,5 +5073,88 @@
   }
 })();
 </script>
+<script id="anaqa-wa-invoice-v23">
+(function () {
+  if (window.__anaqaWaInvoiceV23) return;
+  window.__anaqaWaInvoiceV23 = true;
+
+  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+
+  function cleanDzPhone(raw) {
+    let d = String(raw || "").replace(/[^0-9]/g, "");
+    if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
+    return /^(05|06|07)\d{8}$/.test(d) ? d : "";
+  }
+
+  function extractOrderData(triggerEl) {
+    const card = triggerEl ? (triggerEl.closest('[class*="order"], .card, .item, li') || triggerEl.parentElement) : null;
+    const text = norm(card ? card.innerText : "");
+
+    const phoneMatch = text.match(/\b0[567]\d{8}\b/);
+    const phone = phoneMatch ? phoneMatch[0] : "";
+
+    const totalMatch = text.match(/(\d[\d\s.,]*)\s*دج/);
+    const total = totalMatch ? norm(totalMatch[1]) + " دج" : "";
+
+    const idMatch = text.match(/(?:ORD-[A-Z0-9]+|#\d+|طلب\s*رقم\s*[:：]?\s*\S+)/i);
+    const orderId = idMatch ? norm(idMatch[0].replace(/^طلب\s*رقم\s*[:：]?\s*/i, "")) : ("ORD-" + Date.now().toString().slice(-6));
+
+    const nameMatch = text.match(/([\u0600-\u06FFa-zA-Z\s]{2,30})\s*[—\-]\s*0[567]\d{8}/);
+    const customerName = nameMatch ? norm(nameMatch[1]) : "الزبون";
+
+    const lines = (card ? card.innerText : "").split(/\n+/).map(norm).filter(Boolean);
+    const items = lines.filter(l => l.startsWith("•") || l.startsWith("-") || l.includes("×"));
+    const deliveryLine = lines.find(l => l.includes("توصيل") || l.includes("مكتب") || l.includes("منزل")) || "";
+    const addressLine = lines.find(l => l.includes("عين الدفلى") || l.includes("الجزائر") || l.includes("شارع") || l.includes("حي") || l.includes("عنوان")) || "";
+
+    return {
+      orderId,
+      customerName,
+      phone,
+      items: items.length ? items : ["• تفاصيل الطلب مسجلة في لوحة الإدارة"],
+      total: total || "حسب الفاتورة",
+      delivery: deliveryLine || "توصيل حسب اختيار الزبون",
+      address: addressLine || "حسب العنوان المسجل"
+    };
+  }
+
+  function buildInvoiceMessage(d) {
+    return [
+      "✨ *أناقة للألبسة* ✨",
+      "",
+      "مرحباً " + d.customerName + "،",
+      "يسعدنا إخبارك باستلام طلبك رقم *" + d.orderId + "*.",
+      "",
+      "📦 *المنتجات:*",
+      d.items.map(i => i.startsWith("•") ? i : "• " + i).join("\n"),
+      "",
+      "💰 *المجموع:* " + d.total,
+      "🚚 *التوصيل:* " + d.delivery,
+      "📍 *العنوان:* " + d.address,
+      "",
+      "سنتواصل معك لتأكيد التفاصيل وموعد التوصيل.",
+      "شكراً لاختيارك *أناقة للألبسة* 🤍"
+    ].join("\n");
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button, a");
+    if (!btn || !btn.closest("#adminModal")) return;
+    if (!norm(btn.textContent).includes("واتساب")) return;
+
+    const data = extractOrderData(btn);
+    const dzPhone = cleanDzPhone(data.phone);
+    if (!dzPhone) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const msg = buildInvoiceMessage(data);
+    const intlPhone = "213" + dzPhone.slice(1);
+    const url = "https://wa.me/" + intlPhone + "?text=" + encodeURIComponent(msg);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }, true);
+})();
+</script>
 </body>
 </html>
