@@ -528,15 +528,18 @@
       <div class="modal-top">
         <div style="display:flex;align-items:center;gap:8px;">
           <strong style="font-size:15px;">تفاصيل القطعة</strong>
-          </div>
+          <button type="button" class="fb-toggle-btn" id="toggleSharePopBtn">📘 مشاركة</button>
+        </div>
         <button type="button" class="close-btn" data-close="detailModal">✕</button>
       </div>
 
       <div class="fb-popover" id="sharePopover">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:800;">
           <span>مشاركة القطعة لصفحة فيسبوك</span>
-          </div>
+          <button type="button" id="closeSharePopBtn" style="border:none;background:#e4e4e7;border-radius:6px;padding:2px 7px;cursor:pointer;">✕</button>
+        </div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button type="button" id="shareAllBtn" style="border:none;background:#1877f2;color:#fff;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;">📤 مشاركة الصور والمعلومات</button>
           <a href="https://m.facebook.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;border:1px solid #1877f2;background:#eef5ff;color:#1877f2;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;text-decoration:none;">فيسبوك</a>
         </div>
       </div>
@@ -4872,48 +4875,13 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-hide-track-v1">
-  .anaqa-hide-track-box { display: none !important; }
+<style id="anaqa-hide-share-v2">
+  .modal-overlay:not(#adminModal) [data-share],
+  .modal-overlay:not(#adminModal) [onclick*="share" i],
+  .modal-overlay:not(#adminModal) .share-btn,
+  .modal-overlay:not(#adminModal) .btn-share {
+    display: none !important;
+  }
 </style>
-<script id="anaqa-hide-track-v1">
-(function () {
-  function hideTrack() {
-    document.querySelectorAll("section, div, form, aside, .card, .box").forEach(el => {
-      if (el.id === "adminModal" || el.closest("#adminModal")) return;
-      const t = (el.innerText || "").replace(/\s+/g, " ").trim();
-      if ((t.includes("تتبع طلبي") || t.includes("إلغاء الطلب") || t.includes("حالة الطلب ()")) && t.length < 260) {
-        el.classList.add("anaqa-hide-track-box");
-      }
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideTrack);
-  else hideTrack();
-  new MutationObserver(hideTrack).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<style id="anaqa-hide-share-v1">
-  .anaqa-hide-product-share { display: none !important; }
-</style>
-<script id="anaqa-hide-product-share-js">
-(function () {
-  function hideProductShare() {
-    document.querySelectorAll(".modal-overlay, .modal, [id*='productModal'], [id*='detailModal'], [class*='product-modal']").forEach(modal => {
-      if (modal.id === "adminModal" || modal.closest("#adminModal")) return;
-      modal.querySelectorAll("button, a").forEach(btn => {
-        const txt = (btn.innerText || btn.textContent || "").replace(/\s+/g, " ").trim();
-        if (txt === "مشاركة" || txt.includes("مشاركة")) {
-          btn.classList.add("anaqa-hide-product-share");
-        }
-      });
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideProductShare);
-  } else {
-    hideProductShare();
-  }
-  new MutationObserver(hideProductShare).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 </body>
 </html>
