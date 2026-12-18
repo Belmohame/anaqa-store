@@ -4875,13 +4875,38 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-hide-share-v2">
-  .modal-overlay:not(#adminModal) [data-share],
-  .modal-overlay:not(#adminModal) [onclick*="share" i],
-  .modal-overlay:not(#adminModal) .share-btn,
-  .modal-overlay:not(#adminModal) .btn-share {
-    display: none !important;
+<script id="anaqa-hide-share-v3">
+(function () {
+  if (window.__anaqaHideShareV3) return;
+  window.__anaqaHideShareV3 = true;
+
+  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+
+  function hideShareInDetailModals() {
+    document.querySelectorAll(".modal-overlay, .modal, [role='dialog']").forEach(modal => {
+      if (modal.id === "adminModal" || modal.closest("#adminModal")) return;
+      const headerText = norm((modal.querySelector("h1, h2, h3, .modal-header, header") || {}).textContent);
+      const isDetail = headerText.includes("تفاصيل القطعة") || headerText.includes("تفاصيل المنتج") || !!modal.querySelector("img");
+      if (!isDetail) return;
+
+      modal.querySelectorAll("button, a").forEach(el => {
+        if (el.closest("#adminModal")) return;
+        const txt = norm(el.textContent);
+        if (txt === "مشاركة" || txt.includes("مشاركة")) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    });
   }
-</style>
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideShareInDetailModals);
+  } else {
+    hideShareInDetailModals();
+  }
+  const obs = new MutationObserver(() => requestAnimationFrame(hideShareInDetailModals));
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
