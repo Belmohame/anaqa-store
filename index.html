@@ -4121,8 +4121,8 @@
           const cfg = readConfig();
           const statusEl = document.getElementById("tgStatusMsg");
           if (!cfg || !cfg.token || !cfg.chatId) {
+            if (!window.__anaqaAdminTgReady) return false;
             if (statusEl) statusEl.textContent = "⚠️ لم يتم العثور على Bot Token أو Chat ID محفوظ.";
-            if (typeof toast === "function") toast("⚠️ احفظ إعدادات تليغرام أولاً");
             return false;
           }
 
@@ -5171,6 +5171,23 @@
   const INIT_KEY = "anaqa_tg_cloud_init_v3";
   let running = false;
 
+  function hasLocalTgConfig() {
+    const tok = document.getElementById("tgBotTokenInput");
+    const chat = document.getElementById("tgChatIdInput");
+    if (tok && chat && tok.value.trim() && chat.value.trim()) return true;
+    for (const k of Object.keys(localStorage)) {
+      if (/tg|telegram/i.test(k)) {
+        const v = localStorage.getItem(k) || "";
+        if (v.includes(":") && v.length > 20) return true;
+        try {
+          const obj = JSON.parse(v);
+          if (obj && obj.token && obj.chatId) return true;
+        } catch (_) {}
+      }
+    }
+    return false;
+  }
+
   function readSeen() {
     try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch (_) { return []; }
   }
@@ -5204,14 +5221,15 @@
     }
     return [];
   }
+
   async function pollFirebaseOrders() {
     if (running) return;
     running = true;
     try {
-      if (typeof window.sendAnaqaOrderTelegram !== "function") {
-        console.warn("[TG-WATCH] sendAnaqaOrderTelegram not ready");
-        return;
-      }
+      const ready = hasLocalTgConfig();
+      window.__anaqaAdminTgReady = ready;
+      if (!ready || typeof window.sendAnaqaOrderTelegram !== "function") return;
+
       const base = getDbBaseUrl();
       let orders = [];
       try {
@@ -5223,7 +5241,6 @@
       } catch (e) {
         console.warn("[TG-WATCH] fetch failed:", e);
       }
-
       if (!orders.length) return;
 
       const keys = orders.map(orderKey).filter(Boolean);
@@ -5232,23 +5249,18 @@
       if (!localStorage.getItem(INIT_KEY)) {
         saveSeen(keys);
         localStorage.setItem(INIT_KEY, "1");
-        console.log("[TG-WATCH] Initialized with", keys.length, "existing orders.");
         return;
       }
 
-      // الطلبات الجديدة تكون في بداية المصفوفة، نعكسها حتى تُرسل بالترتيب الزمني
       const fresh = [...orders].reverse();
       let changed = false;
       for (const ord of fresh) {
         const key = orderKey(ord);
         if (!key || seen.has(key)) continue;
-        console.log("[TG-WATCH] New order detected:", key);
         const ok = await window.sendAnaqaOrderTelegram(ord);
         if (ok !== false) {
           seen.add(key);
           changed = true;
-        } else {
-          console.warn("[TG-WATCH] Telegram send returned false for:", key);
         }
       }
       if (changed) saveSeen([...seen]);
@@ -5258,7 +5270,7 @@
   }
 
   window.__anaqaForcePollTg = pollFirebaseOrders;
-  setTimeout(pollFirebaseOrders, 2000);
+  setTimeout(pollFirebaseOrders, 2500);
   setInterval(pollFirebaseOrders, 6000);
 })();
 </script>
