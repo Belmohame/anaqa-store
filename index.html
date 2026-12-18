@@ -513,6 +513,55 @@
   }
 </style>
 
+
+<style id="anaqa-banner-single-line-fix">
+  .hero-card, .banner-card, .promo-banner, .hero-banner,
+  section[class*="hero"], div[class*="hero"], .promo-card {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .hero-card h1, .hero-card h2, .banner-card h1, .banner-card h2,
+  .promo-banner h1, .promo-banner h2, .hero-banner h1, .hero-banner h2 {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: clamp(14px, 4.2vw, 22px) !important;
+    line-height: 1.35 !important;
+    margin: 0 0 8px 0 !important;
+  }
+  .hero-card p, .banner-card p, .promo-banner p, .hero-banner p {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: clamp(11px, 3.1vw, 14px) !important;
+    line-height: 1.45 !important;
+    margin: 0 0 12px 0 !important;
+  }
+  .hero-card .badges, .hero-card .tags, .hero-card .pills,
+  .banner-card .badges, .promo-banner .badges,
+  .hero-badges, .banner-tags, .hero-pills {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    padding-inline: 2px !important;
+  }
+  .hero-card .badges::-webkit-scrollbar, .banner-card .badges::-webkit-scrollbar {
+    display: none !important;
+  }
+  .hero-card .badges span, .hero-card .tags span, .hero-card .pills span,
+  .banner-card .badges span, .promo-banner .badges span,
+  .hero-badges > *, .banner-tags > *, .hero-pills > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 11.5px !important;
+    padding: 6px 10px !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨</div>
@@ -530,7 +579,7 @@
   <main class="container">
     <section class="hero">
       <div>
-        <h2>تشكيلة الموسم الجديد من أناقة للألبسة</h2>
+        <h2><span class="anaqa-one-line-title">تشكيلة الموسم الجديد • أناقة للألبسة</span></h2>
         <p>اختر المقاس واللون المناسبين لكل قطعة مع الدفع عند الاستلام</p>
       </div>
       <div class="hero-badges">
