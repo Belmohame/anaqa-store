@@ -5328,5 +5328,122 @@
   setInterval(pollFirebaseOrders, 6000);
 })();
 </script>
+<script id="anaqa-cloud-products-sync">
+(function () {
+  const DEFAULT_DB = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
+  const PROD_KEY = "anaqa_fashion_products_v1";
+  const URL_KEY = "anaqa_firebase_db_url_v1";
+  let syncing = false;
+  let lastCloudSig = "";
+
+  function getDbBase() {
+    const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
+    let u = (inp && inp.value) ? inp.value.trim() : "";
+    if (!u) {
+      for (const k of [URL_KEY, ...Object.keys(localStorage)]) {
+        const v = localStorage.getItem(k) || "";
+        if (v.includes("firebasedatabase.app")) {
+          const m = v.match(/https?:\/\/[a-z0-9.-]+firebasedatabase\.app/i);
+          if (m) { u = m[0]; break; }
+        }
+      }
+    }
+    return (u || DEFAULT_DB).replace(/\.json$/i, "").replace(/\/+$/, "");
+  }
+
+  function getLocalProducts() {
+    if (typeof STATE !== "undefined" && Array.isArray(STATE.products)) return STATE.products;
+    try {
+      const raw = JSON.parse(localStorage.getItem(PROD_KEY) || "null");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function normalizeProducts(data) {
+    if (!data) return [];
+    if (Array.isArray(data)) return data.filter(Boolean);
+    if (typeof data === "object") return Object.values(data).filter(Boolean);
+    return [];
+  }
+
+  function rerenderAllProducts() {
+    try { if (typeof renderProducts === "function") renderProducts(); } catch (_) {}
+    try { if (typeof renderAdmin === "function") renderAdmin(); } catch (_) {}
+    try { if (typeof renderProductsEnhancements === "function") renderProductsEnhancements(); } catch (_) {}
+  }
+
+  async function pushProductsToCloud(list) {
+    const base = getDbBase();
+    const arr = Array.isArray(list) ? list : getLocalProducts();
+    if (!base || !arr.length) return false;
+    try {
+      const res = await fetch(base + "/anaqa_store/products.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(arr)
+      });
+      if (res.ok) {
+        lastCloudSig = JSON.stringify(arr.map(p => [p && p.id, p && p.name, p && p.price, p && p.img]));
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function pullProductsFromCloud() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const base = getDbBase();
+      if (!base) return;
+      const res = await fetch(base + "/anaqa_store/products.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const txt = await res.text();
+      if (!txt || txt.trim() === "null") {
+        // إذا كانت السحابة فارغة ولكن لدينا منتجات مضافة محلياً غير افتراضية، ارفعها مرة واحدة
+        const local = getLocalProducts();
+        const isDefaultOnly = Array.isArray(local) && local.length && local.every(p => /^fsh-[1-6]$/.test(String(p && p.id || "")));
+        if (local.length && !isDefaultOnly) {
+          await pushProductsToCloud(local);
+        }
+        return;
+      }
+      const remote = normalizeProducts(JSON.parse(txt));
+      if (!remote.length) return;
+
+      const sig = JSON.stringify(remote.map(p => [p && p.id, p && p.name, p && p.price, p && p.img]));
+      if (sig === lastCloudSig) return;
+      lastCloudSig = sig;
+
+      localStorage.setItem(PROD_KEY, JSON.stringify(remote));
+      if (typeof STATE !== "undefined") {
+        STATE.products = remote;
+      }
+      rerenderAllProducts();
+    } catch (_) {
+    } finally {
+      syncing = false;
+    }
+  }
+
+  // تغليف saveAll لرفع المنتجات تلقائياً إلى Firebase عند أي إضافة أو تعديل أو حذف
+  if (typeof window.saveAll === "function") {
+    const origSaveAll = window.saveAll;
+    window.saveAll = function () {
+      const r = origSaveAll.apply(this, arguments);
+      pushProductsToCloud(getLocalProducts());
+      return r;
+    };
+  }
+
+  window.__anaqaPushProducts = pushProductsToCloud;
+  window.__anaqaPullProducts = pullProductsFromCloud;
+
+  setTimeout(pullProductsFromCloud, 800);
+  setInterval(pullProductsFromCloud, 15000);
+})();
+</script>
 </body>
 </html>
