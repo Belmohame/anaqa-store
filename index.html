@@ -1162,7 +1162,7 @@
       const address = document.getElementById("custAddress").value.trim();
 
       if (!customer) return toast("أدخل اسم الزبون");
-      if (!/^0[567]\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
+      if (!/^(?:00213|\+?213|0)?(5|6|7)\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
       if (!commune || !address) return toast("أدخل البلدية والعنوان");
 
       const itemsTotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -4938,6 +4938,42 @@
   }
   new MutationObserver(() => requestAnimationFrame(hideTrackingBox))
     .observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<script id="anaqa-dz-phone-fix-v1">
+(function () {
+  if (window.__anaqaDzPhoneFixV1) return;
+  window.__anaqaDzPhoneFixV1 = true;
+
+  function normalizeDzPhone(raw) {
+    let d = String(raw || "").replace(/[^0-9]/g, "");
+    if (d.startsWith("00213")) d = "0" + d.slice(5);
+    else if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
+    return /^(05|06|07)\d{8}$/.test(d) ? d : "";
+  }
+
+  function cleanPhoneInputs() {
+    document.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"]').forEach(inp => {
+      const cleaned = normalizeDzPhone(inp.value);
+      if (cleaned && inp.value !== cleaned) {
+        inp.value = cleaned;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (typeof inp.setCustomValidity === "function") {
+        inp.setCustomValidity(cleaned || !inp.value.trim() ? "" : inp.validationMessage);
+      }
+    });
+  }
+
+  document.addEventListener("input", cleanPhoneInputs, true);
+  document.addEventListener("blur", cleanPhoneInputs, true);
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (/تأكيد الطلب/.test(btn.textContent || "")) {
+      cleanPhoneInputs();
+    }
+  }, true);
 })();
 </script>
 </body>
