@@ -477,15 +477,51 @@
       }
     </style>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+
+<style id="anaqa-hero-header-center-fix">
+  body, .brand-title, .brand-sub, .hero, header {
+    font-family: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif !important;
+  }
+  .brand-header, .store-header, .header-brand, .site-brand,
+  header .brand, .topbar .brand, .hero-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+  .brand-header h1, .brand-header .title, .store-header h1,
+  header h1, .brand-title {
+    text-align: center !important;
+    margin: 0 auto 6px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.35 !important;
+  }
+  .brand-header p, .brand-header .subtitle, .store-header p,
+  .brand-sub, header .sub {
+    text-align: center !important;
+    margin: 0 auto !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    white-space: normal !important;
+  }
+</style>
+
 </head>
 <body>
-  <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨</div>
+  <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨</div>
 
   <header class="header">
     <div class="header-top">
       <div class="brand">
         <h1>أناقة للألبسة</h1>
-        <span>أزياء نسائية • بنات صغار • توصيل 58 ولاية</span>
+        <span><span class="anaqa-sub-line">أزياء نسائية • بنات صغار • توصيل 69 ولاية</span></span>
       </div>
       <button type="button" class="admin-open-btn" id="openAdminBtn">⚙️ الإدارة</button>
     </div>
@@ -989,7 +1025,7 @@
           <div class="inv-head">
             <div>
               <h2 style="font-size:21px;font-weight:900;">أناقة للألبسة</h2>
-              <div style="font-size:12px;color:#52525b;">متجر الأزياء والموضة — 58 ولاية</div>
+              <div style="font-size:12px;color:#52525b;">متجر الأزياء والموضة — 69 ولاية</div>
             </div>
             <div style="text-align:left;font-size:12px;">
               <div><strong>فاتورة رقم:</strong> ${order.code}</div>
@@ -1113,7 +1149,7 @@
         `💰 السعر: ${fmt(eff)}${discText}`,
         sizesArr.length ? `📏 المقاسات المتوفرة: ${sizesArr.join(" • ")}` : "",
         colorsArr.length ? `🎨 الألوان: ${colorsArr.join("، ")}` : "",
-        `🚚 توصيل إلى 58 ولاية والدفع عند الاستلام`,
+        `🚚 توصيل إلى 69 ولاية والدفع عند الاستلام`,
         `🛍️ اطلب الآن من المتجر: ${storeUrl}`
       ].filter(Boolean).join("\n");
 
@@ -4198,7 +4234,7 @@
       (function () {
         var KEY_TEXT = "anaqa_top_ticker_text_v1";
         var KEY_HIDE = "anaqa_top_ticker_hidden_v1";
-        var DEF_TEXT = "✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 58 ولاية ✨";
+        var DEF_TEXT = "✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨";
 
         function ensureStyle() {
           if (document.getElementById("anaqaTickerStyleV2")) return;
@@ -4232,11 +4268,11 @@
             if (el.closest && (el.closest("#adminModal") || el.closest(".anaqa-ltr-box"))) continue;
             var t = (el.textContent || "").trim();
             if (!t) continue;
-            if ((t.indexOf("أهلاً بكم في متجر أناقة") !== -1 || t.indexOf("توصيل إلى 58 ولاية") !== -1) && t.length < 240) {
+            if ((t.indexOf("أهلاً بكم في متجر أناقة") !== -1 || t.indexOf("توصيل إلى 69 ولاية") !== -1) && t.length < 240) {
               var hasChildMatch = false;
               for (var c = 0; c < el.children.length; c++) {
                 var ct = (el.children[c].textContent || "").trim();
-                if (ct.indexOf("أهلاً بكم") !== -1 || ct.indexOf("58 ولاية") !== -1) {
+                if (ct.indexOf("أهلاً بكم") !== -1 || ct.indexOf("69 ولاية") !== -1) {
                   hasChildMatch = true;
                   break;
                 }
