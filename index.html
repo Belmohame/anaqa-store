@@ -5332,9 +5332,13 @@
 (function () {
   const DEFAULT_DB = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
   const PROD_KEY = "anaqa_fashion_products_v1";
+  const META_KEY = "anaqa_products_cloud_initialized_v1";
   const URL_KEY = "anaqa_firebase_db_url_v1";
+
   let syncing = false;
-  let lastCloudSig = "";
+  let lastAppliedSig = "";
+  let suppressPush = false;
+  let pushTimer = null;
 
   function getDbBase() {
     const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
@@ -5361,91 +5365,162 @@
     }
   }
 
-  function normalizeProducts(data) {
-    if (!data) return [];
-    if (Array.isArray(data)) return data.filter(Boolean);
-    if (typeof data === "object") return Object.values(data).filter(Boolean);
-    return [];
+  function prodSig(list) {
+    const arr = Array.isArray(list) ? list : [];
+    return JSON.stringify(arr.map(p => [
+      p && p.id,
+      p && p.name,
+      p && p.price,
+      p && p.discount,
+      p && p.cat,
+      p && p.img,
+      Array.isArray(p && p.images) ? p.images : []
+    ]));
   }
 
-  function rerenderAllProducts() {
+  function rerenderAll() {
     try { if (typeof renderProducts === "function") renderProducts(); } catch (_) {}
     try { if (typeof renderAdmin === "function") renderAdmin(); } catch (_) {}
+    try { if (typeof renderAdminProducts === "function") renderAdminProducts(); } catch (_) {}
     try { if (typeof renderProductsEnhancements === "function") renderProductsEnhancements(); } catch (_) {}
   }
 
-  async function pushProductsToCloud(list) {
-    const base = getDbBase();
-    const arr = Array.isArray(list) ? list : getLocalProducts();
-    if (!base || !Array.isArray(arr) || !arr.length) return false;
+  function applyProductsToApp(list, sig) {
+    const clean = Array.isArray(list) ? list.filter(Boolean) : [];
+    suppressPush = true;
     try {
-      const res = await fetch(base + "/anaqa_store/products.json", {
+      localStorage.setItem(META_KEY, "1");
+      localStorage.setItem(PROD_KEY, JSON.stringify(clean));
+      if (typeof STATE !== "undefined") {
+        STATE.products = clean;
+      }
+      lastAppliedSig = sig || prodSig(clean);
+      rerenderAll();
+      setTimeout(rerenderAll, 120);
+      setTimeout(rerenderAll, 450);
+    } finally {
+      setTimeout(() => { suppressPush = false; }, 250);
+    }
+  }
+
+  async function pushProductsNow(list) {
+    if (suppressPush) return false;
+    const base = getDbBase();
+    if (!base) return false;
+    const arr = Array.isArray(list) ? list.filter(Boolean) : getLocalProducts();
+    const updatedAt = Date.now();
+    const sig = prodSig(arr);
+
+    try {
+      localStorage.setItem(META_KEY, "1");
+      const payload = { initialized: true, updatedAt, items: arr };
+      const r1 = await fetch(base + "/anaqa_store/productsSync.json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(arr)
+        body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        lastCloudSig = JSON.stringify(arr.map(p => [p && p.id, p && p.name, p && p.price, p && (p.img || (Array.isArray(p.images) && p.images[0]) || '')]));
+      // إبقاء /anaqa_store/products.json متطابقاً (أو null عند الحذف الكامل)
+      const r2 = await fetch(base + "/anaqa_store/products.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(arr.length ? arr : null)
+      });
+      if (r1.ok || r2.ok) {
+        lastAppliedSig = sig;
         return true;
       }
     } catch (_) {}
     return false;
   }
 
-  async function pullProductsFromCloud() {
+  function schedulePush(list) {
+    if (suppressPush) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushProductsNow(list); }, 250);
+  }
+
+  async function pullProductsNow(force) {
     if (syncing) return;
     syncing = true;
     try {
       const base = getDbBase();
       if (!base) return;
-      const res = await fetch(base + "/anaqa_store/products.json?t=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      const txt = await res.text();
-      if (!txt || txt.trim() === "null") {
-        // إذا كانت السحابة فارغة ولكن لدينا منتجات مضافة محلياً غير افتراضية، ارفعها مرة واحدة
-        const local = getLocalProducts();
-        const isDefaultOnly = Array.isArray(local) && local.length && local.every(p => /^fsh-[1-6]$/.test(String(p && p.id || "")));
-        if (local.length && !isDefaultOnly) {
-          await pushProductsToCloud(local);
+
+      // 1. قراءة الحزمة المزامنة (تدعم الحذف الكامل عبر initialized: true)
+      const resSync = await fetch(base + "/anaqa_store/productsSync.json?t=" + Date.now(), { cache: "no-store" });
+      if (resSync.ok) {
+        const txt = await resSync.text();
+        if (txt && txt.trim() !== "null") {
+          const parsed = JSON.parse(txt);
+          if (parsed && parsed.initialized && Array.isArray(parsed.items)) {
+            const sig = prodSig(parsed.items);
+            if (force || sig !== lastAppliedSig) {
+              applyProductsToApp(parsed.items, sig);
+            }
+            return;
+          }
         }
-        return;
       }
-      const remote = normalizeProducts(JSON.parse(txt));
-      if (!remote.length) return;
 
-      const sig = JSON.stringify(remote.map(p => [p && p.id, p && p.name, p && p.price, p && (p.img || (Array.isArray(p.images) && p.images[0]) || '')]));
-      if (sig === lastCloudSig) return;
-      lastCloudSig = sig;
-
-      localStorage.setItem(PROD_KEY, JSON.stringify(remote));
-      if (typeof STATE !== "undefined") {
-        STATE.products = remote;
+      // 2. التوافق مع /anaqa_store/products.json القديم
+      const resProd = await fetch(base + "/anaqa_store/products.json?t=" + Date.now(), { cache: "no-store" });
+      if (resProd.ok) {
+        const txt = await resProd.text();
+        if (txt && txt.trim() !== "null") {
+          const data = JSON.parse(txt);
+          const list = Array.isArray(data) ? data.filter(Boolean) : (data && typeof data === "object" ? Object.values(data).filter(Boolean) : []);
+          if (list.length) {
+            const sig = prodSig(list);
+            if (force || sig !== lastAppliedSig) {
+              applyProductsToApp(list, sig);
+            }
+            return;
+          }
+        }
       }
-      rerenderAllProducts();
-      setTimeout(rerenderAllProducts, 150);
-      setTimeout(rerenderAllProducts, 500);
+
+      // 3. تهيئة أولية فقط إذا لم يسبق تهيئة السحابة مطلقاً
+      if (!localStorage.getItem(META_KEY)) {
+        const local = getLocalProducts();
+        if (local.length) {
+          await pushProductsNow(local);
+        }
+      }
     } catch (_) {
     } finally {
       syncing = false;
     }
   }
 
-  // تغليف saveAll لرفع المنتجات تلقائياً إلى Firebase عند أي إضافة أو تعديل أو حذف
+  // تغليف saveAll لرفع أي إضافة أو تعديل أو حذف فوراً
   if (typeof window.saveAll === "function") {
     const origSaveAll = window.saveAll;
     window.saveAll = function () {
       const r = origSaveAll.apply(this, arguments);
-      pushProductsToCloud(getLocalProducts());
+      schedulePush(getLocalProducts());
       return r;
     };
   }
 
-  window.__anaqaPushProducts = pushProductsToCloud;
-  window.__anaqaPullProducts = pullProductsFromCloud;
-  window.__anaqaForcePullProducts = pullProductsFromCloud;
+  // مراقبة أي حذف/إضافة من داخل لوحة الإدارة حتى لو لم يُستدعَ saveAll مباشرة
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-del-prod], #addProductBtn, [id*='saveProd' i], [id*='delProd' i]") : null;
+    if (btn) {
+      setTimeout(() => schedulePush(getLocalProducts()), 180);
+    }
+  }, true);
 
-  setTimeout(pullProductsFromCloud, 800);
-  setInterval(pullProductsFromCloud, 15000);
+  window.__anaqaPushProducts = pushProductsNow;
+  window.__anaqaPullProducts = () => pullProductsNow(true);
+  window.__anaqaForcePullProducts = () => pullProductsNow(true);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pullProductsNow(false);
+  });
+  window.addEventListener("focus", () => pullProductsNow(false));
+
+  setTimeout(() => pullProductsNow(true), 500);
+  setInterval(() => pullProductsNow(false), 5000);
 })();
 </script>
 </body>
