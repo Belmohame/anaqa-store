@@ -5167,36 +5167,61 @@
 <script id="anaqa-cloud-order-tg-notify">
 (function () {
   const DEFAULT_DB = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
-  const SEEN_KEY = "anaqa_tg_cloud_notified_v3";
-  const INIT_KEY = "anaqa_tg_cloud_init_v3";
+  const TG_KEY = 'anaqa_telegram_config_v1';
+  const SEEN_KEY = "anaqa_tg_cloud_notified_v4";
+  const INIT_KEY = "anaqa_tg_cloud_init_v4";
   let running = false;
 
-  function hasLocalTgConfig() {
-    const tok = document.getElementById("tgBotTokenInput");
-    const chat = document.getElementById("tgChatIdInput");
-    if (tok && chat && tok.value.trim() && chat.value.trim()) return true;
-    for (const k of Object.keys(localStorage)) {
-      if (/tg|telegram/i.test(k)) {
-        const v = localStorage.getItem(k) || "";
-        if (v.includes(":") && v.length > 20) return true;
-        try {
-          const obj = JSON.parse(v);
-          if (obj && obj.token && obj.chatId) return true;
-        } catch (_) {}
-      }
+  function unreverseToken(tok) {
+    tok = String(tok || "").trim();
+    if (/^[A-Za-z0-9_-]+:\d{6,15}$/.test(tok)) {
+      const p = tok.split(":");
+      return p[1] + ":" + p[0];
     }
-    return false;
+    return tok;
+  }
+
+  function getAdminConfig() {
+    try {
+      const raw = localStorage.getItem(TG_KEY);
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.token && cfg.chatId) {
+          return { token: unreverseToken(cfg.token), chatId: String(cfg.chatId).trim() };
+        }
+      }
+    } catch (_) {}
+    const tokEl = document.getElementById("tgBotTokenInput");
+    const chatEl = document.getElementById("tgChatIdInput");
+    if (tokEl && chatEl && tokEl.value.trim() && chatEl.value.trim()) {
+      return { token: unreverseToken(tokEl.value), chatId: chatEl.value.trim() };
+    }
+    const t = localStorage.getItem("anaqa_tg_token") || localStorage.getItem("tgBotToken") || "";
+    const c = localStorage.getItem("anaqa_tg_chat") || localStorage.getItem("anaqa_tg_chat_id") || localStorage.getItem("tgChatId") || "";
+    if (t.trim() && c.trim()) {
+      return { token: unreverseToken(t), chatId: c.trim() };
+    }
+    return null;
   }
 
   function readSeen() {
     try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch (_) { return []; }
   }
   function saveSeen(arr) {
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr.slice(-500))); } catch (_) {}
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr.slice(-600))); } catch (_) {}
   }
   function orderKey(o) {
     if (!o || typeof o !== "object") return "";
     return String(o.code || o.id || o.orderId || ((o.phone || "") + "_" + (o.date || o.createdAt || "")));
+  }
+  function normalizeOrders(data) {
+    if (!data) return [];
+    if (Array.isArray(data)) return data.filter(Boolean);
+    if (typeof data === "object") {
+      if (Array.isArray(data.orders)) return data.orders.filter(Boolean);
+      return Object.values(data).filter(Boolean);
+    }
+    return [];
   }
   function getDbBaseUrl() {
     const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
@@ -5212,34 +5237,57 @@
     }
     return (u || DEFAULT_DB).replace(/\/+$/, "");
   }
-  function normalizeRemoteOrders(data) {
-    if (!data) return [];
-    if (Array.isArray(data)) return data.filter(Boolean);
-    if (typeof data === "object") {
-      if (Array.isArray(data.orders)) return data.orders.filter(Boolean);
-      return Object.values(data).filter(Boolean);
-    }
-    return [];
+
+  async function sendDirect(cfg, ord) {
+    const items = Array.isArray(ord.items) ? ord.items : [];
+    const itemsText = items.length
+      ? items.map(it => `• ${it.name || it.title || "قطعة"} [${it.size || "-"} - ${it.color || "-"}] × ${it.qty || 1} (${it.price ?? 0} دج)`).join("\n")
+      : "• بدون تفاصيل منتجات";
+    const text = [
+      "🛍️ طلب جديد — أناقة للألبسة",
+      ord.code ? `🧾 رقم الطلب: ${ord.code}` : "",
+      "📌 الحالة: جديد",
+      `👤 الاسم: ${ord.customer || "زبون"}`,
+      `📞 الهاتف: ${ord.phone || ""}`,
+      `📍 الموقع: ${ord.wilaya || ""} / ${ord.commune || ""}`,
+      `🏠 العنوان: ${ord.address || ""}`,
+      `🚚 التوصيل: ${ord.deliveryType || ""} (${ord.deliveryFee ?? 0} دج)`,
+      "📦 المنتجات:",
+      itemsText,
+      `💰 المجموع الكلي: ${ord.grandTotal ?? ord.itemsTotal ?? 0} دج`
+    ].filter(Boolean).join("\n");
+
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: cfg.chatId, text })
+    });
+    const data = await res.json().catch(() => null);
+    return !!(res.ok && (!data || data.ok !== false));
   }
 
   async function pollFirebaseOrders() {
     if (running) return;
     running = true;
     try {
-      const ready = hasLocalTgConfig();
-      window.__anaqaAdminTgReady = ready;
-      if (!ready || typeof window.sendAnaqaOrderTelegram !== "function") return;
+      const cfg = getAdminConfig();
+      window.__anaqaAdminTgReady = !!cfg;
+      if (!cfg) return;
 
-      const base = getDbBaseUrl();
       let orders = [];
+      const base = getDbBaseUrl();
       try {
         const res = await fetch(base + "/anaqa_store/orders.json?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
-          const data = await res.json();
-          orders = normalizeRemoteOrders(data);
+          const rawText = await res.text();
+          if (rawText && rawText.trim() !== "null") {
+            orders = normalizeOrders(JSON.parse(rawText));
+          }
         }
-      } catch (e) {
-        console.warn("[TG-WATCH] fetch failed:", e);
+      } catch (_) {}
+
+      if (!orders.length && window.STATE && Array.isArray(window.STATE.orders)) {
+        orders = window.STATE.orders;
       }
       if (!orders.length) return;
 
@@ -5257,8 +5305,14 @@
       for (const ord of fresh) {
         const key = orderKey(ord);
         if (!key || seen.has(key)) continue;
-        const ok = await window.sendAnaqaOrderTelegram(ord);
-        if (ok !== false) {
+        let sent = false;
+        if (typeof window.sendAnaqaOrderTelegram === "function") {
+          sent = (await window.sendAnaqaOrderTelegram(ord)) !== false;
+        }
+        if (!sent) {
+          sent = await sendDirect(cfg, ord);
+        }
+        if (sent) {
           seen.add(key);
           changed = true;
         }
@@ -5270,7 +5324,7 @@
   }
 
   window.__anaqaForcePollTg = pollFirebaseOrders;
-  setTimeout(pollFirebaseOrders, 2500);
+  setTimeout(pollFirebaseOrders, 2000);
   setInterval(pollFirebaseOrders, 6000);
 })();
 </script>
