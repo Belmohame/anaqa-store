@@ -1420,12 +1420,12 @@
           if (!digits) return { valid: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
             return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 05 أو 06 أو 07 ويتكون من 10 أرقام" };
+          }
           if (digits.length !== 10) {
             return { valid: false, empty: false, msg: "⚠️ رقم الهاتف غير مكتمل: يجب أن يتكون من 10 أرقام" };
           }
           return { valid: true, empty: false, msg: "" };
-
-
+        }
         function ensureWarningEl(inputEl) {
           if (!inputEl) return null;
           let warn = inputEl.parentElement && inputEl.parentElement.querySelector("[data-dz-phone-warn]");
