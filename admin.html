@@ -5192,12 +5192,8 @@
     const phone = cleanDzPhone(dom.phone) || cleanDzPhone(fallbackPhone);
     const stored = findOrderInStorage(phone, dom.finalTotalNum, dom.orderId);
 
-    const ltr = s => "\u2066" + String(s || "") + "\u2069";
-    const name = norm(
-      (stored && (stored.customerName || stored.name || stored.fullName || stored.client)) ||
-      dom.customerName ||
-      "الزبون"
-    );
+    const iso = s => "\u2066" + String(s || "").trim() + "\u2069";
+    const onlyNum = s => String(s || "").replace(/\s*دج\s*/gi, "").trim();
 
     const oid = norm(
       (stored && (stored.id || stored.orderId || stored.code || stored.ref)) ||
@@ -5216,11 +5212,19 @@
           : "";
         const qty = Number(it.qty || it.quantity || 1);
         const price = fmtDzd(it.price || it.unitPrice || it.total);
-        return `• ${title}${variant} • الكمية: ${ltr(qty)}${price ? ` • السعر: ${ltr(price)}` : ""}`;
+        const line1 = `• ${title}${variant}`;
+        const line2 = price
+          ? `  الكمية: ${iso(qty)} | السعر: ${iso(onlyNum(price))} دج`
+          : `  الكمية: ${iso(qty)}`;
+        return line1 + "\n" + line2;
       }).join("\n");
     } else if (dom.itemLines.length) {
       productsText = dom.itemLines.map(l => {
-        const clean = l.replace(/^•\s*/, "").replace(/\s*[×x]\s*(\d+)\s*\(([^)]+)\)/i, (_, q, p) => ` • الكمية: ${ltr(q)} • السعر: ${ltr(p)}`);
+        const clean = l.replace(/^•\s*/, "");
+        const m = clean.match(/^(.*?)\s*[×x]\s*(\d+)\s*\(([^)]+)\)$/i);
+        if (m) {
+          return `• ${norm(m[1])}\n  الكمية: ${iso(m[2])} | السعر: ${iso(onlyNum(m[3]))} دج`;
+        }
         return "• " + clean;
       }).join("\n");
     } else {
@@ -5233,11 +5237,12 @@
       : (/^(desk|office|stopdesk)$/i.test(rawDelType) || rawDelType.includes("مكتب") ? "للمكتب" : (rawDelType || "حسب الاختيار"));
 
     const storedDelFee = stored ? fmtDzd(stored.deliveryPrice ?? stored.shippingPrice ?? stored.deliveryFee ?? stored.shipping) : "";
-    const delFee = storedDelFee || dom.deliveryFee || "";
-    const deliveryText = delFee ? `${delTypeAr} — ${ltr(delFee)}` : delTypeAr;
+    const delFee = onlyNum(storedDelFee || dom.deliveryFee || "");
+    const deliveryText = delFee ? `${delTypeAr} (${iso(delFee)} دج)` : delTypeAr;
 
     const storedTotal = stored ? fmtDzd(stored.total ?? stored.grandTotal ?? stored.finalTotal) : "";
-    const totalText = storedTotal || dom.finalTotal || "يُحدّد عند التأكيد";
+    const totalNum = onlyNum(storedTotal || dom.finalTotal || "");
+    const totalText = totalNum ? `${iso(totalNum)} دج` : "يُحدّد عند التأكيد";
 
     const addressText = norm(
       (stored && (stored.address || stored.fullAddress || [stored.wilaya, stored.commune, stored.street].filter(Boolean).join(" - "))) ||
@@ -5246,21 +5251,21 @@
     );
 
     return [
-      "✨ *أهلاً بك في أناقة للألبسة* ✨",
-      `يا مرحباً *${name}*، اختيارك يشرّفنا وذوقك راقٍ جداً!`,
+      "✨ *أناقة للألبسة* ✨",
+      "اختيارك يشرّفنا وذوقك راقٍ جداً!",
       "",
-      `🧾 *رقم الطلب:* ${ltr(oid)}`,
-      phone ? `📞 *الهاتف:* ${ltr(phone)}` : "",
+      `🧾 الطلب: ${iso(oid)}`,
+      phone ? `📞 الهاتف: ${iso(phone)}` : "",
       "",
-      "🛍️ *مشترياتك وأسعارها:*",
+      "🛍️ المشتريات:",
       productsText,
       "",
-      `🚚 *التوصيل:* ${deliveryText}`,
-      `💳 *السعر النهائي:* *${ltr(totalText)}*`,
-      `📍 *العنوان:* ${addressText}`,
+      `🚚 التوصيل: ${deliveryText}`,
+      `💳 النهائي: ${totalText}`,
+      `📍 العنوان: ${addressText}`,
       "",
-      "سيتواصل معك فريقنا قريباً لتأكيد الطلب وتحديد موعد الاستلام.",
-      "شكراً لثقتك بـ *أناقة للألبسة* 🤍"
+      "سنتواصل معك قريباً لتأكيد الاستلام.",
+      "شكراً لثقتك بـ أناقة للألبسة 🤍"
     ].filter(line => line !== "").join("\n");
   }
 
