@@ -5166,8 +5166,9 @@
 </script>
 <script id="anaqa-cloud-order-tg-notify">
 (function () {
-  const SEEN_KEY = "anaqa_tg_cloud_notified_v2";
-  const INIT_KEY = "anaqa_tg_cloud_init_v2";
+  const DEFAULT_DB = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
+  const SEEN_KEY = "anaqa_tg_cloud_notified_v3";
+  const INIT_KEY = "anaqa_tg_cloud_init_v3";
   let running = false;
 
   function readSeen() {
@@ -5178,7 +5179,7 @@
   }
   function orderKey(o) {
     if (!o || typeof o !== "object") return "";
-    return String(o.code || o.id || o.orderId || ((o.phone || "") + "_" + (o.createdAt || o.date || "")));
+    return String(o.code || o.id || o.orderId || ((o.phone || "") + "_" + (o.date || o.createdAt || "")));
   }
   function getDbBaseUrl() {
     const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
@@ -5192,7 +5193,7 @@
         }
       }
     }
-    return u.replace(/\/+$/, "");
+    return (u || DEFAULT_DB).replace(/\/+$/, "");
   }
   function normalizeRemoteOrders(data) {
     if (!data) return [];
@@ -5207,27 +5208,22 @@
     if (running) return;
     running = true;
     try {
-      if (typeof window.sendAnaqaOrderTelegram !== "function") return;
+      if (typeof window.sendAnaqaOrderTelegram !== "function") {
+        console.warn("[TG-WATCH] sendAnaqaOrderTelegram not ready");
+        return;
+      }
       const base = getDbBaseUrl();
       let orders = [];
-
-      if (base) {
-        const paths = ["/anaqa_store/orders.json", "/orders.json"];
-        for (const p of paths) {
-          try {
-            const res = await fetch(base + p, { cache: "no-store" });
-            if (res.ok) {
-              const data = await res.json();
-              const list = normalizeRemoteOrders(data);
-              if (list.length) { orders = list; break; }
-            }
-          } catch (_) {}
+      try {
+        const res = await fetch(base + "/anaqa_store/orders.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          orders = normalizeRemoteOrders(data);
         }
+      } catch (e) {
+        console.warn("[TG-WATCH] fetch failed:", e);
       }
 
-      if (!orders.length && window.STATE && Array.isArray(window.STATE.orders)) {
-        orders = window.STATE.orders;
-      }
       if (!orders.length) return;
 
       const keys = orders.map(orderKey).filter(Boolean);
@@ -5236,19 +5232,23 @@
       if (!localStorage.getItem(INIT_KEY)) {
         saveSeen(keys);
         localStorage.setItem(INIT_KEY, "1");
+        console.log("[TG-WATCH] Initialized with", keys.length, "existing orders.");
         return;
       }
 
+      // الطلبات الجديدة تكون في بداية المصفوفة، نعكسها حتى تُرسل بالترتيب الزمني
+      const fresh = [...orders].reverse();
       let changed = false;
-      for (const ord of orders) {
+      for (const ord of fresh) {
         const key = orderKey(ord);
         if (!key || seen.has(key)) continue;
-        seen.add(key);
-        changed = true;
-        try {
-          await window.sendAnaqaOrderTelegram(ord);
-        } catch (err) {
-          console.warn("TG cloud notify failed for", key, err);
+        console.log("[TG-WATCH] New order detected:", key);
+        const ok = await window.sendAnaqaOrderTelegram(ord);
+        if (ok !== false) {
+          seen.add(key);
+          changed = true;
+        } else {
+          console.warn("[TG-WATCH] Telegram send returned false for:", key);
         }
       }
       if (changed) saveSeen([...seen]);
@@ -5257,8 +5257,9 @@
     }
   }
 
-  setTimeout(pollFirebaseOrders, 2500);
-  setInterval(pollFirebaseOrders, 7000);
+  window.__anaqaForcePollTg = pollFirebaseOrders;
+  setTimeout(pollFirebaseOrders, 2000);
+  setInterval(pollFirebaseOrders, 6000);
 })();
 </script>
 </body>
