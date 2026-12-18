@@ -912,7 +912,7 @@
     };
 
     const STATE = {
-      products: (localStorage.getItem('anaqa_products_cloud_initialized_v1') === '1' ? (JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || '[]') || []) : (JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || 'null') || DEFAULT_CLOTHES)),
+      products: ((localStorage.getItem('anaqa_products_cloud_initialized_v1') === '1' || localStorage.getItem('anaqa_products_deleted_all_v1') === '1') ? (JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || '[]') || []) : (JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || 'null') || DEFAULT_CLOTHES)),
       orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]"),
       cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]"),
       category: "الكل",
