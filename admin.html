@@ -4899,58 +4899,66 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-order-card-layout-v21">
-  #adminModal .anaqa-hide-v21 {
+<style id="anaqa-order-card-layout-v22">
+  #adminModal .anaqa-hide-v22 {
     display: none !important;
     visibility: hidden !important;
     width: 0 !important;
     height: 0 !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     border: 0 !important;
-    opacity: 0 !important;
     pointer-events: none !important;
-    position: static !important;
   }
-  #adminModal .anaqa-order-actions-v21 {
+  #adminModal .anaqa-order-actions-v22 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
     margin-top: 10px !important;
     padding-top: 10px !important;
     border-top: 1px solid rgba(24, 24, 27, 0.1) !important;
     box-sizing: border-box !important;
   }
-  #adminModal .anaqa-order-actions-v21 > button,
-  #adminModal .anaqa-order-actions-v21 > a {
+  #adminModal .anaqa-order-actions-v22 > button,
+  #adminModal .anaqa-order-actions-v22 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     height: 40px !important;
     margin: 0 !important;
-    padding: 0 8px !important;
+    padding: 0 6px !important;
     border-radius: 8px !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
     writing-mode: horizontal-tb !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
+    gap: 4px !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     box-sizing: border-box !important;
   }
+  #anaqaExitAdminBtnV22 {
+    margin-inline-start: auto !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(24, 24, 27, 0.18) !important;
+    background: #18181b !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+  }
 </style>
-<script id="anaqa-order-card-layout-v21">
+<script id="anaqa-order-card-layout-v22">
 (function () {
-  if (window.__anaqaOrderCardV21) return;
-  window.__anaqaOrderCardV21 = true;
+  if (window.__anaqaOrderCardV22) return;
+  window.__anaqaOrderCardV22 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
   const isForbiddenCtrl = t => (
@@ -4958,9 +4966,7 @@
     t.includes("تأكيد الطلب") ||
     t.includes("تم الشحن") ||
     t.includes("الحالة الحالية") ||
-    t === "إلغاء" ||
-    t.endsWith("إلغاء") ||
-    t.startsWith("✕")
+    t === "إلغاء" || t.endsWith("إلغاء") || t.startsWith("✕")
   );
   const kindOf = t => {
     if (t.includes("واتساب")) return "wa";
@@ -4969,70 +4975,83 @@
     return "";
   };
 
-  function hideElementTree(el) {
-    if (!el || el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
-    const target = el.closest("button, a") || el;
-    target.classList.add("anaqa-hide-v21");
-    target.setAttribute("aria-hidden", "true");
-    let parent = target.parentElement;
-    let steps = 0;
-    while (parent && parent.id !== "adminModal" && steps < 3) {
-      if (parent.closest(".anaqa-order-actions-v21")) break;
-      const visibleSiblings = Array.from(parent.children).filter(ch => !ch.classList.contains("anaqa-hide-v21"));
-      if (visibleSiblings.length === 0) {
-        parent.classList.add("anaqa-hide-v21");
+  function ensureExitButton(modal) {
+    if (document.getElementById("anaqaExitAdminBtnV22")) return;
+    const header = modal.querySelector(".modal-header, .admin-header, header") || modal.firstElementChild;
+    if (!header) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "anaqaExitAdminBtnV22";
+    btn.textContent = "خروج";
+    btn.addEventListener("click", () => {
+      const closeBtn = modal.querySelector("[data-close], .close-btn, .modal-close, #closeAdminBtn, button[aria-label*='close' i]");
+      if (closeBtn && closeBtn !== btn) {
+        closeBtn.click();
       } else {
-        break;
+        modal.classList.remove("open", "active", "show");
+        modal.style.display = "none";
       }
-      parent = parent.parentElement;
-      steps++;
-    }
+    });
+    header.appendChild(btn);
   }
 
   let timer = null;
-  function applyV21() {
+  function applyV22() {
     const modal = document.getElementById("adminModal");
     if (!modal) return;
+    ensureExitButton(modal);
 
     modal.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
-      if (el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
-      if (el.closest("#anaqa-order-card-layout-v21")) return;
+      if (el.id === "submitOrderBtn" || el.id === "anaqaExitAdminBtnV22" || el.closest("#submitOrderBtn")) return;
+      if (el.closest("#anaqa-order-card-layout-v22")) return;
       if (el.querySelector("button, a, input, select")) return;
-      const t = norm(el.textContent);
-      if (isForbiddenCtrl(t)) hideElementTree(el);
+      if (isForbiddenCtrl(norm(el.textContent))) {
+        (el.closest("button, a") || el).classList.add("anaqa-hide-v22");
+      }
     });
 
     const delButtons = Array.from(modal.querySelectorAll("button[data-del-ord]"));
     delButtons.forEach(delBtn => {
-      if (delBtn.classList.contains("anaqa-hide-v21")) return;
+      if (delBtn.classList.contains("anaqa-hide-v22")) return;
       const parent = delBtn.parentElement;
       if (!parent) return;
       const card = delBtn.closest('[class*="order"], .card, .item, li') || parent;
 
       const found = { wa: null, del: delBtn, print: null };
+      const duplicates = [];
+
       card.querySelectorAll("button, a").forEach(btn => {
-        if (btn.classList.contains("anaqa-hide-v21")) return;
+        if (btn.classList.contains("anaqa-hide-v22") || btn.id === "anaqaExitAdminBtnV22") return;
         const k = kindOf(norm(btn.textContent));
-        if (k === "wa" && !found.wa) found.wa = btn;
-        if (k === "print" && !found.print) found.print = btn;
+        if (!k) return;
+        if (k === "wa") {
+          if (!found.wa) found.wa = btn;
+          else duplicates.push(btn);
+        } else if (k === "print") {
+          if (!found.print) found.print = btn;
+          else duplicates.push(btn);
+        } else if (k === "del" && btn !== delBtn) {
+          duplicates.push(btn);
+        }
       });
+
+      duplicates.forEach(dup => dup.classList.add("anaqa-hide-v22"));
 
       const items = [found.wa, found.del, found.print].filter(Boolean);
       if (items.length < 2) return;
 
-      let bar = parent.classList.contains("anaqa-order-actions-v21")
+      let bar = parent.classList.contains("anaqa-order-actions-v22")
         ? parent
-        : card.querySelector(".anaqa-order-actions-v21");
+        : card.querySelector(".anaqa-order-actions-v22");
 
       if (!bar) {
         bar = document.createElement("div");
-        bar.className = "anaqa-order-actions-v21";
+        bar.className = "anaqa-order-actions-v22";
         parent.insertBefore(bar, delBtn);
       }
 
       items.forEach(btn => {
-        btn.classList.remove("anaqa-hide-v21");
-        btn.removeAttribute("aria-hidden");
+        btn.classList.remove("anaqa-hide-v22");
         if (btn.parentElement !== bar) bar.appendChild(btn);
       });
     });
@@ -5040,13 +5059,13 @@
 
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(applyV21, 120);
+    timer = setTimeout(applyV22, 120);
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyV21);
+    document.addEventListener("DOMContentLoaded", applyV22);
   } else {
-    applyV21();
+    applyV22();
   }
   const modal = document.getElementById("adminModal");
   if (modal) {
