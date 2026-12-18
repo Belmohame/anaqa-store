@@ -1416,13 +1416,13 @@
         }
 
         function isValidDzMobile(raw) {
-          const digits = String(raw || "").replace(/\D+/g, "");
+          let d = String(raw || "").replace(/\D+/g, "");
+          if (d.startsWith("00213") && d.length === 14) d = "0" + d.slice(5);
+          else if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
+          const digits = d;
           if (!digits) return { valid: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
-          if (!/^(?:00213|213|0)?(05|06|07|5|6|7)\d{8}$/.test(digits)) {
-            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
-          }
-          if (digits.length !== 10) {
-            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف غير مكتمل: يجب أن يتكون من 10 أرقام" };
+          if (!/^(05|06|07)\d{8}$/.test(digits)) {
+            return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
           return { valid: true, empty: false, msg: "" };
         }
@@ -1512,15 +1512,15 @@
         }
 
         function evalCustPhone(raw) {
-          const digits = String(raw || "").replace(/\D+/g, "");
+          let d = String(raw || "").replace(/\D+/g, "");
+          if (d.startsWith("00213") && d.length === 14) d = "0" + d.slice(5);
+          else if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
+          const digits = d;
           if (!digits) {
             return { ok: false, empty: true, msg: "⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
-          if (!/^(?:00213|213|0)?(05|06|07|5|6|7)\d{8}$/.test(digits)) {
-            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
-          }
-          if (digits.length !== 10) {
-            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يتكون من 10 أرقام (الحالي: " + digits.length + ")" };
+          if (!/^(05|06|07)\d{8}$/.test(digits)) {
+            return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
           return { ok: true, empty: false, msg: "" };
         }
