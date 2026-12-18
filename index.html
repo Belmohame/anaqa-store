@@ -5198,25 +5198,19 @@
 </script>
 <script id="anaqa-cloud-order-tg-notify">
 (function () {
-  const SEEN_KEY = "anaqa_tg_cloud_notified_v1";
-  const INIT_KEY = "anaqa_tg_cloud_init_v1";
+  const SEEN_KEY = "anaqa_tg_cloud_notified_v2";
+  const INIT_KEY = "anaqa_tg_cloud_init_v2";
+  let running = false;
+
   function readSeen() {
     try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch (_) { return []; }
   }
   function saveSeen(arr) {
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr.slice(-400))); } catch (_) {}
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr.slice(-500))); } catch (_) {}
   }
-  function getOrdersList() {
-    if (window.STATE && Array.isArray(window.STATE.orders)) return window.STATE.orders;
-    for (const k of Object.keys(localStorage)) {
-      if (/order/i.test(k)) {
-        try {
-          const v = JSON.parse(localStorage.getItem(k));
-          if (Array.isArray(v) && v.length && v[0] && (v[0].code || v[0].phone)) return v;
-        } catch (_) {}
-      }
-    }
-    return [];
+  function orderKey(o) {
+    if (!o || typeof o !== "object") return "";
+    return String(o.code || o.id || o.orderId || ((o.phone || "") + "_" + (o.createdAt || o.date || "")));
   }
   function getDbBaseUrl() {
     const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
@@ -5224,50 +5218,79 @@
     if (!u) {
       for (const k of Object.keys(localStorage)) {
         const v = localStorage.getItem(k) || "";
-        if (v.includes("firebasedatabase.app")) { u = v.trim(); break; }
+        if (v.includes("firebasedatabase.app")) {
+          const m = v.match(/https?:\/\/[a-z0-9.-]+firebasedatabase\.app/i);
+          if (m) { u = m[0]; break; }
+        }
       }
     }
     return u.replace(/\/+$/, "");
   }
-  async function pollFirebaseOrders() {
-    if (typeof window.sendAnaqaOrderTelegram !== "function") return;
-    const seen = new Set(readSeen());
-    let orders = getOrdersList();
-
-    const base = getDbBaseUrl();
-    if (base) {
-      try {
-        const res = await fetch(`${base}/orders.json`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data === "object") {
-            const remote = Array.isArray(data) ? data : Object.values(data);
-            if (remote.length) orders = remote;
-          }
-        }
-      } catch (_) {}
+  function normalizeRemoteOrders(data) {
+    if (!data) return [];
+    if (Array.isArray(data)) return data.filter(Boolean);
+    if (typeof data === "object") {
+      if (Array.isArray(data.orders)) return data.orders.filter(Boolean);
+      return Object.values(data).filter(Boolean);
     }
-
-    const keys = orders.map(o => o && (o.code || o.id)).filter(Boolean);
-    if (!localStorage.getItem(INIT_KEY)) {
-      saveSeen(keys);
-      localStorage.setItem(INIT_KEY, "1");
-      return;
-    }
-
-    let changed = false;
-    for (const ord of orders) {
-      if (!ord || typeof ord !== "object") continue;
-      const key = ord.code || ord.id;
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      changed = true;
-      await window.sendAnaqaOrderTelegram(ord);
-    }
-    if (changed) saveSeen([...seen]);
+    return [];
   }
+  async function pollFirebaseOrders() {
+    if (running) return;
+    running = true;
+    try {
+      if (typeof window.sendAnaqaOrderTelegram !== "function") return;
+      const base = getDbBaseUrl();
+      let orders = [];
+
+      if (base) {
+        const paths = ["/anaqa_store/orders.json", "/orders.json"];
+        for (const p of paths) {
+          try {
+            const res = await fetch(base + p, { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              const list = normalizeRemoteOrders(data);
+              if (list.length) { orders = list; break; }
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (!orders.length && window.STATE && Array.isArray(window.STATE.orders)) {
+        orders = window.STATE.orders;
+      }
+      if (!orders.length) return;
+
+      const keys = orders.map(orderKey).filter(Boolean);
+      const seen = new Set(readSeen());
+
+      if (!localStorage.getItem(INIT_KEY)) {
+        saveSeen(keys);
+        localStorage.setItem(INIT_KEY, "1");
+        return;
+      }
+
+      let changed = false;
+      for (const ord of orders) {
+        const key = orderKey(ord);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        changed = true;
+        try {
+          await window.sendAnaqaOrderTelegram(ord);
+        } catch (err) {
+          console.warn("TG cloud notify failed for", key, err);
+        }
+      }
+      if (changed) saveSeen([...seen]);
+    } finally {
+      running = false;
+    }
+  }
+
   setTimeout(pollFirebaseOrders, 2500);
-  setInterval(pollFirebaseOrders, 8000);
+  setInterval(pollFirebaseOrders, 7000);
 })();
 </script>
 </body>
