@@ -4899,11 +4899,13 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-order-card-layout-v19">
-  #adminModal .anaqa-hide-v19 {
+<style id="anaqa-order-card-layout-v20">
+  #adminModal .anaqa-hide-v20 {
     display: none !important;
+    visibility: hidden !important;
+    position: static !important;
   }
-  #adminModal .anaqa-order-actions-v19 {
+  #adminModal .anaqa-order-actions-v20 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -4915,8 +4917,8 @@
     border-top: 1px solid rgba(24, 24, 27, 0.1) !important;
     box-sizing: border-box !important;
   }
-  #adminModal .anaqa-order-actions-v19 > button,
-  #adminModal .anaqa-order-actions-v19 > a {
+  #adminModal .anaqa-order-actions-v20 > button,
+  #adminModal .anaqa-order-actions-v20 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     height: 40px !important;
@@ -4936,17 +4938,18 @@
     box-sizing: border-box !important;
   }
 </style>
-<script id="anaqa-order-card-layout-v19">
+<script id="anaqa-order-card-layout-v20">
 (function () {
-  if (window.__anaqaOrderCardV19) return;
-  window.__anaqaOrderCardV19 = true;
+  if (window.__anaqaOrderCardV20) return;
+  window.__anaqaOrderCardV20 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
   const isHiddenCtrl = t => (
     /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t) ||
-    t === "تأكيد الطلب" || t === "✓ تأكيد الطلب" ||
-    t === "تم الشحن" || t === "🚚 تم الشحن" ||
-    t === "إلغاء" || t === "✕ إلغاء" ||
+    t.includes("تأكيد الطلب") ||
+    t.includes("تم الشحن") ||
+    t === "إلغاء" ||
+    t.endsWith("إلغاء") ||
     t.includes("الحالة الحالية")
   );
   const kindOf = t => {
@@ -4957,16 +4960,22 @@
   };
 
   let timer = null;
-  function applyV19() {
+  function applyV20() {
     const modal = document.getElementById("adminModal");
     if (!modal) return;
 
     modal.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
       if (el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
-      if (el.closest("#anaqa-order-card-layout-v19")) return;
+      if (el.closest("#anaqa-order-card-layout-v20")) return;
       if (el.querySelector("button, a, input, select")) return;
       const t = norm(el.textContent);
-      if (isHiddenCtrl(t)) (el.closest("button, a") || el).classList.add("anaqa-hide-v19");
+      if (isHiddenCtrl(t)) {
+        const target = el.closest("button, a") || el;
+        target.classList.add("anaqa-hide-v20");
+        if (target.parentElement && target.parentElement.children.length === 1 && !target.parentElement.closest(".anaqa-order-actions-v20")) {
+          target.parentElement.classList.add("anaqa-hide-v20");
+        }
+      }
     });
 
     const delButtons = Array.from(modal.querySelectorAll("button[data-del-ord]"));
@@ -4977,7 +4986,7 @@
 
       const found = { wa: null, del: delBtn, print: null };
       card.querySelectorAll("button, a").forEach(btn => {
-        if (btn.classList.contains("anaqa-hide-v19")) return;
+        if (btn.classList.contains("anaqa-hide-v20")) return;
         const k = kindOf(norm(btn.textContent));
         if (k === "wa" && !found.wa) found.wa = btn;
         if (k === "print" && !found.print) found.print = btn;
@@ -4986,18 +4995,18 @@
       const items = [found.wa, found.del, found.print].filter(Boolean);
       if (items.length < 2) return;
 
-      let bar = parent.classList.contains("anaqa-order-actions-v19")
+      let bar = parent.classList.contains("anaqa-order-actions-v20")
         ? parent
-        : card.querySelector(".anaqa-order-actions-v19");
+        : card.querySelector(".anaqa-order-actions-v20");
 
       if (!bar) {
         bar = document.createElement("div");
-        bar.className = "anaqa-order-actions-v19";
+        bar.className = "anaqa-order-actions-v20";
         parent.insertBefore(bar, delBtn);
       }
 
       items.forEach(btn => {
-        btn.classList.remove("anaqa-hide-v19");
+        btn.classList.remove("anaqa-hide-v20");
         if (btn.parentElement !== bar) bar.appendChild(btn);
       });
     });
@@ -5005,13 +5014,13 @@
 
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(applyV19, 150);
+    timer = setTimeout(applyV20, 150);
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyV19);
+    document.addEventListener("DOMContentLoaded", applyV20);
   } else {
-    applyV19();
+    applyV20();
   }
   const modal = document.getElementById("adminModal");
   if (modal) {
