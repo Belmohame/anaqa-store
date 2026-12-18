@@ -558,7 +558,7 @@
       <div id="cartItemsList"></div>
       <div class="form-grid" id="checkoutForm">
         <input type="text" class="input" id="custName" placeholder="الاسم الكامل للزبون" />
-        <input type="tel" class="input" id="custPhone" maxlength="10" inputmode="numeric" placeholder="رقم الهاتف (10 أرقام يبدأ بـ 05 / 06 / 07)" />
+        <input type="tel" class="input" id="custPhone" maxlength="16" inputmode="numeric" placeholder="رقم الهاتف (10 أرقام يبدأ بـ 05 / 06 / 07)" />
         <select class="select" id="custWilaya"></select>
         <input type="text" class="input" id="custCommune" placeholder="البلدية / الدائرة" />
         <input type="text" class="input" id="custAddress" placeholder="العنوان التفصيلي" />
@@ -1158,10 +1158,29 @@
           .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
           .replace(/[۰-۹]/g, d => "0123456789"["۰-۹".indexOf(d)]);
         let digits = mapAr(raw).replace(/\D+/g, "");
-        if (digits.startsWith("00213") && digits.length === 14) digits = "0" + digits.slice(5);
-        else if (digits.startsWith("213") && digits.length === 12) digits = "0" + digits.slice(3);
-        return digits;
+        if (digits.startsWith("00213")) digits = "0" + digits.slice(5);
+        else if (digits.startsWith("213") && digits.length >= 11) digits = "0" + digits.slice(3);
+        if (digits.startsWith("00") && digits.length === 11 && /^[567]/.test(digits.slice(2))) {
+          digits = "0" + digits.slice(2);
+        }
+        return digits.slice(0, 10);
       }
+
+    
+      (function () {
+        const inp = document.getElementById("custPhone");
+        if (!inp || inp.dataset.dzIntlBound) return;
+        inp.dataset.dzIntlBound = "1";
+        const sync = () => {
+          const n = normalizeDzPhoneValue(inp.value);
+          if (n && /^(05|06|07)\d{8}$/.test(n) && inp.value !== n) {
+            inp.value = n;
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+        inp.addEventListener("paste", () => setTimeout(sync, 0));
+        inp.addEventListener("blur", sync);
+      })();
 
     document.getElementById("submitOrderBtn").addEventListener("click", () => {
       if (!STATE.cart.length) return toast("السلة فارغة");
@@ -1427,14 +1446,15 @@
         }
 
         function isValidDzMobile(raw) {
-          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/[۰-۹]/g, d => '0123456789'['۰-۹'.indexOf(d)]);
-          let digits = mapAr(raw).replace(/\D+/g, '');
-          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
-          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
-          if (!digits) return { ok: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
+          const digits = (typeof normalizeDzPhoneValue === "function")
+            ? normalizeDzPhoneValue(raw)
+            : String(raw || "").replace(/\D+/g, "").replace(/^(?:00213|213)/, "0").slice(0, 10);
+          if (!digits) return { valid: false, valid: false, ok: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
-            return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
+            return { valid: false, valid: false, ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
+          return { valid: true, valid: true, ok: true, empty: false, msg: "" };
+        }
           return { ok: true, valid: true, empty: false, msg: '' };
         }
 
@@ -1530,14 +1550,15 @@
         }
 
         function evalCustPhone(raw) {
-          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/[۰-۹]/g, d => '0123456789'['۰-۹'.indexOf(d)]);
-          let digits = mapAr(raw).replace(/\D+/g, '');
-          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
-          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
-          if (!digits) return { ok: false, valid: false, empty: true, msg: '⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
+          const digits = (typeof normalizeDzPhoneValue === "function")
+            ? normalizeDzPhoneValue(raw)
+            : String(raw || "").replace(/\D+/g, "").replace(/^(?:00213|213)/, "0").slice(0, 10);
+          if (!digits) return { ok: false, valid: false, ok: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
-            return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
+            return { ok: false, valid: false, ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
+          return { ok: true, valid: true, ok: true, empty: false, msg: "" };
+        }
           return { ok: true, valid: true, empty: false, msg: '' };
         }
 
