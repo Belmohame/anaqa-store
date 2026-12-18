@@ -1162,7 +1162,7 @@
       const address = document.getElementById("custAddress").value.trim();
 
       if (!customer) return toast("أدخل اسم الزبون");
-      if (!/^(05|06|07)\d{8}$/.test(phone.replace(/^(?:00213|213)/, "0"))) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
+      if (!/^0[567]\d{8}$/.test(phone)) return toast("أدخل رقم هاتف صحيح من 10 أرقام");
       if (!commune || !address) return toast("أدخل البلدية والعنوان");
 
       const itemsTotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -1416,15 +1416,12 @@
         }
 
         function isValidDzMobile(raw) {
-          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]);
-          let digits = mapAr(raw).replace(/\D+/g, '');
-          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
-          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
-          if (!digits) return { ok: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
+          const digits = String(raw || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/\D+/g, '').replace(/^(?:00213|213)/, '0');
+          if (!digits) return { valid: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
-            return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
+            return { valid: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
           }
-          return { ok: true, valid: true, empty: false, msg: '' };
+          return { valid: true, valid: true, empty: false, msg: '' };
         }
 
         function ensureWarningEl(inputEl) {
@@ -1497,7 +1494,7 @@
             if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
             inp.focus();
             if (typeof toast === "function") {
-              const __p = ((document.getElementById("custPhone")||{}).value||"").replace(/\D+/g,"").replace(/^(?:00213|213)/,"0"); if (!/^(05|06|07)\d{8}$/.test(__p)) toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
             }
           }
         }, true);
@@ -1512,10 +1509,7 @@
         }
 
         function evalCustPhone(raw) {
-          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]);
-          let digits = mapAr(raw).replace(/\D+/g, '');
-          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
-          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
+          const digits = String(raw || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/\D+/g, '').replace(/^(?:00213|213)/, '0');
           if (!digits) return { ok: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
             return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
@@ -1596,7 +1590,7 @@
             const inp = getCustPhone();
             if (inp) inp.focus();
             if (typeof toast === "function") {
-              const __p = ((document.getElementById("custPhone")||{}).value||"").replace(/\D+/g,"").replace(/^(?:00213|213)/,"0"); if (!/^(05|06|07)\d{8}$/.test(__p)) toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
+              toast("رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام");
             }
           }
         }, true);
@@ -4873,70 +4867,5 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<script id="anaqa-hide-share-v3">
-(function () {
-  if (window.__anaqaHideShareV3) return;
-  window.__anaqaHideShareV3 = true;
-
-  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-
-  function hideShareInDetailModals() {
-    document.querySelectorAll(".modal-overlay, .modal, [role='dialog']").forEach(modal => {
-      if (modal.id === "adminModal" || modal.closest("#adminModal")) return;
-      const headerText = norm((modal.querySelector("h1, h2, h3, .modal-header, header") || {}).textContent);
-      const isDetail = headerText.includes("تفاصيل القطعة") || headerText.includes("تفاصيل المنتج") || !!modal.querySelector("img");
-      if (!isDetail) return;
-
-      modal.querySelectorAll("button, a").forEach(el => {
-        if (el.closest("#adminModal")) return;
-        const txt = norm(el.textContent);
-        if (txt === "مشاركة" || txt.includes("مشاركة")) {
-          el.style.setProperty("display", "none", "important");
-        }
-      });
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideShareInDetailModals);
-  } else {
-    hideShareInDetailModals();
-  }
-  const obs = new MutationObserver(() => requestAnimationFrame(hideShareInDetailModals));
-  obs.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<style id="anaqa-hide-track-v2">
-  .anaqa-hide-track-card { display: none !important; }
-</style>
-<script id="anaqa-hide-track-v2">
-(function () {
-  if (window.__anaqaHideTrackV2) return;
-  window.__anaqaHideTrackV2 = true;
-
-  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-
-  function hideTrackingBox() {
-    document.querySelectorAll("section, div, form, aside, .card, .box").forEach(el => {
-      if (el.id === "adminModal" || el.closest("#adminModal")) return;
-      if (el.closest("[class*='product'], .products-grid, #productsGrid, .modal-overlay")) return;
-      const t = norm(el.innerText);
-      const hasTrack = t.includes("تتبع طلبي") || t.includes("إلغاؤه برقم الهاتف") || t.includes("إلغاء الطلب");
-      const hasInput = !!el.querySelector("input[type='tel'], input[placeholder*='05'], input[placeholder*='هاتف']");
-      if (hasTrack && hasInput && t.length < 220) {
-        el.classList.add("anaqa-hide-track-card");
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideTrackingBox);
-  } else {
-    hideTrackingBox();
-  }
-  new MutationObserver(() => requestAnimationFrame(hideTrackingBox))
-    .observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 </body>
 </html>
