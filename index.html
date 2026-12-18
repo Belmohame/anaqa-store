@@ -5460,31 +5460,55 @@
     try {
       const base = getDbBase();
       if (!base) return;
+      let parsed = null;
       const res = await fetch(base + "/anaqa_store/productsSync.json?t=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      const txt = await res.text();
-      if (!txt || txt.trim() === "null") return;
-      const parsed = JSON.parse(txt);
-      if (!parsed || !Array.isArray(parsed.items)) return;
+      if (res.ok) {
+        const txt = await res.text();
+        if (txt && txt.trim() !== "null") parsed = JSON.parse(txt);
+      }
 
-      const remoteTs = Number(parsed.updatedAt || 0);
-      const remoteDelAt = Number(parsed.lastDeletedAt || (parsed.deletedAll ? remoteTs : 0) || 0);
+      // قراءة /products.json كمسار احتياطي/أساسي إذا كتبت الإدارة هناك
+      let legacyItems = [];
+      try {
+        const rLeg = await fetch(base + "/products.json?t=" + Date.now(), { cache: "no-store" });
+        if (rLeg.ok) {
+          const legRaw = await rLeg.json();
+          if (Array.isArray(legRaw)) legacyItems = legRaw.filter(Boolean);
+          else if (legRaw && typeof legRaw === "object") {
+            legacyItems = Object.entries(legRaw).map(([id, val]) => (val && typeof val === "object" ? { id, ...val } : null)).filter(Boolean);
+          }
+        }
+      } catch (_) {}
+
+      const syncItems = (parsed && Array.isArray(parsed.items)) ? parsed.items.filter(Boolean) : [];
+      const remoteTs = Number((parsed && parsed.updatedAt) || 0);
+      const remoteDelAt = Number((parsed && (parsed.lastDeletedAt || (parsed.deletedAll ? remoteTs : 0))) || 0);
       window.__anaqaCloudLastDeletedAt = Math.max(window.__anaqaCloudLastDeletedAt || 0, remoteDelAt);
-      if (parsed.items.length === 0 && parsed.deletedAll && remoteTs > lastLocalEditAt) {
+
+      // إذا وُجدت منتجات في /products.json ولم تكن محذوفة بعد remoteDelAt، اعتمدها وادمجها
+      const freshLegacy = legacyItems.filter(it => Number(it.updatedAt || it.createdAt || 0) >= remoteDelAt || !remoteDelAt);
+      const effectiveItems = syncItems.length > 0 ? syncItems : (freshLegacy.length > 0 ? freshLegacy : (parsed && parsed.deletedAll ? [] : legacyItems));
+
+      if (!parsed && effectiveItems.length === 0) return;
+
+      if (effectiveItems.length === 0 && parsed && parsed.deletedAll && remoteTs > lastLocalEditAt) {
         lastLocalEditAt = remoteTs;
         applyProducts([], remoteTs);
         return;
       }
-      // إذا كان الحذف/التعديل المحلي أحدث من السحابة بوضوح، لا تسترجع القديم
-      if (!force && lastLocalEditAt > remoteTs + 1500) {
+      if (!force && lastLocalEditAt > remoteTs + 1500 && effectiveItems.length === 0) {
         await pushProducts(getLocalProducts(), false);
         return;
       }
 
-      const sig = prodSig(parsed.items);
+      const sig = prodSig(effectiveItems);
       if (force || sig !== lastAppliedSig || prodSig(getLocalProducts()) !== sig) {
-        applyProducts(parsed.items, remoteTs);
+        applyProducts(effectiveItems, Math.max(remoteTs, Date.now()));
+        if (syncItems.length === 0 && effectiveItems.length > 0) {
+          await pushProducts(effectiveItems, false);
+        }
       }
+      return;
     } catch (_) {
     } finally {
       syncing = false;
