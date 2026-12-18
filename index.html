@@ -4066,6 +4066,11 @@
               chatId: chatEl.value.trim()
             };
           }
+          const tokFallback = localStorage.getItem("anaqa_tg_token") || localStorage.getItem("tgBotToken") || "";
+          const chatFallback = localStorage.getItem("anaqa_tg_chat") || localStorage.getItem("anaqa_tg_chat_id") || localStorage.getItem("tgChatId") || "";
+          if (tokFallback.trim() && chatFallback.trim()) {
+            return { token: tokFallback.trim(), chatId: chatFallback.trim() };
+          }
           return null;
         }
 
@@ -5108,6 +5113,72 @@
   }
   setTimeout(dedupeSubBrand, 200);
   setTimeout(dedupeSubBrand, 800);
+})();
+</script>
+<script id="anaqa-telegram-dedupe-guard">
+(function () {
+  const orig = window.sendAnaqaOrderTelegram;
+  if (typeof orig !== "function" || orig.__anaqaGuarded) return;
+  const sentKey = "anaqa_tg_sent_codes_v1";
+  function getSent() {
+    try { return JSON.parse(localStorage.getItem(sentKey) || "[]"); } catch (_) { return []; }
+  }
+  function markSent(code) {
+    try {
+      const arr = getSent();
+      if (code && !arr.includes(code)) {
+        arr.push(code);
+        localStorage.setItem(sentKey, JSON.stringify(arr.slice(-200)));
+      }
+    } catch (_) {}
+  }
+  const wrapped = async function (order) {
+    const code = order && (order.code || order.id);
+    if (code && getSent().includes(code)) return;
+    try {
+      const res = await orig.apply(this, arguments);
+      markSent(code);
+      return res;
+    } catch (err) {
+      console.warn("Telegram notify error:", err);
+    }
+  };
+  wrapped.__anaqaGuarded = true;
+  window.sendAnaqaOrderTelegram = wrapped;
+})();
+</script>
+<script id="anaqa-cloud-order-tg-notify">
+(function () {
+  const SEEN_KEY = "anaqa_tg_cloud_notified_v1";
+  function readSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch (_) { return []; }
+  }
+  function saveSeen(arr) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr.slice(-300))); } catch (_) {}
+  }
+  function notifyNewOrders() {
+    if (typeof window.sendAnaqaOrderTelegram !== "function") return;
+    const state = window.STATE;
+    if (!state || !Array.isArray(state.orders)) return;
+    const seen = new Set(readSeen());
+    // في أول تشغيل، نسجل الطلبات الحالية حتى لا نرسل إشعارات قديمة دفعة واحدة
+    if (!localStorage.getItem(SEEN_KEY)) {
+      const initial = state.orders.map(o => o && (o.code || o.id)).filter(Boolean);
+      saveSeen(initial);
+      return;
+    }
+    const fresh = [...state.orders].reverse();
+    let changed = false;
+    for (const ord of fresh) {
+      const key = ord && (ord.code || ord.id);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      changed = true;
+      window.sendAnaqaOrderTelegram(ord);
+    }
+    if (changed) saveSeen([...seen]);
+  }
+  setInterval(notifyNewOrders, 4000);
 })();
 </script>
 </body>
