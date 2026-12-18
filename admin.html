@@ -4899,13 +4899,22 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-order-card-layout-v20">
-  #adminModal .anaqa-hide-v20 {
+<style id="anaqa-order-card-layout-v21">
+  #adminModal .anaqa-hide-v21 {
     display: none !important;
     visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
     position: static !important;
   }
-  #adminModal .anaqa-order-actions-v20 {
+  #adminModal .anaqa-order-actions-v21 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -4917,8 +4926,8 @@
     border-top: 1px solid rgba(24, 24, 27, 0.1) !important;
     box-sizing: border-box !important;
   }
-  #adminModal .anaqa-order-actions-v20 > button,
-  #adminModal .anaqa-order-actions-v20 > a {
+  #adminModal .anaqa-order-actions-v21 > button,
+  #adminModal .anaqa-order-actions-v21 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     height: 40px !important;
@@ -4938,19 +4947,20 @@
     box-sizing: border-box !important;
   }
 </style>
-<script id="anaqa-order-card-layout-v20">
+<script id="anaqa-order-card-layout-v21">
 (function () {
-  if (window.__anaqaOrderCardV20) return;
-  window.__anaqaOrderCardV20 = true;
+  if (window.__anaqaOrderCardV21) return;
+  window.__anaqaOrderCardV21 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-  const isHiddenCtrl = t => (
+  const isForbiddenCtrl = t => (
     /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t) ||
     t.includes("تأكيد الطلب") ||
     t.includes("تم الشحن") ||
+    t.includes("الحالة الحالية") ||
     t === "إلغاء" ||
     t.endsWith("إلغاء") ||
-    t.includes("الحالة الحالية")
+    t.startsWith("✕")
   );
   const kindOf = t => {
     if (t.includes("واتساب")) return "wa";
@@ -4959,34 +4969,49 @@
     return "";
   };
 
+  function hideElementTree(el) {
+    if (!el || el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
+    const target = el.closest("button, a") || el;
+    target.classList.add("anaqa-hide-v21");
+    target.setAttribute("aria-hidden", "true");
+    let parent = target.parentElement;
+    let steps = 0;
+    while (parent && parent.id !== "adminModal" && steps < 3) {
+      if (parent.closest(".anaqa-order-actions-v21")) break;
+      const visibleSiblings = Array.from(parent.children).filter(ch => !ch.classList.contains("anaqa-hide-v21"));
+      if (visibleSiblings.length === 0) {
+        parent.classList.add("anaqa-hide-v21");
+      } else {
+        break;
+      }
+      parent = parent.parentElement;
+      steps++;
+    }
+  }
+
   let timer = null;
-  function applyV20() {
+  function applyV21() {
     const modal = document.getElementById("adminModal");
     if (!modal) return;
 
     modal.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
       if (el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
-      if (el.closest("#anaqa-order-card-layout-v20")) return;
+      if (el.closest("#anaqa-order-card-layout-v21")) return;
       if (el.querySelector("button, a, input, select")) return;
       const t = norm(el.textContent);
-      if (isHiddenCtrl(t)) {
-        const target = el.closest("button, a") || el;
-        target.classList.add("anaqa-hide-v20");
-        if (target.parentElement && target.parentElement.children.length === 1 && !target.parentElement.closest(".anaqa-order-actions-v20")) {
-          target.parentElement.classList.add("anaqa-hide-v20");
-        }
-      }
+      if (isForbiddenCtrl(t)) hideElementTree(el);
     });
 
     const delButtons = Array.from(modal.querySelectorAll("button[data-del-ord]"));
     delButtons.forEach(delBtn => {
+      if (delBtn.classList.contains("anaqa-hide-v21")) return;
       const parent = delBtn.parentElement;
       if (!parent) return;
       const card = delBtn.closest('[class*="order"], .card, .item, li') || parent;
 
       const found = { wa: null, del: delBtn, print: null };
       card.querySelectorAll("button, a").forEach(btn => {
-        if (btn.classList.contains("anaqa-hide-v20")) return;
+        if (btn.classList.contains("anaqa-hide-v21")) return;
         const k = kindOf(norm(btn.textContent));
         if (k === "wa" && !found.wa) found.wa = btn;
         if (k === "print" && !found.print) found.print = btn;
@@ -4995,18 +5020,19 @@
       const items = [found.wa, found.del, found.print].filter(Boolean);
       if (items.length < 2) return;
 
-      let bar = parent.classList.contains("anaqa-order-actions-v20")
+      let bar = parent.classList.contains("anaqa-order-actions-v21")
         ? parent
-        : card.querySelector(".anaqa-order-actions-v20");
+        : card.querySelector(".anaqa-order-actions-v21");
 
       if (!bar) {
         bar = document.createElement("div");
-        bar.className = "anaqa-order-actions-v20";
+        bar.className = "anaqa-order-actions-v21";
         parent.insertBefore(bar, delBtn);
       }
 
       items.forEach(btn => {
-        btn.classList.remove("anaqa-hide-v20");
+        btn.classList.remove("anaqa-hide-v21");
+        btn.removeAttribute("aria-hidden");
         if (btn.parentElement !== bar) bar.appendChild(btn);
       });
     });
@@ -5014,17 +5040,17 @@
 
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(applyV20, 150);
+    timer = setTimeout(applyV21, 120);
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyV20);
+    document.addEventListener("DOMContentLoaded", applyV21);
   } else {
-    applyV20();
+    applyV21();
   }
   const modal = document.getElementById("adminModal");
   if (modal) {
-    new MutationObserver(schedule).observe(modal, { childList: true, subtree: true });
+    new MutationObserver(schedule).observe(modal, { childList: true, subtree: true, attributes: true });
   }
 })();
 </script>
