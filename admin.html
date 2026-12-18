@@ -4897,25 +4897,31 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-orders-pro-v12">
+<style id="anaqa-orders-pro-v13">
   .anaqa-hide-ctrl {
     display: none !important;
   }
   .anaqa-actions-bar {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
     gap: 8px !important;
     margin-top: 12px !important;
     padding-top: 10px !important;
     border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
     width: 100% !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
   }
   .anaqa-actions-bar > button,
   .anaqa-actions-bar > a {
-    width: 100% !important;
+    flex: 1 1 0 !important;
     min-width: 0 !important;
-    height: 40px !important;
+    width: auto !important;
+    min-height: 42px !important;
+    height: 42px !important;
     padding: 0 8px !important;
     border-radius: 10px !important;
     font-size: 12px !important;
@@ -4931,8 +4937,17 @@
     text-overflow: ellipsis !important;
     box-sizing: border-box !important;
   }
+  @media (max-width: 360px) {
+    .anaqa-actions-bar {
+      flex-wrap: wrap !important;
+    }
+    .anaqa-actions-bar > button,
+    .anaqa-actions-bar > a {
+      flex: 1 1 100% !important;
+    }
+  }
 </style>
-<script id="anaqa-orders-pro-v12">
+<script id="anaqa-orders-pro-v13">
 (function () {
   function norm(s) {
     return String(s || "").replace(/\s+/g, " ").trim();
@@ -4946,23 +4961,23 @@
       t.indexOf("تم الشحن") !== -1 ||
       t === "إلغاء" ||
       t === "✕ إلغاء" ||
-      t.indexOf("إلغاء الطلب") !== -1
+      t.indexOf("إلغاء") !== -1 && t.length <= 12
     );
   }
 
   function classifyAction(t) {
     if (t.indexOf("واتساب") !== -1) return "wa";
     if (t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1) return "print";
-    if (t === "حذف") return "del";
+    if (t === "حذف" || t.indexOf("حذف") !== -1 && t.length <= 8) return "del";
     return "";
   }
 
   function buildProBars() {
     var root = document.querySelector('#ordersTab, [data-tab="orders"], .orders-section, #ordersList, #ordersContainer') || document.body;
 
-    // إخفاء العدادات وأزرار الحالة/الإلغاء فقط
+    // 1. إخفاء العدادات وأزرار الحالة/الإلغاء
     root.querySelectorAll("button, a, span, div, p, strong, label").forEach(function (el) {
-      if (el.closest("#anaqa-orders-pro-v12")) return;
+      if (el.closest("#anaqa-orders-pro-v13")) return;
       if (el.querySelector("button, a, input, select")) return;
       var t = norm(el.textContent);
       if (isHiddenText(t)) {
@@ -4971,7 +4986,7 @@
       }
     });
 
-    // تجميع الأزرار الثلاثة لكل بطاقة مرة واحدة وإزالة التكرار داخل نفس البطاقة
+    // 2. تجميع الأزرار الثلاثة لكل بطاقة بدون إبقاء أي أزرار مكررة أو منكمشة
     var cards = new Set();
     root.querySelectorAll("button, a").forEach(function (btn) {
       if (btn.classList.contains("anaqa-hide-ctrl")) return;
@@ -4979,9 +4994,9 @@
       if (!kind) return;
       var p = btn.parentElement;
       var depth = 0;
-      while (p && p !== document.body && depth < 6) {
+      while (p && p !== document.body && depth < 7) {
         var txt = norm(p.textContent);
-        if (txt.indexOf("طباعة") !== -1 && txt.indexOf("حذف") !== -1) {
+        if ((txt.indexOf("طباعة") !== -1 || txt.indexOf("واتساب") !== -1) && txt.indexOf("حذف") !== -1) {
           cards.add(p);
           break;
         }
@@ -4991,7 +5006,6 @@
     });
 
     cards.forEach(function (card) {
-      if (card.getAttribute("data-anaqa-pro-done") === "1") return;
       var seen = { wa: null, del: null, print: null };
       var extras = [];
 
@@ -5012,14 +5026,17 @@
 
       var ordered = [seen.wa, seen.del, seen.print].filter(Boolean);
       if (ordered.length >= 2) {
-        var bar = document.createElement("div");
-        bar.className = "anaqa-actions-bar";
-        ordered[0].parentNode.insertBefore(bar, ordered[0]);
+        var bar = card.querySelector(".anaqa-actions-bar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "anaqa-actions-bar";
+          ordered[0].parentNode.insertBefore(bar, ordered[0]);
+        }
         ordered.forEach(function (b) {
           b.removeAttribute("style");
+          b.classList.remove("anaqa-hide-ctrl");
           bar.appendChild(b);
         });
-        card.setAttribute("data-anaqa-pro-done", "1");
       }
     });
   }
@@ -5029,8 +5046,9 @@
   } else {
     buildProBars();
   }
-  setTimeout(buildProBars, 500);
-  setTimeout(buildProBars, 1500);
+  setTimeout(buildProBars, 400);
+  setTimeout(buildProBars, 1200);
+  setTimeout(buildProBars, 2500);
 })();
 </script>
 </body>
