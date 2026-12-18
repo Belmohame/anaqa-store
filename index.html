@@ -540,7 +540,6 @@
   }
 </style>
 
-
 <style id="anaqa-banner-single-line-fix">
   .topbar, .ticker, .announcement, [class*="ticker"], [class*="marquee"] {
     max-width: 100% !important;
@@ -1575,7 +1574,6 @@
       })();
     </script>
 
-
     <script>
       function clearAnaqaCart() {
         if (!Array.isArray(STATE.cart) || !STATE.cart.length) {
@@ -1589,7 +1587,6 @@
         if (typeof toast === "function") toast("تم إفراغ السلة");
       }
     </script>
-
 
     <script>
       (function () {
@@ -1704,7 +1701,6 @@
       })();
     </script>
 
-
     <script>
       (function () {
         function getCustPhone() {
@@ -1808,7 +1804,6 @@
         }, true);
       })();
     </script>
-
 
     <script>
       (function () {
@@ -1922,7 +1917,6 @@
         }
       })();
     </script>
-
 
     <script>
       (function () {
@@ -2499,7 +2493,6 @@
         }
       })();
     </script>
-
 
     <script>
       (function () {
@@ -3334,7 +3327,6 @@
       })();
     </script>
 
-
     <script id="anaqa-final-manual-only">
       (function () {
         function purgeAutoDropdownsAndKeepManual() {
@@ -3434,7 +3426,6 @@
         }
       })();
     </script>
-
 
     <script id="anaqa-admin-suite-v1">
       (function () {
@@ -3882,7 +3873,6 @@
       })();
     </script>
 
-
     <script id="anaqa-telegram-tab-patch">
       (function () {
         const TG_KEY = "anaqa_telegram_config_v1";
@@ -4034,7 +4024,6 @@
       })();
     </script>
 
-
     <script id="anaqa-telegram-after-products-guard">
       (function () {
         function placeTelegramAfterProducts() {
@@ -4069,7 +4058,6 @@
         }
       })();
     </script>
-
 
     <script id="anaqa-order-telegram-hook">
       (function () {
@@ -4182,7 +4170,6 @@
       })();
     </script>
 
-
     <script id="anaqa-admin-btn-visibility">
       (function () {
         function toggleAdminBtn() {
@@ -4203,7 +4190,6 @@
         }
       })();
     </script>
-
 
     <script id="anaqa-light-card-thumbs">
       (function () {
@@ -4357,7 +4343,6 @@
         }
       })();
     </script>
-
 
     <script id="anaqa-top-ticker-manager">
       (function () {
@@ -4546,7 +4531,6 @@
         }
       })();
     </script>
-
 
     <script id="anaqa-real-order-workflow">
       (function () {
@@ -4878,7 +4862,6 @@
       })();
     </script>
 
-
     <script id="anaqa-cloud-sync-engine">
       (function () {
         var DB_URL_KEY = "anaqa_firebase_db_url_v1";
@@ -5082,7 +5065,6 @@
       })();
     </script>
 
-
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
 <script id="anaqa-header-69-sync">
 (function () {
@@ -5119,33 +5101,7 @@
   setTimeout(cleanHeroTitle, 300);
 })();
 </script>
-<script id="anaqa-hero-subbrand-sync">
-(function () {
-  const TARGET = "Couture Isy Flour";
-  function dedupeSubBrand() {
-    const matches = [];
-    document.querySelectorAll("header *, .brand-header *, .store-header *, body *").forEach(function (el) {
-      if (el.children.length === 0 && el.textContent && el.textContent.indexOf(TARGET) !== -1) {
-        if (!el.closest("script, style")) matches.push(el);
-      }
-    });
-    matches.slice(1).forEach(function (el) {
-      el.remove();
-    });
-    const extraById = document.querySelectorAll("#anaqaHeroSubbrand");
-    extraById.forEach(function (el, idx) {
-      if (idx > 0) el.remove();
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", dedupeSubBrand);
-  } else {
-    dedupeSubBrand();
-  }
-  setTimeout(dedupeSubBrand, 200);
-  setTimeout(dedupeSubBrand, 800);
-})();
-</script>
+
 <script id="anaqa-tg-token-unreverse">
 (function () {
   function unreverseToken(tok) {
