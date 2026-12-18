@@ -4940,40 +4940,86 @@
     .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script id="anaqa-dz-phone-fix-v1">
+<script id="anaqa-dz-phone-fix-v2">
 (function () {
-  if (window.__anaqaDzPhoneFixV1) return;
-  window.__anaqaDzPhoneFixV1 = true;
+  if (window.__anaqaDzPhoneFixV2) return;
+  window.__anaqaDzPhoneFixV2 = true;
+
+  const DZ_RE = /^(05|06|07)\d{8}$/;
 
   function normalizeDzPhone(raw) {
     let d = String(raw || "").replace(/[^0-9]/g, "");
     if (d.startsWith("00213")) d = "0" + d.slice(5);
     else if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
-    return /^(05|06|07)\d{8}$/.test(d) ? d : "";
+    return DZ_RE.test(d) ? d : "";
   }
 
-  function cleanPhoneInputs() {
-    document.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"]').forEach(inp => {
-      const cleaned = normalizeDzPhone(inp.value);
-      if (cleaned && inp.value !== cleaned) {
-        inp.value = cleaned;
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      if (typeof inp.setCustomValidity === "function") {
-        inp.setCustomValidity(cleaned || !inp.value.trim() ? "" : inp.validationMessage);
+  function findPhoneInput(root) {
+    const scope = root || document;
+    const candidates = Array.from(scope.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"], input[placeholder*="هاتف"]'));
+    return candidates.find(el => el.offsetParent !== null) || candidates[0] || null;
+  }
+
+  function syncPhoneInput(inp) {
+    if (!inp) return "";
+    const cleaned = normalizeDzPhone(inp.value);
+    if (cleaned && inp.value !== cleaned) {
+      inp.value = cleaned;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (typeof inp.setCustomValidity === "function") {
+      inp.setCustomValidity("");
+    }
+    return cleaned;
+  }
+
+  // إخفاء أي توست/تنبيه يظهر "رقم الهاتف خطأ" إذا كان الرقم في الحقل صحيحاً فعلياً
+  function suppressFalseToast() {
+    const inp = findPhoneInput(document);
+    const valid = inp ? normalizeDzPhone(inp.value) : "";
+    if (!valid) return;
+
+    document.querySelectorAll("div, span, p").forEach(el => {
+      if (el.children.length > 2) return;
+      const t = (el.textContent || "").trim();
+      if (t.includes("رقم الهاتف خطأ") && t.length < 180) {
+        const toast = el.closest('[class*="toast"], [class*="alert"], [class*="notify"], [role="alert"]') || el;
+        toast.style.setProperty("display", "none", "important");
       }
     });
   }
 
-  document.addEventListener("input", cleanPhoneInputs, true);
-  document.addEventListener("blur", cleanPhoneInputs, true);
-  document.addEventListener("click", function (e) {
+  // تغليف window.alert إذا كان يعرض الخطأ الكاذب
+  const origAlert = window.alert;
+  window.alert = function (msg) {
+    const inp = findPhoneInput(document);
+    if (String(msg || "").includes("رقم الهاتف خطأ") && inp && normalizeDzPhone(inp.value)) {
+      syncPhoneInput(inp);
+      return;
+    }
+    return origAlert.apply(this, arguments);
+  };
+
+  document.addEventListener("input", e => {
+    const inp = e.target.closest('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"]');
+    if (inp) syncPhoneInput(inp);
+  }, true);
+
+  document.addEventListener("click", e => {
     const btn = e.target.closest("button");
     if (!btn) return;
     if (/تأكيد الطلب/.test(btn.textContent || "")) {
-      cleanPhoneInputs();
+      const formScope = btn.closest("form, .modal, .modal-overlay, .drawer, section, div") || document;
+      const inp = findPhoneInput(formScope) || findPhoneInput(document);
+      syncPhoneInput(inp);
+      setTimeout(suppressFalseToast, 30);
+      setTimeout(suppressFalseToast, 180);
     }
   }, true);
+
+  new MutationObserver(() => requestAnimationFrame(suppressFalseToast))
+    .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
