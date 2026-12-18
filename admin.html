@@ -4897,104 +4897,119 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-minimal-orders-v6">
-  .anaqa-hide-el {
+<style id="anaqa-single-row-v7">
+  .anaqa-hide-v7 {
     display: none !important;
   }
-  .anaqa-actions-keep {
+  .anaqa-one-line-bar {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 8px !important;
     margin-top: 10px !important;
     padding-top: 10px !important;
     border-top: 1px dashed rgba(128,128,128,0.22) !important;
+    width: 100% !important;
   }
-  .anaqa-actions-keep > button,
-  .anaqa-actions-keep > a {
+  .anaqa-one-line-bar > button,
+  .anaqa-one-line-bar > a {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
     height: 38px !important;
     min-height: 38px !important;
     max-height: 40px !important;
-    width: auto !important;
-    padding: 6px 12px !important;
+    padding: 6px 8px !important;
     border-radius: 9px !important;
-    font-size: 13px !important;
-    line-height: 1.2 !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
     white-space: nowrap !important;
     writing-mode: horizontal-tb !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
-    flex: 1 1 auto !important;
+    gap: 5px !important;
   }
 </style>
-<script id="anaqa-minimal-orders-v6">
+<script id="anaqa-single-row-v7">
 (function () {
   function norm(s) {
     return String(s || "").replace(/\s+/g, " ").trim();
   }
 
-  function isCounterText(t) {
-    return /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*:\s*\d+$/.test(t);
+  function isHiddenOrderBtn(t) {
+    return t === "تأكيد الطلب" || t === "تم الشحن" || t === "إلغاء" || t === "إلغاء الطلب" || t.indexOf("الحالة الحالية") !== -1;
   }
 
-  function isStatusOrActionToHide(t) {
-    if (isCounterText(t)) return true;
-    if (t.indexOf("الحالة الحالية") !== -1) return true;
-    return t === "تأكيد الطلب" || t === "تم الشحن" || t === "إلغاء" || t === "إلغاء الطلب";
+  function isKeptOrderBtn(t) {
+    return t === "حذف" || t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1 || t.indexOf("واتساب") !== -1;
   }
 
-  function isKeepAction(t) {
-    return (
-      t.indexOf("واتساب") !== -1 ||
-      t.indexOf("طباعة") !== -1 ||
-      t.indexOf("الفاتورة") !== -1 ||
-      t === "حذف"
-    );
-  }
-
-  function applyMinimalOrders() {
-    // 1. إخفاء العدادات العلوية وعناصر الحالة وأزرار التأكيد/الشحن/الإلغاء فقط
-    document.querySelectorAll("button, a, span, div, p, strong, label").forEach(function (el) {
-      if (el.closest("#anaqa-minimal-orders-v6")) return;
+  function applyV7() {
+    document.querySelectorAll("button, a, span, div, p, strong").forEach(function (el) {
+      if (el.closest("#anaqa-single-row-v7")) return;
       if (el.querySelector("button, a, input, select")) return;
       var t = norm(el.textContent);
-      if (!t) return;
-      if (isStatusOrActionToHide(t)) {
-        var target = el.closest("button, a") || el;
-        target.classList.add("anaqa-hide-el");
+      if (isHiddenOrderBtn(t)) {
+        (el.closest("button, a") || el).classList.add("anaqa-hide-v7");
       }
     });
 
-    // 2. تنسيق الأزرار الثلاثة المتبقية داخل كل بطاقة طلب دون لمس باقي الصفحة
-    var keepBtns = Array.from(document.querySelectorAll("button, a")).filter(function (el) {
-      if (el.classList.contains("anaqa-hide-el")) return false;
-      return isKeepAction(norm(el.textContent));
+    var kept = Array.from(document.querySelectorAll("button, a")).filter(function (el) {
+      if (el.classList.contains("anaqa-hide-v7")) return false;
+      return isKeptOrderBtn(norm(el.textContent));
     });
 
-    var parents = new Set();
-    keepBtns.forEach(function (btn) {
-      var p = btn.parentElement;
-      if (p && p !== document.body) parents.add(p);
+    var cardMap = new Map();
+    kept.forEach(function (btn) {
+      var cur = btn.parentElement;
+      var card = null;
+      while (cur && cur !== document.body) {
+        var cBtns = Array.from(cur.querySelectorAll("button, a")).filter(function (b) {
+          return isKeptOrderBtn(norm(b.textContent));
+        });
+        if (cBtns.length >= 2 && cBtns.length <= 6) card = cur;
+        if (cBtns.length > 6) break;
+        cur = cur.parentElement;
+      }
+      if (card) {
+        if (!cardMap.has(card)) cardMap.set(card, []);
+        cardMap.get(card).push(btn);
+      }
     });
 
-    parents.forEach(function (p) {
-      var btns = Array.from(p.children).filter(function (ch) {
-        return (ch.tagName === "BUTTON" || ch.tagName === "A") && !ch.classList.contains("anaqa-hide-el") && isKeepAction(norm(ch.textContent));
+    cardMap.forEach(function (btns, card) {
+      var uniq = [];
+      var seen = new Set();
+      btns.forEach(function (b) {
+        var key = norm(b.textContent).indexOf("واتساب") !== -1 ? "wa"
+                : (norm(b.textContent).indexOf("طباعة") !== -1 || norm(b.textContent).indexOf("الفاتورة") !== -1) ? "print"
+                : "del";
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniq.push(b);
+        }
       });
-      if (btns.length >= 2) {
-        p.classList.add("anaqa-actions-keep");
+      if (uniq.length >= 2) {
+        var bar = card.querySelector(".anaqa-one-line-bar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "anaqa-one-line-bar";
+          card.appendChild(bar);
+        }
+        uniq.forEach(function (b) {
+          if (b.parentElement !== bar) bar.appendChild(b);
+        });
       }
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyMinimalOrders);
+    document.addEventListener("DOMContentLoaded", applyV7);
   } else {
-    applyMinimalOrders();
+    applyV7();
   }
-  setInterval(applyMinimalOrders, 1000);
+  setInterval(applyV7, 1000);
 })();
 </script>
 </body>
