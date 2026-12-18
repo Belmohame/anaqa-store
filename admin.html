@@ -5073,12 +5073,13 @@
   }
 })();
 </script>
-<script id="anaqa-wa-invoice-v23">
+<script id="anaqa-wa-invoice-v24">
 (function () {
-  if (window.__anaqaWaInvoiceV23) return;
-  window.__anaqaWaInvoiceV23 = true;
+  if (window.__anaqaWaInvoiceV24) return;
+  window.__anaqaWaInvoiceV24 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+  let lastTriggerBtn = null;
 
   function cleanDzPhone(raw) {
     let d = String(raw || "").replace(/[^0-9]/g, "");
@@ -5087,34 +5088,39 @@
   }
 
   function extractOrderData(triggerEl) {
-    const card = triggerEl ? (triggerEl.closest('[class*="order"], .card, .item, li') || triggerEl.parentElement) : null;
-    const text = norm(card ? card.innerText : "");
+    const card = triggerEl
+      ? (triggerEl.closest('[class*="order"], .card, .item, li') || triggerEl.parentElement)
+      : document.querySelector("#adminModal [class*='order'], #adminModal .card");
+    const rawText = card ? card.innerText : "";
+    const text = norm(rawText);
 
     const phoneMatch = text.match(/\b0[567]\d{8}\b/);
     const phone = phoneMatch ? phoneMatch[0] : "";
 
     const totalMatch = text.match(/(\d[\d\s.,]*)\s*دج/);
-    const total = totalMatch ? norm(totalMatch[1]) + " دج" : "";
+    const total = totalMatch ? norm(totalMatch[1]) + " دج" : "حسب الفاتورة";
 
     const idMatch = text.match(/(?:ORD-[A-Z0-9]+|#\d+|طلب\s*رقم\s*[:：]?\s*\S+)/i);
-    const orderId = idMatch ? norm(idMatch[0].replace(/^طلب\s*رقم\s*[:：]?\s*/i, "")) : ("ORD-" + Date.now().toString().slice(-6));
+    const orderId = idMatch
+      ? norm(idMatch[0].replace(/^طلب\s*رقم\s*[:：]?\s*/i, ""))
+      : ("ORD-" + Date.now().toString().slice(-6));
 
     const nameMatch = text.match(/([\u0600-\u06FFa-zA-Z\s]{2,30})\s*[—\-]\s*0[567]\d{8}/);
     const customerName = nameMatch ? norm(nameMatch[1]) : "الزبون";
 
-    const lines = (card ? card.innerText : "").split(/\n+/).map(norm).filter(Boolean);
+    const lines = rawText.split(/\n+/).map(norm).filter(Boolean);
     const items = lines.filter(l => l.startsWith("•") || l.startsWith("-") || l.includes("×"));
-    const deliveryLine = lines.find(l => l.includes("توصيل") || l.includes("مكتب") || l.includes("منزل")) || "";
-    const addressLine = lines.find(l => l.includes("عين الدفلى") || l.includes("الجزائر") || l.includes("شارع") || l.includes("حي") || l.includes("عنوان")) || "";
+    const deliveryLine = lines.find(l => l.includes("توصيل") || l.includes("مكتب") || l.includes("منزل")) || "حسب اختيار الزبون";
+    const addressLine = lines.find(l => l.includes("عين الدفلى") || l.includes("الجزائر") || l.includes("شارع") || l.includes("حي") || l.includes("عنوان")) || "حسب العنوان المسجل";
 
     return {
       orderId,
       customerName,
       phone,
       items: items.length ? items : ["• تفاصيل الطلب مسجلة في لوحة الإدارة"],
-      total: total || "حسب الفاتورة",
-      delivery: deliveryLine || "توصيل حسب اختيار الزبون",
-      address: addressLine || "حسب العنوان المسجل"
+      total,
+      delivery: deliveryLine,
+      address: addressLine
     };
   }
 
@@ -5137,22 +5143,32 @@
     ].join("\n");
   }
 
+  function rewriteWaUrl(urlStr) {
+    if (!urlStr || !/wa\.me|whatsapp\.com/i.test(urlStr)) return urlStr;
+    try {
+      const u = new URL(urlStr);
+      const txt = decodeURIComponent(u.searchParams.get("text") || "");
+      if (txt && !txt.includes("تحديث الطلب رقم")) return urlStr;
+      const d = extractOrderData(lastTriggerBtn);
+      const dzPhone = cleanDzPhone(d.phone) || cleanDzPhone(u.pathname.replace(/\D+/g, ""));
+      if (dzPhone) u.pathname = "/213" + dzPhone.slice(1);
+      u.searchParams.set("text", buildInvoiceMessage(d));
+      return u.toString();
+    } catch (_) {
+      return urlStr;
+    }
+  }
+
+  const origOpen = window.open.bind(window);
+  window.open = function (url, target, features) {
+    return origOpen(rewriteWaUrl(String(url || "")), target, features);
+  };
+
   document.addEventListener("click", function (e) {
     const btn = e.target.closest("button, a");
-    if (!btn || !btn.closest("#adminModal")) return;
-    if (!norm(btn.textContent).includes("واتساب")) return;
-
-    const data = extractOrderData(btn);
-    const dzPhone = cleanDzPhone(data.phone);
-    if (!dzPhone) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const msg = buildInvoiceMessage(data);
-    const intlPhone = "213" + dzPhone.slice(1);
-    const url = "https://wa.me/" + intlPhone + "?text=" + encodeURIComponent(msg);
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (btn && btn.closest("#adminModal") && norm(btn.textContent).includes("واتساب")) {
+      lastTriggerBtn = btn;
+    }
   }, true);
 })();
 </script>
