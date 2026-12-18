@@ -1418,7 +1418,7 @@
         function isValidDzMobile(raw) {
           const digits = String(raw || "").replace(/\D+/g, "");
           if (!digits) return { valid: false, empty: true, msg: "يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07" };
-          if (!/^(05|06|07)/.test(digits)) {
+          if (!/^(?:00213|213|0)?(05|06|07|5|6|7)\d{8}$/.test(digits)) {
             return { valid: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
           }
           if (digits.length !== 10) {
@@ -1516,7 +1516,7 @@
           if (!digits) {
             return { ok: false, empty: true, msg: "⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام" };
           }
-          if (!/^(05|06|07)/.test(digits)) {
+          if (!/^(?:00213|213|0)?(05|06|07|5|6|7)\d{8}$/.test(digits)) {
             return { ok: false, empty: false, msg: "⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05" };
           }
           if (digits.length !== 10) {
@@ -4937,71 +4937,6 @@
     hideTrackingBox();
   }
   new MutationObserver(() => requestAnimationFrame(hideTrackingBox))
-    .observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<script id="anaqa-dz-phone-fix-v4">
-(function () {
-  if (window.__anaqaDzPhoneFixV4) return;
-  window.__anaqaDzPhoneFixV4 = true;
-
-  const DZ_RE = /^(05|06|07)\d{8}$/;
-
-  function normalizeDzPhone(raw) {
-    let d = String(raw || "").replace(/[^0-9]/g, "");
-    if (d.startsWith("00213")) d = "0" + d.slice(5);
-    else if (d.startsWith("213") && d.length === 12) d = "0" + d.slice(3);
-    return DZ_RE.test(d) ? d : "";
-  }
-
-  function currentValidPhone() {
-    const els = Array.from(document.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"], input[placeholder*="هاتف"]'));
-    const inp = els.find(el => el.offsetParent !== null) || els[0];
-    return inp ? normalizeDzPhone(inp.value) : "";
-  }
-
-  // إخفاء توست الخطأ الكاذب فقط إذا كان الرقم في الحقل صحيحاً فعلياً
-  function hideFalsePhoneToast() {
-    if (!currentValidPhone()) return;
-    document.querySelectorAll("div, span, p").forEach(el => {
-      if (el.children.length > 2) return;
-      const t = (el.textContent || "").trim();
-      if (t.includes("رقم الهاتف خطأ") && t.length < 180) {
-        const box = el.closest('[class*="toast"], [class*="alert"], [class*="notify"], [role="alert"]') || el;
-        box.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  // تغليف window.showToast إن وُجدت لتجاهل رسالة الهاتف الكاذبة
-  if (typeof window.showToast === "function") {
-    const origToast = window.showToast;
-    window.showToast = function (msg) {
-      if (String(msg || "").includes("رقم الهاتف خطأ") && currentValidPhone()) return;
-      return origToast.apply(this, arguments);
-    };
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("button");
-    if (!btn || !/تأكيد الطلب/.test(btn.textContent || "")) return;
-
-    const els = Array.from(document.querySelectorAll('input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[placeholder*="05"], input[placeholder*="هاتف"]'));
-    const inp = els.find(el => el.offsetParent !== null) || els[0];
-    const valid = inp ? normalizeDzPhone(inp.value) : "";
-    if (valid && inp.value !== valid) {
-      inp.value = valid;
-      inp.dispatchEvent(new Event("input", { bubbles: true }));
-      inp.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    if (inp && typeof inp.setCustomValidity === "function") inp.setCustomValidity("");
-
-    setTimeout(hideFalsePhoneToast, 20);
-    setTimeout(hideFalsePhoneToast, 120);
-    setTimeout(hideFalsePhoneToast, 350);
-  }, true);
-
-  new MutationObserver(() => requestAnimationFrame(hideFalsePhoneToast))
     .observe(document.body, { childList: true, subtree: true });
 })();
 </script>
