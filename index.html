@@ -589,6 +589,22 @@
     justify-content: center !important;
   }
 </style>
+<style id="anaqa-hero-subbrand-fix">
+  .anaqa-hero-subbrand {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 4px auto 10px !important;
+    font-size: clamp(12.5px, 3.6vw, 17px) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.4px !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    opacity: 0.95 !important;
+  }
+</style>
 </head>
 <body>
   <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨</div>
@@ -597,6 +613,7 @@
     <div class="header-top">
       <div class="brand">
         <h1>أناقة للألبسة</h1>
+<div class="anaqa-hero-subbrand">𓆩 𝑪𝒐𝒖𝒕𝒖𝒓𝒆 𝑰𝒔𝒚 𝑭𝒍𝒐𝒖𝒓 𓆪</div>
         <span><span class="anaqa-sub-line">أزياء نسائية • بنات صغار • توصيل 69 ولاية</span></span>
       </div>
       <button type="button" class="admin-open-btn" id="openAdminBtn">⚙️ الإدارة</button>
@@ -5064,6 +5081,31 @@
     cleanHeroTitle();
   }
   setTimeout(cleanHeroTitle, 300);
+})();
+</script>
+<script id="anaqa-hero-subbrand-sync">
+(function () {
+  const TEXT = '𓆩 𝑪𝒐𝒖𝒕𝒖𝒓𝒆 𝑰𝒔𝒚 𝑭𝒍𝒐𝒖𝒓 𓆪';
+  function placeSubBrand() {
+    const h1 = document.querySelector(".hero h1, .hero-card h1, .banner h1, header h1, h1");
+    if (!h1) return;
+    let el = document.getElementById("anaqaHeroSubbrand");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "anaqaHeroSubbrand";
+      el.className = "anaqa-hero-subbrand";
+      el.textContent = TEXT;
+      h1.insertAdjacentElement("afterend", el);
+    } else if (el.textContent !== TEXT) {
+      el.textContent = TEXT;
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", placeSubBrand);
+  } else {
+    placeSubBrand();
+  }
+  setTimeout(placeSubBrand, 300);
 })();
 </script>
 </body>
