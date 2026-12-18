@@ -5361,21 +5361,14 @@
     try {
       const raw = JSON.parse(localStorage.getItem(PROD_KEY) || "null");
       return Array.isArray(raw) ? raw : [];
-    } catch (_) {
-      return [];
-    }
+    } catch (_) { return []; }
   }
 
   function prodSig(list) {
     const arr = Array.isArray(list) ? list : [];
     return JSON.stringify(arr.map(p => [
-      p && p.id,
-      p && p.name,
-      p && p.price,
-      p && p.discount,
-      p && p.cat,
-      p && p.img,
-      Array.isArray(p && p.images) ? p.images : []
+      p && p.id, p && p.name, p && p.price, p && p.discount, p && p.cat,
+      p && p.img, Array.isArray(p && p.images) ? p.images : []
     ]));
   }
 
@@ -5386,19 +5379,32 @@
     try { if (typeof renderProductsEnhancements === "function") renderProductsEnhancements(); } catch (_) {}
   }
 
-  async function pushProductsNow(list, isMutation) {
+  function applyProducts(list, ts) {
+    const clean = Array.isArray(list) ? list.filter(Boolean) : [];
+    try {
+      localStorage.setItem(META_KEY, "1");
+      localStorage.setItem(PROD_KEY, JSON.stringify(clean));
+      if (ts) localStorage.setItem(DEL_KEY, String(ts));
+    } catch (_) {}
+    if (typeof STATE !== "undefined") STATE.products = clean;
+    if (ts) lastLocalEditAt = Math.max(lastLocalEditAt, Number(ts) || 0);
+    lastAppliedSig = prodSig(clean);
+    rerenderAll();
+  }
+
+  async function pushProducts(list, isMutation) {
     const base = getDbBase();
     if (!base) return false;
     const arr = Array.isArray(list) ? list.filter(Boolean) : getLocalProducts();
-    const updatedAt = isMutation ? Math.max(Date.now(), lastLocalEditAt + 1) : Date.now();
+    const ts = isMutation ? Math.max(Date.now(), lastLocalEditAt + 1) : Date.now();
     if (isMutation) {
-      lastLocalEditAt = updatedAt;
-      suppressPullUntil = Date.now() + 4000;
-      try { localStorage.setItem(DEL_KEY, String(updatedAt)); } catch (_) {}
+      lastLocalEditAt = ts;
+      suppressPullUntil = Date.now() + 5000;
+      try { localStorage.setItem(DEL_KEY, String(ts)); localStorage.setItem(PROD_KEY, JSON.stringify(arr)); } catch (_) {}
     }
     try { localStorage.setItem(META_KEY, "1"); } catch (_) {}
 
-    const payload = { initialized: true, deletedAll: arr.length === 0, updatedAt, items: arr };
+    const payload = { initialized: true, deletedAll: arr.length === 0, updatedAt: ts, items: arr };
     try {
       const r1 = await fetch(base + "/anaqa_store/productsSync.json", {
         method: "PUT",
@@ -5406,13 +5412,13 @@
         body: JSON.stringify(payload),
         keepalive: true
       });
-      const r2 = await fetch(base + "/anaqa_store/products.json", {
+      await fetch(base + "/anaqa_store/products.json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(arr.length ? arr : []),
+        body: JSON.stringify(arr),
         keepalive: true
-      });
-      if (r1.ok || r2.ok) {
+      }).catch(() => null);
+      if (r1.ok) {
         lastAppliedSig = prodSig(arr);
         return true;
       }
@@ -5420,57 +5426,30 @@
     return false;
   }
 
-  function applyRemoteProducts(list, updatedAt) {
-    const clean = Array.isArray(list) ? list.filter(Boolean) : [];
-    const sig = prodSig(clean);
-    try {
-      localStorage.setItem(META_KEY, "1");
-      localStorage.setItem(PROD_KEY, JSON.stringify(clean));
-    } catch (_) {}
-    if (typeof STATE !== "undefined") {
-      STATE.products = clean;
-    }
-    if (updatedAt) {
-      lastLocalEditAt = Math.max(lastLocalEditAt, Number(updatedAt) || 0);
-    }
-    lastAppliedSig = sig;
-    rerenderAll();
-  }
-
-  async function pullProductsNow(force) {
+  async function pullProducts(force) {
     if (syncing) return;
     if (!force && Date.now() < suppressPullUntil) return;
     syncing = true;
     try {
       const base = getDbBase();
       if (!base) return;
+      const res = await fetch(base + "/anaqa_store/productsSync.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const txt = await res.text();
+      if (!txt || txt.trim() === "null") return;
+      const parsed = JSON.parse(txt);
+      if (!parsed || !Array.isArray(parsed.items)) return;
 
-      const resSync = await fetch(base + "/anaqa_store/productsSync.json?t=" + Date.now(), { cache: "no-store" });
-      if (resSync.ok) {
-        const txt = await resSync.text();
-        if (txt && txt.trim() !== "null") {
-          const parsed = JSON.parse(txt);
-          if (parsed && (parsed.initialized || parsed.deletedAll) && Array.isArray(parsed.items)) {
-            const remoteTs = Number(parsed.updatedAt || 0);
-            // إذا كان التعديل/الحذف المحلي أحدث من السحابة، ادفع المحلي ولا تسترجع القديم
-            if (lastLocalEditAt > remoteTs + 500) {
-              await pushProductsNow(getLocalProducts(), false);
-              return;
-            }
-            const sig = prodSig(parsed.items);
-            if (force || sig !== lastAppliedSig || prodSig(getLocalProducts()) !== sig) {
-              applyRemoteProducts(parsed.items, remoteTs);
-            }
-            return;
-          }
-        }
+      const remoteTs = Number(parsed.updatedAt || 0);
+      // إذا كان الحذف/التعديل المحلي أحدث من السحابة بوضوح، لا تسترجع القديم
+      if (!force && lastLocalEditAt > remoteTs + 1500) {
+        await pushProducts(getLocalProducts(), false);
+        return;
       }
 
-      if (!localStorage.getItem(META_KEY)) {
-        const local = getLocalProducts();
-        if (local.length) {
-          await pushProductsNow(local, false);
-        }
+      const sig = prodSig(parsed.items);
+      if (force || sig !== lastAppliedSig || prodSig(getLocalProducts()) !== sig) {
+        applyProducts(parsed.items, remoteTs);
       }
     } catch (_) {
     } finally {
@@ -5478,78 +5457,36 @@
     }
   }
 
-  // تغليف saveAll لتسجيل الطابع الزمني والدفع الفوري
   if (typeof window.saveAll === "function") {
-    const origSaveAll = window.saveAll;
+    const orig = window.saveAll;
     window.saveAll = function () {
-      const r = origSaveAll.apply(this, arguments);
-      pushProductsNow(getLocalProducts(), true);
+      const r = orig.apply(this, arguments);
+      pushProducts(getLocalProducts(), true);
       return r;
     };
   }
 
-  // التقاط أي نقر على زر حذف منتج في الإدارة وتأكيد مزامنته
   document.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-del-prod], #addProductBtn, [id*='saveProd' i], [id*='delProd' i]") : null;
+    const btn = e.target && e.target.closest ? e.target.closest("[data-del-prod], #addProductBtn, [id*='saveProd' i], [id*='delProd' i], [id*='deleteProd' i]") : null;
     if (!btn) return;
     lastLocalEditAt = Date.now();
-    suppressPullUntil = Date.now() + 4000;
+    suppressPullUntil = Date.now() + 5000;
     try { localStorage.setItem(DEL_KEY, String(lastLocalEditAt)); } catch (_) {}
-    setTimeout(() => pushProductsNow(getLocalProducts(), true), 120);
-    setTimeout(() => pushProductsNow(getLocalProducts(), true), 700);
+    setTimeout(() => pushProducts(getLocalProducts(), true), 120);
+    setTimeout(() => pushProducts(getLocalProducts(), true), 700);
   }, true);
 
-  window.__anaqaPushProducts = (list) => pushProductsNow(list, true);
-  window.__anaqaPullProducts = () => pullProductsNow(true);
-  window.__anaqaForcePullProducts = () => pullProductsNow(true);
+  window.__anaqaPushProducts = (list) => pushProducts(list, true);
+  window.__anaqaPullProducts = () => pullProducts(true);
+  window.__anaqaForcePullProducts = () => pullProducts(true);
+  window.__anaqaSyncProductsHard = (list) => pushProducts(list, true);
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) pullProductsNow(false);
-  });
-  window.addEventListener("focus", () => pullProductsNow(false));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pullProducts(false); });
+  window.addEventListener("focus", () => pullProducts(false));
 
-  setTimeout(() => pullProductsNow(true), 400);
-  setInterval(() => pullProductsNow(false), 5000);
+  setTimeout(() => pullProducts(true), 300);
+  setInterval(() => pullProducts(false), 5000);
 })();
 </script>
-
-<script id="anaqa-delete-hard-sync">
-(function () {
-  const DB_DEFAULT = "https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app";
-  const PROD_KEY = "anaqa_fashion_products_v1";
-  const DEL_KEY = "anaqa_products_deleted_at_v1";
-  function dbBase() {
-    const inp = document.querySelector('input[value*="firebasedatabase.app"], #firebaseUrlInput, [id*="firebase" i]');
-    const u = (inp && inp.value ? inp.value.trim() : DB_DEFAULT).replace(/\.json$/i, "").replace(/\/+$/, "");
-    return u || DB_DEFAULT;
-  }
-  async function syncNow(items) {
-    const arr = Array.isArray(items) ? items : (typeof STATE !== "undefined" && Array.isArray(STATE.products) ? STATE.products : []);
-    const ts = Date.now();
-    try { localStorage.setItem(DEL_KEY, String(ts)); localStorage.setItem(PROD_KEY, JSON.stringify(arr)); } catch (_) {}
-    const base = dbBase();
-    await fetch(base + "/anaqa_store/productsSync.json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initialized: true, deletedAll: arr.length === 0, updatedAt: ts, items: arr }),
-      keepalive: true
-    }).catch(() => null);
-    await fetch(base + "/anaqa_store/products.json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(arr),
-      keepalive: true
-    }).catch(() => null);
-  }
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-del-prod], [id*='delProd' i], [id*='deleteProd' i], .del-prod-btn") : null;
-    if (!btn) return;
-    setTimeout(() => syncNow(), 60);
-    setTimeout(() => syncNow(), 400);
-  }, true);
-  window.__anaqaSyncProductsHard = syncNow;
-})();
-</script>
-
 </body>
 </html>
