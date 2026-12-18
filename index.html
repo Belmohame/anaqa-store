@@ -565,6 +565,30 @@
   }
 </style>
 
+<style id="anaqa-banner-center-title-fix">
+  .hero, .hero-box, .hero-card, .banner, .banner-card, .promo-banner, .hero-banner,
+  section[class*="hero"], div[class*="hero"], .promo-card {
+    text-align: center !important;
+    align-items: center !important;
+  }
+  .hero h1, .hero h2, .hero-box h1, .hero-box h2, .hero-card h1, .hero-card h2,
+  .banner h1, .banner h2, .promo-banner h1, .promo-banner h2, .hero-banner h1, .hero-banner h2,
+  section[class*="hero"] h1, section[class*="hero"] h2, div[class*="hero"] h1, div[class*="hero"] h2 {
+    text-align: center !important;
+    margin-inline: auto !important;
+    white-space: nowrap !important;
+  }
+  .hero p, .hero-box p, .hero-card p, .banner p, .promo-banner p, .hero-banner p,
+  section[class*="hero"] p, div[class*="hero"] p {
+    text-align: center !important;
+    margin-inline: auto !important;
+    white-space: nowrap !important;
+  }
+  .hero .badges, .hero .tags, .hero .pills, .hero-box .badges, .hero-card .badges,
+  .banner .badges, .promo-banner .badges, .hero-badges, .banner-tags, .hero-pills {
+    justify-content: center !important;
+  }
+</style>
 </head>
 <body>
   <div class="marquee-bar">✨ أهلاً بكم في متجر أناقة للألبسة • أحدث تشكيلات الأزياء العصرية وتوصيل إلى 69 ولاية ✨</div>
@@ -582,7 +606,7 @@
   <main class="container">
     <section class="hero">
       <div>
-        <h2>تشكيلة الموسم الجديد • أناقة للألبسة</h2>
+        <h2>تشكيلة الموسم الجديد</h2>
         <p>اختر المقاس واللون المناسبين لكل قطعة مع الدفع عند الاستلام</p>
       </div>
       <div class="hero-badges">
@@ -5022,6 +5046,24 @@
     syncHeaderTexts();
   }
   setTimeout(syncHeaderTexts, 300);
+})();
+</script>
+<script id="anaqa-hero-title-sync">
+(function () {
+  function cleanHeroTitle() {
+    document.querySelectorAll("h1, h2, .hero-title, .banner-title").forEach(function (el) {
+      if (el.textContent && el.textContent.indexOf("تشكيلة الموسم الجديد") !== -1) {
+        el.textContent = "تشكيلة الموسم الجديد";
+        el.style.textAlign = "center";
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanHeroTitle);
+  } else {
+    cleanHeroTitle();
+  }
+  setTimeout(cleanHeroTitle, 300);
 })();
 </script>
 </body>
