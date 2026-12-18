@@ -1416,12 +1416,15 @@
         }
 
         function isValidDzMobile(raw) {
-          const digits = String(raw || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/\D+/g, '').replace(/^(?:00213|213)/, '0');
-          if (!digits) return { valid: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
+          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/[۰-۹]/g, d => '0123456789'['۰-۹'.indexOf(d)]);
+          let digits = mapAr(raw).replace(/\D+/g, '');
+          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
+          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
+          if (!digits) return { ok: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
-            return { valid: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
+            return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
           }
-          return { valid: true, valid: true, empty: false, msg: '' };
+          return { ok: true, valid: true, empty: false, msg: '' };
         }
 
         function ensureWarningEl(inputEl) {
@@ -1509,8 +1512,11 @@
         }
 
         function evalCustPhone(raw) {
-          const digits = String(raw || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/\D+/g, '').replace(/^(?:00213|213)/, '0');
-          if (!digits) return { ok: false, valid: false, empty: true, msg: 'يرجى إدخال رقم هاتف يبدأ بـ 05 أو 06 أو 07' };
+          const mapAr = s => String(s || '').replace(/[٠-٩]/g, d => '0123456789'['٠-٩'.indexOf(d)]).replace(/[۰-۹]/g, d => '0123456789'['۰-۹'.indexOf(d)]);
+          let digits = mapAr(raw).replace(/\D+/g, '');
+          if (digits.startsWith('00213') && digits.length === 14) digits = '0' + digits.slice(5);
+          else if (digits.startsWith('213') && digits.length === 12) digits = '0' + digits.slice(3);
+          if (!digits) return { ok: false, valid: false, empty: true, msg: '⚠️ يرجى إدخال رقم هاتف يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
           if (!/^(05|06|07)\d{8}$/.test(digits)) {
             return { ok: false, valid: false, empty: false, msg: '⚠️ رقم الهاتف خطأ: يجب أن يبدأ بـ 07 أو 06 أو 05 ويتكون من 10 أرقام' };
           }
