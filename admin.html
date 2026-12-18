@@ -4899,8 +4899,11 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-order-card-layout-v18">
-  #adminModal .anaqa-order-actions-v18 {
+<style id="anaqa-order-card-layout-v19">
+  #adminModal .anaqa-hide-v19 {
+    display: none !important;
+  }
+  #adminModal .anaqa-order-actions-v19 {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -4912,11 +4915,11 @@
     border-top: 1px solid rgba(24, 24, 27, 0.1) !important;
     box-sizing: border-box !important;
   }
-  #adminModal .anaqa-order-actions-v18 > button,
-  #adminModal .anaqa-order-actions-v18 > a {
+  #adminModal .anaqa-order-actions-v19 > button,
+  #adminModal .anaqa-order-actions-v19 > a {
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    height: 38px !important;
+    height: 40px !important;
     margin: 0 !important;
     padding: 0 8px !important;
     border-radius: 8px !important;
@@ -4932,80 +4935,87 @@
     text-overflow: ellipsis !important;
     box-sizing: border-box !important;
   }
-  #adminModal .anaqa-hide-order-status {
-    display: none !important;
-  }
 </style>
-<script id="anaqa-order-card-layout-v18">
+<script id="anaqa-order-card-layout-v19">
 (function () {
-  if (window.__anaqaOrderCardV18) return;
-  window.__anaqaOrderCardV18 = true;
+  if (window.__anaqaOrderCardV19) return;
+  window.__anaqaOrderCardV19 = true;
 
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
-  const isStatusControl = t => (
-    t === "تأكيد الطلب" ||
-    t === "✓ تأكيد الطلب" ||
-    t === "تم الشحن" ||
-    t === "🚚 تم الشحن" ||
-    t === "إلغاء" ||
-    t === "✕ إلغاء" ||
+  const isHiddenCtrl = t => (
+    /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*[:：]\s*\d+$/.test(t) ||
+    t === "تأكيد الطلب" || t === "✓ تأكيد الطلب" ||
+    t === "تم الشحن" || t === "🚚 تم الشحن" ||
+    t === "إلغاء" || t === "✕ إلغاء" ||
     t.includes("الحالة الحالية")
   );
+  const kindOf = t => {
+    if (t.includes("واتساب")) return "wa";
+    if (t === "حذف" || (t.includes("حذف") && t.length <= 8)) return "del";
+    if (t.includes("طباعة") || t.includes("الفاتورة")) return "print";
+    return "";
+  };
 
-  function normalizeOrderCards() {
+  let timer = null;
+  function applyV19() {
     const modal = document.getElementById("adminModal");
     if (!modal) return;
 
-    // 1. إخفاء أزرار/نصوص الحالة داخل لوحة الإدارة فقط (دون لمس #submitOrderBtn)
-    modal.querySelectorAll("button, a, span, div, p, strong").forEach(el => {
+    modal.querySelectorAll("button, a, span, div, p, strong, label").forEach(el => {
       if (el.id === "submitOrderBtn" || el.closest("#submitOrderBtn")) return;
-      if (el.closest("#anaqa-order-card-layout-v18")) return;
+      if (el.closest("#anaqa-order-card-layout-v19")) return;
       if (el.querySelector("button, a, input, select")) return;
       const t = norm(el.textContent);
-      if (isStatusControl(t)) {
-        (el.closest("button, a") || el).classList.add("anaqa-hide-order-status");
-      }
+      if (isHiddenCtrl(t)) (el.closest("button, a") || el).classList.add("anaqa-hide-v19");
     });
 
-    // 2. ترتيب أزرار البطاقة الثلاثة في صف واحد داخل كل بطاقة
     const delButtons = Array.from(modal.querySelectorAll("button[data-del-ord]"));
     delButtons.forEach(delBtn => {
-      const card = delBtn.closest('[class*="order"], .card, .item, li') || delBtn.parentElement;
-      if (!card) return;
+      const parent = delBtn.parentElement;
+      if (!parent) return;
+      const card = delBtn.closest('[class*="order"], .card, .item, li') || parent;
 
-      const printBtn = Array.from(card.querySelectorAll("button, a")).find(b =>
-        !b.classList.contains("anaqa-hide-order-status") && norm(b.textContent).includes("طباعة الفاتورة")
-      );
-      const waBtn = Array.from(card.querySelectorAll("button, a")).find(b =>
-        !b.classList.contains("anaqa-hide-order-status") && norm(b.textContent).includes("واتساب")
-      );
+      const found = { wa: null, del: delBtn, print: null };
+      card.querySelectorAll("button, a").forEach(btn => {
+        if (btn.classList.contains("anaqa-hide-v19")) return;
+        const k = kindOf(norm(btn.textContent));
+        if (k === "wa" && !found.wa) found.wa = btn;
+        if (k === "print" && !found.print) found.print = btn;
+      });
 
-      const items = [waBtn, printBtn, delBtn].filter(Boolean);
+      const items = [found.wa, found.del, found.print].filter(Boolean);
       if (items.length < 2) return;
 
-      let bar = card.querySelector(":scope > .anaqa-order-actions-v18");
+      let bar = parent.classList.contains("anaqa-order-actions-v19")
+        ? parent
+        : card.querySelector(".anaqa-order-actions-v19");
+
       if (!bar) {
         bar = document.createElement("div");
-        bar.className = "anaqa-order-actions-v18";
-        delBtn.parentElement.insertBefore(bar, delBtn);
+        bar.className = "anaqa-order-actions-v19";
+        parent.insertBefore(bar, delBtn);
       }
 
       items.forEach(btn => {
-        btn.classList.remove("anaqa-hide-order-status");
+        btn.classList.remove("anaqa-hide-v19");
         if (btn.parentElement !== bar) bar.appendChild(btn);
       });
     });
   }
 
-  const run = () => requestAnimationFrame(normalizeOrderCards);
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(applyV19, 150);
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", run);
+    document.addEventListener("DOMContentLoaded", applyV19);
   } else {
-    run();
+    applyV19();
   }
   const modal = document.getElementById("adminModal");
   if (modal) {
-    new MutationObserver(run).observe(modal, { childList: true, subtree: true });
+    new MutationObserver(schedule).observe(modal, { childList: true, subtree: true });
   }
 })();
 </script>
