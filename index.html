@@ -5377,7 +5377,7 @@
   async function pushProductsToCloud(list) {
     const base = getDbBase();
     const arr = Array.isArray(list) ? list : getLocalProducts();
-    if (!base || !arr.length) return false;
+    if (!base || !Array.isArray(arr) || !arr.length) return false;
     try {
       const res = await fetch(base + "/anaqa_store/products.json", {
         method: "PUT",
@@ -5422,6 +5422,8 @@
         STATE.products = remote;
       }
       rerenderAllProducts();
+      setTimeout(rerenderAllProducts, 150);
+      setTimeout(rerenderAllProducts, 500);
     } catch (_) {
     } finally {
       syncing = false;
