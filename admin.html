@@ -5192,6 +5192,7 @@
     const phone = cleanDzPhone(dom.phone) || cleanDzPhone(fallbackPhone);
     const stored = findOrderInStorage(phone, dom.finalTotalNum, dom.orderId);
 
+    const ltr = s => "\u2066" + String(s || "") + "\u2069";
     const name = norm(
       (stored && (stored.customerName || stored.name || stored.fullName || stored.client)) ||
       dom.customerName ||
@@ -5204,36 +5205,40 @@
       ("ORD-" + Date.now().toString().slice(-6))
     );
 
-    // قائمة المنتجات + أسعارها
     let productsText = "";
     if (stored && Array.isArray(stored.items || stored.products || stored.cart) && (stored.items || stored.products || stored.cart).length) {
       const arr = stored.items || stored.products || stored.cart;
       productsText = arr.map(it => {
         if (typeof it === "string") return "• " + norm(it);
         const title = norm(it.name || it.title || it.productName || "منتج");
-        const variant = it.size || it.color || it.variant ? ` [${norm([it.size, it.color, it.variant].filter(Boolean).join(" - "))}]` : "";
+        const variant = (it.size || it.color || it.variant)
+          ? ` [${norm([it.size, it.color, it.variant].filter(Boolean).join(" - "))}]`
+          : "";
         const qty = Number(it.qty || it.quantity || 1);
         const price = fmtDzd(it.price || it.unitPrice || it.total);
-        return `• ${title}${variant} × ${qty}${price ? ` (${price})` : ""}`;
+        return `• ${title}${variant} • الكمية: ${ltr(qty)}${price ? ` • السعر: ${ltr(price)}` : ""}`;
       }).join("\n");
     } else if (dom.itemLines.length) {
-      productsText = dom.itemLines.map(l => l.startsWith("•") ? l : "• " + l).join("\n");
+      productsText = dom.itemLines.map(l => {
+        const clean = l.replace(/^•\s*/, "").replace(/\s*[×x]\s*(\d+)\s*\(([^)]+)\)/i, (_, q, p) => ` • الكمية: ${ltr(q)} • السعر: ${ltr(p)}`);
+        return "• " + clean;
+      }).join("\n");
     } else {
       productsText = "• راجع تفاصيل المنتجات في لوحة الإدارة";
     }
 
-    // سعر التوصيل
-    const storedDelFee = stored ? fmtDzd(stored.deliveryPrice ?? stored.shippingPrice ?? stored.deliveryFee ?? stored.shipping) : "";
-    const storedDelType = stored ? norm(stored.deliveryType || stored.deliveryMode || stored.shippingType || "") : "";
-    const deliveryText = (storedDelType || dom.deliveryMode)
-      ? `${storedDelType || dom.deliveryMode}${storedDelFee || dom.deliveryFee ? ` — ${storedDelFee || dom.deliveryFee}` : ""}`
-      : (storedDelFee || dom.deliveryFee || "مشمول / حسب الولاية");
+    const rawDelType = norm((stored && (stored.deliveryType || stored.deliveryMode || stored.shippingType || "")) || dom.deliveryMode || "");
+    const delTypeAr = /^home$/i.test(rawDelType) || rawDelType.includes("منزل")
+      ? "للمنزل"
+      : (/^(desk|office|stopdesk)$/i.test(rawDelType) || rawDelType.includes("مكتب") ? "للمكتب" : (rawDelType || "حسب الاختيار"));
 
-    // السعر النهائي
+    const storedDelFee = stored ? fmtDzd(stored.deliveryPrice ?? stored.shippingPrice ?? stored.deliveryFee ?? stored.shipping) : "";
+    const delFee = storedDelFee || dom.deliveryFee || "";
+    const deliveryText = delFee ? `${delTypeAr} — ${ltr(delFee)}` : delTypeAr;
+
     const storedTotal = stored ? fmtDzd(stored.total ?? stored.grandTotal ?? stored.finalTotal) : "";
     const totalText = storedTotal || dom.finalTotal || "يُحدّد عند التأكيد";
 
-    // العنوان
     const addressText = norm(
       (stored && (stored.address || stored.fullAddress || [stored.wilaya, stored.commune, stored.street].filter(Boolean).join(" - "))) ||
       dom.address ||
@@ -5244,14 +5249,14 @@
       "✨ *أهلاً بك في أناقة للألبسة* ✨",
       `يا مرحباً *${name}*، اختيارك يشرّفنا وذوقك راقٍ جداً!`,
       "",
-      `🧾 *رقم الطلب:* ${oid}`,
-      phone ? `📞 *الهاتف:* ${phone}` : "",
+      `🧾 *رقم الطلب:* ${ltr(oid)}`,
+      phone ? `📞 *الهاتف:* ${ltr(phone)}` : "",
       "",
       "🛍️ *مشترياتك وأسعارها:*",
       productsText,
       "",
       `🚚 *التوصيل:* ${deliveryText}`,
-      `💳 *السعر النهائي:* *${totalText}*`,
+      `💳 *السعر النهائي:* *${ltr(totalText)}*`,
       `📍 *العنوان:* ${addressText}`,
       "",
       "سيتواصل معك فريقنا قريباً لتأكيد الطلب وتحديد موعد الاستلام.",
