@@ -4897,119 +4897,44 @@
 
 
 <script id="anaqa-default-firebase-url">(function(){try{var k="anaqa_firebase_db_url_v1";if(!localStorage.getItem(k))localStorage.setItem(k,"https://anaqa-store-cloud-default-rtdb.europe-west1.firebasedatabase.app");}catch(_){}})();</script>
-<style id="anaqa-single-row-v7">
-  .anaqa-hide-v7 {
-    display: none !important;
-  }
-  .anaqa-one-line-bar {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin-top: 10px !important;
-    padding-top: 10px !important;
-    border-top: 1px dashed rgba(128,128,128,0.22) !important;
-    width: 100% !important;
-  }
-  .anaqa-one-line-bar > button,
-  .anaqa-one-line-bar > a {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 40px !important;
-    padding: 6px 8px !important;
-    border-radius: 9px !important;
-    font-size: 12px !important;
-    line-height: 1.15 !important;
-    white-space: nowrap !important;
+<style id="anaqa-safe-v8">
+  .anaqa-hide-v8 { display: none !important; }
+  [class*="order"] button,
+  [class*="order"] a.btn {
     writing-mode: horizontal-tb !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 5px !important;
+    white-space: nowrap !important;
   }
 </style>
-<script id="anaqa-single-row-v7">
+<script id="anaqa-safe-v8">
 (function () {
   function norm(s) {
     return String(s || "").replace(/\s+/g, " ").trim();
   }
+  function hideOrderStatusOnly() {
+    var hasOrdersTab = Array.from(document.querySelectorAll("button, a, h1, h2, h3")).some(function (el) {
+      return norm(el.textContent).indexOf("الطلبات") !== -1;
+    });
+    if (!hasOrdersTab) return;
 
-  function isHiddenOrderBtn(t) {
-    return t === "تأكيد الطلب" || t === "تم الشحن" || t === "إلغاء" || t === "إلغاء الطلب" || t.indexOf("الحالة الحالية") !== -1;
-  }
-
-  function isKeptOrderBtn(t) {
-    return t === "حذف" || t.indexOf("طباعة") !== -1 || t.indexOf("الفاتورة") !== -1 || t.indexOf("واتساب") !== -1;
-  }
-
-  function applyV7() {
     document.querySelectorAll("button, a, span, div, p, strong").forEach(function (el) {
-      if (el.closest("#anaqa-single-row-v7")) return;
+      if (el.closest("#anaqa-safe-v8")) return;
       if (el.querySelector("button, a, input, select")) return;
       var t = norm(el.textContent);
-      if (isHiddenOrderBtn(t)) {
-        (el.closest("button, a") || el).classList.add("anaqa-hide-v7");
-      }
-    });
-
-    var kept = Array.from(document.querySelectorAll("button, a")).filter(function (el) {
-      if (el.classList.contains("anaqa-hide-v7")) return false;
-      return isKeptOrderBtn(norm(el.textContent));
-    });
-
-    var cardMap = new Map();
-    kept.forEach(function (btn) {
-      var cur = btn.parentElement;
-      var card = null;
-      while (cur && cur !== document.body) {
-        var cBtns = Array.from(cur.querySelectorAll("button, a")).filter(function (b) {
-          return isKeptOrderBtn(norm(b.textContent));
-        });
-        if (cBtns.length >= 2 && cBtns.length <= 6) card = cur;
-        if (cBtns.length > 6) break;
-        cur = cur.parentElement;
-      }
-      if (card) {
-        if (!cardMap.has(card)) cardMap.set(card, []);
-        cardMap.get(card).push(btn);
-      }
-    });
-
-    cardMap.forEach(function (btns, card) {
-      var uniq = [];
-      var seen = new Set();
-      btns.forEach(function (b) {
-        var key = norm(b.textContent).indexOf("واتساب") !== -1 ? "wa"
-                : (norm(b.textContent).indexOf("طباعة") !== -1 || norm(b.textContent).indexOf("الفاتورة") !== -1) ? "print"
-                : "del";
-        if (!seen.has(key)) {
-          seen.add(key);
-          uniq.push(b);
-        }
-      });
-      if (uniq.length >= 2) {
-        var bar = card.querySelector(".anaqa-one-line-bar");
-        if (!bar) {
-          bar = document.createElement("div");
-          bar.className = "anaqa-one-line-bar";
-          card.appendChild(bar);
-        }
-        uniq.forEach(function (b) {
-          if (b.parentElement !== bar) bar.appendChild(b);
-        });
+      if (
+        /^(جديد|قيد التأكيد|تم الشحن|ملغى)\s*:\s*\d+$/.test(t) ||
+        t.indexOf("الحالة الحالية") !== -1 ||
+        t === "تأكيد الطلب" || t === "تم الشحن" || t === "إلغاء" || t === "إلغاء الطلب"
+      ) {
+        (el.closest("button, a") || el).classList.add("anaqa-hide-v8");
       }
     });
   }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyV7);
+    document.addEventListener("DOMContentLoaded", hideOrderStatusOnly);
   } else {
-    applyV7();
+    hideOrderStatusOnly();
   }
-  setInterval(applyV7, 1000);
+  setInterval(hideOrderStatusOnly, 1200);
 })();
 </script>
 </body>
