@@ -4908,5 +4908,37 @@
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<style id="anaqa-hide-track-v2">
+  .anaqa-hide-track-card { display: none !important; }
+</style>
+<script id="anaqa-hide-track-v2">
+(function () {
+  if (window.__anaqaHideTrackV2) return;
+  window.__anaqaHideTrackV2 = true;
+
+  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+
+  function hideTrackingBox() {
+    document.querySelectorAll("section, div, form, aside, .card, .box").forEach(el => {
+      if (el.id === "adminModal" || el.closest("#adminModal")) return;
+      if (el.closest("[class*='product'], .products-grid, #productsGrid, .modal-overlay")) return;
+      const t = norm(el.innerText);
+      const hasTrack = t.includes("تتبع طلبي") || t.includes("إلغاؤه برقم الهاتف") || t.includes("إلغاء الطلب");
+      const hasInput = !!el.querySelector("input[type='tel'], input[placeholder*='05'], input[placeholder*='هاتف']");
+      if (hasTrack && hasInput && t.length < 220) {
+        el.classList.add("anaqa-hide-track-card");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideTrackingBox);
+  } else {
+    hideTrackingBox();
+  }
+  new MutationObserver(() => requestAnimationFrame(hideTrackingBox))
+    .observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
